@@ -9,7 +9,7 @@
  *   - {placeholders} or <tags> that differ from English (they would render
  *     wrong or throw at runtime)
  * and warns (without failing) on values identical to English, which are
- * often just forgotten translations. Run with --strict to fail on those too.
+ * often just forgotten translation. Run with --strict to fail on those too.
  */
 import fs from "node:fs";
 import path from "node:path";
