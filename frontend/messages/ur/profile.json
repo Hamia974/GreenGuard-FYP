@@ -48,5 +48,9 @@
     "currentPassword": "موجودہ پاس ورڈ",
     "typeToConfirm": "تصدیق کے لیے <word>DELETE</word> لکھیں",
     "submit": "میرا اکاؤنٹ ہمیشہ کے لیے حذف کریں"
+  },
+  "page": {
+    "loadErrorTitle": "پروفائل نہیں کھل سکا",
+    "tryAgain": "دوبارہ کوشش کریں"
   }
 }

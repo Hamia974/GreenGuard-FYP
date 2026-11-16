@@ -1,0 +1,974 @@
+/* Home page · AgriTech Intelligence (refined 2026-11-16).
+   One surface language on the dark ground: solid green cards, one
+   chlorophyll accent, real photography and imagery, the 3D map as the hero.
+   Type scale: 12 · 13 · 14 · 16 · 18 · 20 · 28. Radii: 20 · 14 · 10 · 999.
+   Spacing: 8 · 12 · 16 · 20. */
+
+.page {
+  --night: #0b110b;
+  --panel: var(--ng-glass);
+  --raised: var(--ng-glass-2);
+  --edge: var(--ng-edge);
+  --edge-strong: var(--ng-edge-strong);
+  --ink: #f1f5e9;
+  --ink-2: #b0bbaa;
+  --ink-3: rgba(176, 187, 170, 0.78);
+  --accent: var(--ng-accent);
+  --accent-2: #789c4a;
+  --on-accent: #10180b;
+  --healthy: var(--ng-low);
+  --watch: var(--ng-moderate);
+  --risk: var(--ng-high);
+  --critical: var(--ng-high);
+  --r-card: 20px;
+  --r-inner: 14px;
+  --r-small: 10px;
+  --display: var(--font-sora), "Segoe UI", sans-serif;
+  --ui: var(--font-dm-sans), var(--gg-font-sans);
+  --data: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Shared controls (shadcn tokens) read these. */
+  --gg-surface: rgba(241, 245, 233, 0.06);
+  --gg-raised: var(--raised);
+  --gg-ink: var(--ink);
+  --gg-ink-strong: var(--ink);
+  --gg-ink-muted: var(--ink-2);
+  --gg-control-border: var(--edge);
+  --gg-hairline: var(--edge);
+  --gg-brand-2: var(--accent);
+  --gg-focus-ring: var(--accent);
+  --background: rgba(241, 245, 233, 0.06);
+  --border: var(--edge);
+  --muted: rgba(241, 245, 233, 0.1);
+  --muted-foreground: var(--ink-2);
+  --foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-height: calc(100dvh - var(--app-bar-h, 0px));
+  padding: 24px clamp(16px, 2.4vw, 32px) 36px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 14px;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skeleton {
+  border-radius: var(--r-inner);
+  background: linear-gradient(90deg, rgba(241, 245, 233, 0.05), rgba(241, 245, 233, 0.11), rgba(241, 245, 233, 0.05));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Buttons ---------- */
+
+.btnGlass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  background: rgba(241, 245, 233, 0.05);
+  color: var(--ink);
+  font: 600 14px/1 var(--ui);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.btnGlass:hover {
+  background: rgba(241, 245, 233, 0.1);
+}
+
+/* ---------- Status badge ---------- */
+
+.badge {
+  --c: var(--healthy);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font: 600 12px/1.3 var(--ui);
+  white-space: nowrap;
+}
+
+.badge svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.badge[data-status="watch"] {
+  --c: var(--watch);
+}
+
+.badge[data-status="risk"] {
+  --c: var(--risk);
+}
+
+.badge[data-status="critical"] {
+  --c: var(--critical);
+  background: #b3201f;
+  border-color: var(--critical);
+  color: #fff;
+}
+
+/* ---------- Greeting ---------- */
+
+.greeting {
+  display: grid;
+  gap: 6px;
+  padding-block: 4px;
+}
+
+.greetingTitle {
+  margin: 0;
+  font: 600 30px/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.greetingText {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* ---------- Quick actions: the three tests ---------- */
+
+.quick {
+  display: grid;
+  gap: 14px;
+}
+
+.quickHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.quickTitle {
+  margin: 0;
+  font: 600 22px/1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+
+.quickText {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.quickList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A compact row per test: icon, name, one short line, arrow. One green accent. */
+.quickCard.quickCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+:global(:root[dir="rtl"]) .quickCard.quickCard {
+  padding: 10px 10px 10px 14px;
+}
+
+.quickCard:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  transform: translateY(-1px);
+}
+
+.quickIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.quickIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.quickBody {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.quickBody strong {
+  font: 600 15px/1.25 var(--display);
+}
+
+.quickBody span {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.quickGo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+  transition:
+    transform 160ms ease,
+    color 160ms ease;
+}
+
+.quickCard:hover .quickGo {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+/* ---------- Map and weather ---------- */
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr);
+  gap: 24px;
+}
+
+.mapCard {
+  position: relative;
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: #1d2a19;
+}
+
+.mapCanvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* Only the edges are shaded, where the toolbar and the farm card float. */
+.mapEdge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(11, 17, 11, 0.38) 0%, transparent 18%),
+    linear-gradient(0deg, rgba(11, 17, 11, 0.42) 0%, transparent 26%);
+}
+
+.mapEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  background: rgba(11, 17, 11, 0.6);
+  text-align: center;
+  font-size: 16px;
+}
+
+/* One floating toolbar: views, then camera. */
+.mapTools {
+  position: absolute;
+  inset: 14px 14px auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toolGroup {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--r-inner);
+  background: rgba(16, 24, 16, 0.86);
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.toolGroup button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-small);
+  background: none;
+  color: var(--ink-2);
+  font: 600 13px/1 var(--ui);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.toolGroup button.toolIcon {
+  padding: 0;
+}
+
+.toolGroup button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.toolGroup button:hover:not(:disabled) {
+  background: rgba(241, 245, 233, 0.08);
+  color: var(--ink);
+}
+
+.toolGroup button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.toolGroup button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.toolGroup button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* The selected farm, compact, bottom-left. */
+.farmPanel {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 14px;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: min(300px, calc(100% - 28px));
+  padding: 12px 14px 14px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 16px;
+  background: rgba(16, 24, 16, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.farmHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.farmName {
+  margin: 0;
+  font: 600 16px/1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.place {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.placeWarning.placeWarning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--watch);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.placeWarning svg {
+  width: 14px;
+  height: 14px;
+}
+
+.placeWarning:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.coords {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 12px/1.3 var(--data);
+}
+
+.finding {
+  margin: 2px 0 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.finding::first-letter {
+  text-transform: uppercase;
+}
+
+.farmAction.farmAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 13px/1 var(--ui);
+  text-decoration: none;
+  transition: box-shadow 160ms ease;
+}
+
+.farmAction svg {
+  width: 16px;
+  height: 16px;
+}
+
+.farmAction:hover {
+  box-shadow: 0 0 0 4px rgba(168, 214, 109, 0.22);
+}
+
+.legend {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--r-inner);
+  background: rgba(16, 24, 16, 0.88);
+  list-style: none;
+  font-size: 13px;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c9d1bd;
+}
+
+.legend [data-status="healthy"] i {
+  background: var(--healthy);
+}
+
+.legend [data-status="watch"] i {
+  background: var(--watch);
+}
+
+.legend [data-status="risk"] i,
+.legend [data-status="critical"] i {
+  background: var(--risk);
+}
+
+.legend b {
+  color: var(--ink-2);
+  font: 500 12px/1 var(--data);
+}
+
+.mapHint {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 14px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(16, 24, 16, 0.72);
+  color: var(--ink-2);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* ---------- Weather panel ---------- */
+
+.weather {
+  container-type: inline-size;
+}
+
+.weather {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  margin: 0;
+  font: 600 17px/1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.headLink.headLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.headLink svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 160ms ease;
+}
+
+.headLink:hover svg {
+  transform: translateX(2px);
+}
+
+.subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.subhead span {
+  color: var(--ink-3);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 8px;
+  text-align: center;
+}
+
+.empty svg {
+  width: 28px;
+  height: 28px;
+  color: var(--ink-3);
+}
+
+.empty p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* Four readings as equal tiles. */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.metrics div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-inner);
+  background: var(--raised);
+}
+
+.metrics dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.metrics dt svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--accent-2);
+}
+
+.metrics dd {
+  margin: 0;
+  font: 600 16px/1.15 var(--display);
+  white-space: nowrap;
+}
+
+/* A narrow panel (laptops, long Urdu units): labels lose their icons, values may wrap. */
+@container (max-width: 500px) {
+  .metrics dt svg {
+    display: none;
+  }
+
+  .metrics dd {
+    font-size: 16px;
+    white-space: normal;
+  }
+}
+
+/* Crop risks on one Low / Moderate / High scale. */
+.risks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risks li {
+  --c: var(--healthy);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 96px;
+  align-items: center;
+  gap: 12px;
+}
+
+.risks li[data-status="watch"] {
+  --c: var(--watch);
+}
+
+.risks li[data-status="risk"],
+.risks li[data-status="critical"] {
+  --c: var(--risk);
+}
+
+.riskName {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.riskTrack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.riskTrack i {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(241, 245, 233, 0.1);
+}
+
+.riskTrack i[data-on="true"] {
+  background: var(--c);
+}
+
+.riskBadge {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.riskReason {
+  grid-column: 1 / -1;
+  margin: -2px 0 4px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tomorrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-inner);
+  background: linear-gradient(90deg, rgba(168, 214, 109, 0.08), transparent 70%), var(--raised);
+  font-size: 14px;
+}
+
+:global(:root[dir="rtl"]) .tomorrow {
+  background: linear-gradient(270deg, rgba(168, 214, 109, 0.08), transparent 70%), var(--raised);
+}
+
+.tomorrow > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.tomorrow > span svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent-2);
+}
+
+.tomorrowLabel {
+  margin-inline-end: auto;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tomorrowLabel em {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(241, 245, 233, 0.07);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- One screen on laptops and larger ---------- */
+
+/* The page fits the window with no scrolling: greeting, then the map and
+   weather (taking whatever height is left), then the quick actions. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  .page {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 18px;
+    height: calc(100dvh - var(--app-bar-h, 0px));
+    min-height: 0;
+    padding-block: 16px 22px;
+    overflow: hidden;
+  }
+
+  .greeting {
+    padding-block: 0;
+  }
+
+  .greetingTitle {
+    font-size: 26px;
+  }
+
+  .main {
+    min-height: 0;
+  }
+
+  .mapCard {
+    min-height: 0;
+    height: 100%;
+  }
+
+  /* The weather fills its row; its parts stay together and scale with the
+     row's height (below), so no gap opens up inside it. */
+  .weather {
+    container-type: size;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .quick {
+    gap: 10px;
+  }
+}
+
+/* A short weather panel: the reasons give way so the levels stay readable. */
+@container (max-height: 390px) {
+  .riskReason {
+    display: none;
+  }
+}
+
+/* The weather panel's spacing and type follow its height (cqh = 1% of it),
+   within readable limits, so its content fills the panel evenly. */
+@container (min-height: 391px) {
+  .weather > * + * {
+    margin-top: clamp(0px, 10.5cqh - 43px, 28px);
+  }
+
+  .cardTitle {
+    font-size: clamp(17px, 1.9cqh + 9px, 22px);
+  }
+
+  .metrics div {
+    padding-block: clamp(8px, 5.7cqh - 15px, 22px);
+  }
+
+  .metrics dd {
+    font-size: clamp(16px, 4.8cqh - 4px, 28px);
+  }
+
+  .risks {
+    gap: clamp(8px, 6.7cqh - 19px, 24px);
+  }
+
+  .riskName {
+    font-size: clamp(14px, 1.4cqh + 8px, 17px);
+  }
+
+  .riskReason {
+    font-size: clamp(12.5px, 1.2cqh + 7.5px, 15px);
+  }
+
+  .tomorrow {
+    padding-block: clamp(8px, 4.8cqh - 12px, 20px);
+    font-size: clamp(13px, 1.9cqh + 5px, 17px);
+  }
+}
+
+/* Tall screens: a little more air around the sections. */
+@media (min-width: 1100px) and (min-height: 900px) {
+  .page {
+    gap: 24px;
+    padding-block: 24px 32px;
+  }
+
+  .greetingTitle {
+    font-size: 32px;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1099px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mapCard {
+    min-height: 480px;
+  }
+}
+
+/* Phones: the three rows stack. */
+@media (max-width: 640px) {
+  .quickList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .greetingTitle {
+    font-size: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .mapCard {
+    min-height: 460px;
+  }
+
+  .toolGroup button:not(.toolIcon) span {
+    display: none;
+  }
+
+  .legend,
+  .mapHint {
+    display: none;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .risks li {
+    grid-template-columns: minmax(0, 1fr) 64px auto;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farmPanel,
+  .skeleton {
+    animation: none;
+  }
+
+  .quickCard,
+  .quickGo,
+  .toolGroup button {
+    transition: none;
+  }
+
+  .quickCard:hover,
+  .quickCard:hover .quickGo {
+    transform: none;
+  }
+}

@@ -1,0 +1,523 @@
+/*
+ * The app's navigation (AgriTech Intelligence): a night rail down the start
+ * edge on laptops and tablets, a top bar plus bottom tab bar on phones.
+ * Colours are fixed so it reads the same beside every page. Pages make room
+ * with --app-rail-w and --app-bar-h (globals.css).
+ */
+.rail,
+.top,
+.tabbar {
+  --night: #0b110a;
+  --ink: #eef2e6;
+  --ink-2: rgb(238 242 230 / 0.7);
+  --edge: rgb(214 226 190 / 0.14);
+  --accent: var(--ng-accent);
+  --on-accent: #10180b;
+  font-family: var(--font-dm-sans), var(--font-urdu), sans-serif;
+}
+
+.rail :focus-visible,
+.top :focus-visible,
+.tabbar :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Rail ---------- */
+.rail {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--app-rail-w, 96px);
+  padding: 16px 0 14px;
+  border-inline-end: 1px solid var(--ng-edge);
+  /* Night Glass: frosted, so the aurora behind the page shows through. */
+  background: rgb(9 16 10 / 0.55);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.04);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+
+/* Each place keeps its own colour (globals.css --mod-*). */
+.place[data-place="home"],
+.tab[data-place="home"] {
+  --m: var(--mod-home);
+}
+.place[data-place="leafCheck"],
+.tab[data-place="leafCheck"] {
+  --m: var(--mod-leaf);
+}
+.place[data-place="soilHealth"],
+.tab[data-place="soilHealth"] {
+  --m: var(--mod-soil);
+}
+.place[data-place="weather"],
+.tab[data-place="weather"] {
+  --m: var(--mod-weather);
+}
+.place[data-place="farms"],
+.tab[data-place="farms"] {
+  --m: var(--mod-farms);
+}
+.place[data-place="history"],
+.tab[data-place="history"] {
+  --m: var(--mod-history);
+}
+.place[data-place="admin"],
+.tab[data-place="admin"] {
+  --m: var(--mod-admin);
+}
+
+.railBrand {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  transition: background-color 150ms;
+}
+
+.railBrand:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+
+.railBrand img {
+  width: auto;
+  height: 40px;
+}
+
+.places {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+  padding-inline: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.divider {
+  flex: none;
+  width: 32px;
+  height: 1px;
+  margin-block: 6px;
+  background: var(--edge);
+}
+
+.place {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 2px 7px;
+  border-radius: 14px;
+  color: var(--ink-2);
+  text-align: center;
+  transition: color 150ms;
+}
+
+.placeIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--m, var(--ink-2));
+  transition:
+    background-color 150ms,
+    box-shadow 200ms,
+    color 150ms;
+}
+
+.placeIcon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.placeLabel {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.place:hover {
+  color: var(--ink);
+}
+
+.place:hover .placeIcon {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.place[aria-current="page"] {
+  color: var(--ink);
+}
+
+/* The current place: its icon filled with its own colour, softly glowing. */
+.place[aria-current="page"] .placeIcon {
+  background: var(--m, var(--accent));
+  color: #0b1407;
+  box-shadow: 0 0 18px -2px color-mix(in srgb, var(--m, var(--accent)) 65%, transparent);
+}
+
+/* A chlorophyll mark on the rail's edge beside the current page. */
+.place[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  inset-inline-start: -8px;
+  width: 3px;
+  height: 26px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--m, var(--accent));
+}
+
+/* ---------- Page header ---------- */
+.top {
+  /* The shared farm picker, language switcher and bell read these tokens. */
+  --gg-surface: rgb(255 255 255 / 0.05);
+  --gg-raised: #1b2615;
+  --gg-ink: var(--ink);
+  --gg-ink-muted: var(--ink-2);
+  --gg-control-border: rgb(214 226 190 / 0.24);
+  --gg-radius-full: 999px;
+  --background: rgb(255 255 255 / 0.05);
+  --border: rgb(214 226 190 / 0.2);
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: var(--ink-2);
+  --foreground: var(--ink);
+  --accent-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --ring: var(--accent);
+  /* Tokens a page's own header controls (PageTools) may read. */
+  --ink-3: rgb(238 242 230 / 0.6);
+  --edge-strong: rgb(214 226 190 / 0.26);
+  --ui: var(--font-dm-sans), var(--font-urdu), sans-serif;
+  /* The top of the page itself: no bar, no edge, the aurora runs through it. */
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: var(--app-bar-h, 64px);
+  padding: 8px clamp(16px, 2.4vw, 32px);
+  background: transparent;
+  color: var(--ink);
+}
+
+
+
+
+
+.lead {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.homeDate {
+  margin: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crumb svg {
+  width: 16px;
+  height: 16px;
+}
+
+.crumb:hover {
+  color: var(--accent);
+}
+
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slot {
+  display: contents;
+}
+
+.farm {
+  width: 260px;
+}
+
+/* A page showing one farm's finished result hides the picker. */
+.top:has([data-hide-farm]) .farm {
+  display: none;
+}
+
+.personal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--edge);
+}
+
+.personal > a:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.account {
+  position: relative;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 16px/1 var(--font-sora), sans-serif;
+  cursor: pointer;
+  transition: box-shadow 150ms;
+}
+
+.avatar:hover,
+.avatar[aria-expanded="true"] {
+  box-shadow: 0 0 0 4px rgb(168 214 114 / 0.25);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 50;
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid rgb(214 226 190 / 0.22);
+  border-radius: 14px;
+  background: #141d10;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+  color: var(--ink);
+}
+
+.menuHead {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 6px;
+}
+
+.menuHead b {
+  font-weight: 600;
+}
+
+.menuHead span {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: 500 14px/1 var(--font-dm-sans), var(--font-urdu), sans-serif;
+  text-align: start;
+  cursor: pointer;
+}
+
+.menuItem svg {
+  width: 18px;
+  height: 18px;
+}
+
+.menuItem:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.menuItem:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Phone tab bar (hidden on larger screens) ---------- */
+.tabbar {
+  display: none;
+}
+
+/* ---------- Urdu ---------- */
+:global(:root:lang(ur)) .placeLabel,
+:global(:root:lang(ur)) .tab,
+:global(:root:lang(ur)) .menuItem {
+  font-weight: 400;
+}
+
+:global(:root:lang(ur)) .placeLabel {
+  line-height: 1.6;
+}
+
+/* Short windows: tighter places so the tools stay on screen. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .railBrand {
+    margin-bottom: 6px;
+  }
+
+  .place {
+    padding-block: 3px 4px;
+    gap: 2px;
+  }
+
+  .placeIcon {
+    height: 30px;
+  }
+
+  .divider {
+    margin-block: 3px;
+  }
+}
+
+/* Tablets: the page name and tools may share two lines. */
+@media (max-width: 1180px) {
+  .top {
+    flex-wrap: wrap;
+  }
+
+  .farm {
+    width: 220px;
+  }
+}
+
+/* ---------- Phones and small tablets ---------- */
+@media (max-width: 900px) {
+  .rail {
+    display: none;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 10px;
+  }
+
+  /* Page controls and the farm picker get their own row under the title. */
+  .tools {
+    display: contents;
+  }
+
+  .personal {
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline-start: 0;
+    border: 0;
+  }
+
+  .slot,
+  .farm {
+    grid-column: 1 / -1;
+  }
+
+  .slot:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .farm {
+    width: 100%;
+  }
+
+  .farm > * {
+    width: 100%;
+  }
+
+  .tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ng-edge);
+    background: rgb(9 16 10 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+
+  .tab {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 12px;
+    color: rgb(238 242 230 / 0.66);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .tab svg {
+    width: 22px;
+    height: 22px;
+    color: var(--m, currentColor);
+  }
+
+  .tab[aria-current="page"] {
+    background: color-mix(in srgb, var(--m, var(--accent)) 18%, transparent);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 420px) {
+  .personal {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railBrand,
+  .place,
+  .placeIcon,
+  .avatar {
+    transition: none;
+  }
+}

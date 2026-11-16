@@ -1,0 +1,41 @@
+/* Page name and line, the same on every page as Home's greeting. */
+.intro {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: #f1f5e9;
+  font: 600 28px/1.15 var(--font-sora), var(--font-urdu), sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0;
+  color: rgb(241 245 233 / 0.72);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+}
+
+@media print {
+  .title {
+    color: #14200f;
+  }
+
+  .subtitle {
+    color: #33402c;
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Soil test",
+  "intro": "Answer a few simple questions and take three readings with your soil meter. No lab test needed.",
+  "noFarm": {
+    "title": "Add a farm first",
+    "description": "Each soil test is saved to one of your farms.",
+    "action": "Add a farm"
+  },
+  "profile": {
+    "label": "Your field, layer by layer",
+    "top": "Your field",
+    "score": "Soil score"
+  },
+  "layers": {
+    "crop": "Crop",
+    "soil": "Soil",
+    "fertilizer": "Fertilizer",
+    "water": "Water",
+    "leaves": "Leaves",
+    "weather": "Weather",
+    "meter": "Meter"
+  },
+  "layerOf": "Layer {step} of 7 · {name}",
+  "summary": {
+    "leavesNone": "No signs",
+    "leavesCount": "{count, plural, one {# sign} other {# signs}}",
+    "weather": "Fetched for you",
+    "meter": "pH {ph} · {moisture}% · {light} lux"
+  },
+  "next": "Add this layer",
+  "back": "Back",
+  "submit": "Get my soil report",
+  "checking": {
+    "title": "Checking your soil",
+    "text": "This can take up to a minute. Keep this page open."
+  },
+  "meter": {
+    "title": "Push the meter into the soil",
+    "intro": "Push your soil meter into moist soil near the roots and enter the three readings. All three are needed.",
+    "ph": "Soil pH",
+    "phHint": "Usually 4.5 to 8.5",
+    "moisture": "Soil moisture %",
+    "moistureHint": "0 to 100",
+    "light": "Light (lux)",
+    "lightHint": "0 to 120,000"
+  },
+  "result": {
+    "eyebrow": "Soil test · {farm} · {date}",
+    "eyebrowNoFarm": "Soil test · {date}",
+    "scoreOf": "{score} / 100",
+    "nothing": "Nothing needs attention right now.",
+    "fineMarker": "{names} · low",
+    "another": "Start another check",
+    "leafTest": "Leaf test",
+    "reading": "Your reading",
+    "download": "Download as PDF",
+    "pdfName": "Green Guard soil test {date}"
+  }
+}

@@ -80,10 +80,54 @@ export function Module2Results({ result }: Module2ResultsProps) {
 
   const { module2a, module2b, overallSoilHealthScore, overallSoilHealthLabel, recommendationNotes } =
     result;
-  if (!module2a || !module2b || !recommendationNotes) return null;
+  if (!module2a || !module2b) return null;
 
   const healthLabel = (value: string) =>
     labelFor(messages.soil.results.healthLabels, value, capitalize(value));
+
+  // Older soil results were saved without Module 2's written notes. Show what
+  // they do hold (score, each nutrient's risk level, the meter readings) and
+  // write nothing in Module 2's place.
+  if (!recommendationNotes) {
+    const risks = [
+      ["Nitrogen", module2a.nitrogenRisk],
+      ["Phosphorus", module2a.phosphorusRisk],
+      ["Potassium", module2a.potassiumRisk],
+      ["Magnesium", module2a.magnesiumRisk],
+      ["Zinc", module2a.zincRisk],
+      ["Boron", module2a.boronRisk],
+    ] as const;
+    return (
+      <div className="flex flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("nutrientRisks")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {risks.map(([nutrient, risk]) => (
+              <div
+                key={nutrient}
+                className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-sm"
+              >
+                <span className={cn("size-2 shrink-0 rounded-full", RISK_DOT[risk.level])} />
+                <span className="font-medium text-foreground">
+                  {labelFor(messages.soil.results.nutrients, nutrient)}
+                </span>
+                <span className="ms-auto text-xs text-muted-foreground">
+                  {labelFor(messages.soil.results.riskLevels, risk.level)}
+                </span>
+              </div>
+            ))}
+            <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+              <CheckCircle2 className="size-4" />
+              {t("overallNutrientHealth", { label: healthLabel(module2a.overallNutrientHealth) })}
+            </div>
+          </CardContent>
+        </Card>
+        <SoilConditionsIndicator module2b={module2b} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -160,9 +204,9 @@ export function Module2Results({ result }: Module2ResultsProps) {
       <Alert>
         <ShieldCheck />
         <AlertDescription className="flex flex-col gap-2">
-          {module2a.inputTypicality.flag === "typical" ? (
-            <span>{t("reliable")}</span>
-          ) : (
+          {/* Older soil results have no typicality check, so they make no reliability claim. */}
+          {module2a.inputTypicality?.flag === "typical" && <span>{t("reliable")}</span>}
+          {module2a.inputTypicality?.flag === "unusual" && recommendationNotes.reliabilityNote && (
             <span dir="auto">{recommendationNotes.reliabilityNote}</span>
           )}
           <span dir="auto" className="text-xs text-muted-foreground">

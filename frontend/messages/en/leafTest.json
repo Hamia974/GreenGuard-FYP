@@ -14,18 +14,29 @@
   },
   "crop": {
     "question": "Which crop is this leaf from?",
-    "notSure": "Not sure"
+    "notSure": "Not sure",
+    "hint": "Not sure? Skip this and Green Guard works out the crop from the photo.",
+    "optional": "Optional"
   },
   "photo": {
-    "guideTitle": "Take a close photo of one leaf",
-    "guideText": "Green Guard checks it for disease and saves the result to this farm.",
-    "dropText": "You can also drop a photo here.",
+    "dropText": "You can also drag a photo onto this card.",
     "take": "Take a photo",
     "choose": "Choose from gallery",
     "previewAlt": "Your leaf photo",
     "submit": "Check this leaf",
-    "change": "Change photo",
-    "hint": "JPG or PNG, up to 10 MB."
+    "hint": "JPG or PNG · Maximum 10 MB · One leaf, clear and close-up",
+    "title": "Upload a leaf photo",
+    "description": "Take a clear picture of your crop leaf or upload an existing image for AI-powered analysis.",
+    "remove": "Remove",
+    "replace": "Replace photo",
+    "ready": "Photo ready",
+    "readyTitle": "Ready to check this leaf",
+    "readyTitleCrop": "Ready to check this {crop} leaf",
+    "readyText": "Green Guard checks it for disease and saves the result to {farm}.",
+    "dropTitle": "Drop your leaf photo here",
+    "dropOr": "or use your camera or gallery",
+    "tipLabel": "Tip:",
+    "tip": "Take the photo in daylight, with one leaf filling most of the frame."
   },
   "tips": {
     "daylightTitle": "Daylight",
@@ -33,7 +44,8 @@
     "oneLeafTitle": "One leaf",
     "oneLeaf": "Fill the frame with it.",
     "sharpTitle": "Close and sharp",
-    "sharp": "Tap to focus on the spots."
+    "sharp": "Tap to focus on the spots.",
+    "title": "For a clear result"
   },
   "checking": {
     "title": "Checking your leaf",
@@ -80,7 +92,8 @@
       "weatherGo": "See weather",
       "historyLabel": "History",
       "historyTitle": "All leaf tests",
-      "historyGo": "See all"
+      "historyGo": "See all",
+      "historyLine": "Every leaf test you have saved"
     },
     "details": "Soil and weather saved with this test",
     "sureLine": "Green Guard is {value}% sure, from one photo of one leaf.",
@@ -89,10 +102,57 @@
     "ringUnsure": "unsure",
     "photoNotes": "Photo quality",
     "photoOk": "No problems found with this photo.",
-    "detailsTitle": "Details"
+    "detailsTitle": "Details",
+    "savedAt": "Saved at {time}",
+    "sentence": {
+      "diseased": "Your {crop} leaf has <name></name>.",
+      "diseasedNoCrop": "This leaf has <name></name>.",
+      "healthy": "Your {crop} leaf <ok>looks healthy</ok>.",
+      "healthyNoCrop": "This leaf <ok>looks healthy</ok>.",
+      "uncertain": "Green Guard <unsure>could not tell</unsure> from this photo.",
+      "unavailable": "The disease check was not available for this test."
+    },
+    "onePhoto": "Green Guard checked one photo of one leaf, not the whole field.",
+    "unavailableHelp": "Try the leaf test again with a new photo.",
+    "sureTitle": "How sure",
+    "sureWords": {
+      "very": "Very sure",
+      "quite": "Quite sure",
+      "fairly": "Fairly sure",
+      "low": "Not very sure"
+    },
+    "nothingElse": "Nothing else came close.",
+    "treatmentNote": "Green Guard does not suggest a treatment. Show this result to your agriculture officer before you spray.",
+    "download": "Download as PDF",
+    "pdfName": "Green Guard leaf test {date}",
+    "associated": {
+      "title": "Associated soil and weather report",
+      "text": "Saved with this leaf test: the farm's latest soil test and the weather at the time.",
+      "soil": "Soil report",
+      "weather": "Weather report",
+      "noSoil": "No soil test had been done on this farm when this leaf was checked.",
+      "noWeather": "The weather was not available when this leaf was checked.",
+      "weatherWorst": "When this leaf was checked, {risk} risk was {level}.",
+      "weatherAllLow": "When this leaf was checked, drought, fungal disease and heat stress risks were all low.",
+      "showSoil": "Show associated soil report",
+      "hideSoil": "Hide associated soil report",
+      "showWeather": "Show associated weather report",
+      "hideWeather": "Hide associated weather report",
+      "noSoilShort": "No soil test yet",
+      "nowTitle": "Now",
+      "nowText": "The weather when this leaf was checked.",
+      "tomorrowTitle": "Tomorrow",
+      "tomorrowTag": "Forecast",
+      "tomorrowText": "What the weather is expected to be the next day. A forecast can change.",
+      "noForecast": "No forecast was saved with this test."
+    }
   },
   "scene": {
     "ready": "Ready",
     "tips": "Daylight · One leaf · Close, sharp"
+  },
+  "recent": {
+    "title": "Recent leaf tests",
+    "empty": "Your leaf tests will appear here after your first photo."
   }
 }

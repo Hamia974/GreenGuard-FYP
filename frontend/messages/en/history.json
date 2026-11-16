@@ -10,15 +10,22 @@
     "to": "To"
   },
   "card": {
-    "moduleLabel": "Disease Detection (Module 1)",
-    "confidenceBadge": "{value}% · {level}",
-    "confidenceLevels": {
-      "veryHigh": "Very High",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
+    "confirmDelete": "Delete this prediction?"
+  },
+  "page": {
+    "status": {
+      "healthy": "Healthy",
+      "diseased": "Disease found",
+      "uncertain": "Unclear photo"
     },
-    "confirmDelete": "Delete this prediction?",
-    "viewReport": "View Report"
+    "sure": "{value}% sure",
+    "open": "Open report",
+    "delete": "Delete this test",
+    "listLabel": "Your leaf tests",
+    "pages": "Pages",
+    "loadErrorTitle": "History didn't load",
+    "tryAgain": "Try again",
+    "noMatchTitle": "No tests match",
+    "noMatchText": "Try other words or dates."
   }
 }

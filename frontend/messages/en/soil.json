@@ -143,8 +143,8 @@
       "low": "Low risk"
     },
     "nutrientOverview": {
-      "title": "Nutrient Overview",
-      "description": "Each bar shows how confident the soil analysis is about that nutrient's risk level. It is not the amount of the nutrient in your soil.",
+      "title": "Nutrient risk in your soil",
+      "description": "More filled boxes and a redder colour mean a bigger risk for that nutrient.",
       "confidenceValue": "Confidence: <num>{value}</num>",
       "tableCaption": "Confidence of the soil analysis for each nutrient's risk level",
       "nutrientColumn": "Nutrient",
@@ -152,7 +152,11 @@
       "riskColumn": "Risk level",
       "notReported": "Not reported",
       "missing": "Not reported in this result: {nutrients}",
-      "empty": "No nutrient results are available to chart for this analysis."
+      "empty": "No nutrient results are available to chart for this analysis.",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "sure": "{value}% sure"
     },
     "conditions": {
       "description": "Your meter readings compared with the ideal range GreenGuard's soil module uses for this crop.",
@@ -167,6 +171,28 @@
       "invalidReading": "This reading is outside the possible scale, so it isn't plotted.",
       "legendIdeal": "Ideal range for this crop",
       "legendReading": "Your reading"
+    },
+    "nutrientRisks": "Nutrient risks",
+    "plain": {
+      "title": "Your soil meter readings",
+      "text": "Each reading compared with what is best for this crop.",
+      "ph": {
+        "name": "Soil pH",
+        "help": "How sour or sweet your soil is"
+      },
+      "soilMoisture": {
+        "name": "Soil moisture",
+        "help": "How wet your soil is"
+      },
+      "light": {
+        "name": "Sunlight",
+        "help": "How much light reaches your crop"
+      },
+      "tooLow": "Too low",
+      "good": "Good",
+      "tooHigh": "Too high",
+      "orMore": "{value} or more",
+      "best": "Best for this crop: {range}"
     }
   }
 }

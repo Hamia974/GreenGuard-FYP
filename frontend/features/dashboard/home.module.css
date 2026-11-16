@@ -8,12 +8,20 @@
 /* ---------- Shell ---------- */
 
 .shell {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
+  /* Room for the navigation rail (none on phones). */
+  padding-inline-start: var(--app-rail-w, 0px);
   background: var(--gg-surface);
   color: var(--gg-ink);
   font-family: var(--gg-font-sans);
+}
+
+/* Pages on the night ground paint the whole shell, so no light strip shows below. */
+.shell:has([data-intel-page]) {
+  background: var(--ng-aurora), var(--ng-ground);
+  background-attachment: fixed;
 }
 
 .shell :focus-visible {
@@ -30,198 +38,7 @@
   min-width: 0;
 }
 
-/* ---------- Rail ---------- */
-
-.rail {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--gg-space-5);
-  width: 88px;
-  height: 100dvh;
-  padding: var(--gg-space-6) 10px var(--gg-space-4);
-  box-sizing: border-box;
-  /* The rail is set in the design system's Kombu theme. */
-  --gg-surface: var(--gg-kombu-green);
-  --gg-surface-sunken: var(--gg-cafe-noir);
-  --gg-ink: var(--gg-bone);
-  --gg-ink-strong: var(--gg-bone);
-  --gg-ink-muted: var(--gg-tan);
-  --gg-hairline: rgba(207, 187, 153, 0.34);
-  --gg-control-border: var(--gg-tan);
-  --gg-accent: var(--gg-bone);
-  --gg-on-accent: var(--gg-kombu-green);
-  --gg-mark-outline: var(--gg-bone);
-  --gg-focus-ring: var(--gg-bone);
-  border-inline-end: 1px solid var(--gg-hairline);
-  background: var(--gg-kombu-green);
-  color: var(--gg-ink);
-  transition: width var(--gg-duration-state) var(--gg-ease-enter);
-}
-
-.railExpanded {
-  width: 216px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gg-space-3);
-  min-height: 48px;
-  text-decoration: none;
-}
-
-.brand img {
-  width: 42px;
-  height: auto;
-  flex: none;
-  transition: transform var(--gg-duration-quick);
-}
-
-.brand:hover img {
-  transform: scale(1.05);
-}
-
-.brandText {
-  display: none;
-  font-family: var(--gg-font-serif);
-  font-size: 21px;
-  line-height: 1;
-  color: var(--gg-ink-strong);
-  white-space: nowrap;
-}
-
-.railExpanded .brand {
-  justify-content: flex-start;
-  padding-inline: var(--gg-space-3);
-}
-
-.railExpanded .brandText {
-  display: inline;
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gg-space-1);
-}
-
-.navItem {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 8px 2px;
-  border-radius: var(--gg-radius-tile);
-  color: var(--gg-ink-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 14px;
-  text-align: center;
-  text-decoration: none;
-  transition: background var(--gg-duration-quick), color var(--gg-duration-quick);
-}
-
-.navIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 32px;
-  border-radius: var(--gg-radius-full);
-  transition: background var(--gg-duration-quick), color var(--gg-duration-quick);
-}
-
-.navIcon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.navItem:hover {
-  color: var(--gg-ink);
-}
-
-.navItem:hover .navIcon {
-  background: var(--gg-hairline);
-}
-
-.shell .navItem[aria-current="page"] {
-  color: var(--gg-ink-strong);
-}
-
-.navItem[aria-current="page"] .navIcon {
-  background: var(--gg-accent);
-  color: var(--gg-on-accent);
-  box-shadow: 0 3px 0 var(--gg-mark);
-}
-
-/* A short Moss mark on the rail's edge for the current page. */
-.navItem[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  top: 14px;
-  inset-inline-start: -10px;
-  width: 3px;
-  height: 20px;
-  border-radius: 0 3px 3px 0;
-  background: var(--gg-highlight);
-}
-
-.railExpanded .navItem {
-  grid-template-columns: 44px minmax(0, 1fr);
-  justify-items: start;
-  align-items: center;
-  gap: var(--gg-space-2);
-  padding: 6px;
-  font-size: 14px;
-  text-align: start;
-}
-
-.railExpanded .navItem[aria-current="page"]::before {
-  top: 12px;
-}
-
-.railToggle {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin: auto auto 0;
-  border: 1px solid var(--gg-hairline);
-  border-radius: var(--gg-radius-full);
-  background: transparent;
-  color: var(--gg-ink-muted);
-  cursor: pointer;
-}
-
-.railToggle:hover {
-  color: var(--gg-ink);
-  background: var(--gg-hairline);
-}
-
-.railToggle svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* ---------- Header controls ---------- */
-
-.headerControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--gg-space-3);
-}
-
-.tools {
-  display: flex;
-  align-items: center;
-  gap: var(--gg-space-2);
-}
 
 .switcher {
   position: relative;
@@ -272,84 +89,6 @@
 
 .switcherChevron {
   inset-inline-end: 14px;
-}
-
-.account {
-  position: relative;
-}
-
-.avatarButton {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: var(--gg-radius-full);
-  background: var(--gg-brand-2);
-  color: var(--gg-raised);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  inset-inline-end: 0;
-  z-index: 40;
-  display: grid;
-  min-width: 220px;
-  padding: 6px;
-  border: 1px solid var(--gg-hairline);
-  border-radius: var(--gg-radius-tile);
-  background: var(--gg-raised);
-  box-shadow: var(--gg-shadow-overlay);
-}
-
-.menuHead {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--gg-hairline);
-}
-
-.menuHead b {
-  font-size: 17px;
-}
-
-.menuHead span {
-  font-size: 15px;
-  color: var(--gg-ink-muted);
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 42px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--gg-ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.menuItem:hover {
-  background: var(--gg-surface);
-}
-
-.menuItem svg {
-  width: 17px;
-  height: 17px;
 }
 
 /* ---------- Page ---------- */
@@ -584,7 +323,9 @@
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 3px 0 var(--gg-accent-edge);
-  transition: transform var(--gg-duration-quick), box-shadow var(--gg-duration-quick);
+  transition:
+    transform var(--gg-duration-quick),
+    box-shadow var(--gg-duration-quick);
 }
 
 .shell .statusAction {
@@ -643,11 +384,21 @@
 }
 
 /* Bright on the dark map, matching the pins. */
-.dotHealthy { background: #7cc36b; }
-.dotWatch { background: #f0bc45; }
-.dotRisk { background: #b3201f; }
-.dotCritical { background: #f0695a; }
-.dotNone { border: 1px solid var(--gg-bone); }
+.dotHealthy {
+  background: #7cc36b;
+}
+.dotWatch {
+  background: #f0bc45;
+}
+.dotRisk {
+  background: #b3201f;
+}
+.dotCritical {
+  background: #f0695a;
+}
+.dotNone {
+  border: 1px solid var(--gg-bone);
+}
 
 /* ---------- Instrument panel ---------- */
 
@@ -802,10 +553,18 @@
   transition: background var(--gg-duration-state);
 }
 
-.meterBar i.barHealthy { background: var(--gg-status-healthy); }
-.meterBar i.barWatch { background: var(--gg-status-watch); }
-.meterBar i.barRisk { background: var(--gg-status-risk); }
-.meterBar i.barCritical { background: var(--gg-status-critical); }
+.meterBar i.barHealthy {
+  background: var(--gg-status-healthy);
+}
+.meterBar i.barWatch {
+  background: var(--gg-status-watch);
+}
+.meterBar i.barRisk {
+  background: var(--gg-status-risk);
+}
+.meterBar i.barCritical {
+  background: var(--gg-status-critical);
+}
 
 .reason {
   margin: 2px 0 0;
@@ -836,13 +595,24 @@
   height: 13px;
 }
 
-.pillHealthy { background: var(--gg-status-healthy); color: var(--gg-on-status-healthy); }
-.pillWatch { background: var(--gg-status-watch); color: var(--gg-on-status-watch); }
-.pillRisk { background: var(--gg-status-risk); color: var(--gg-on-status-risk); }
+.pillHealthy {
+  background: var(--gg-status-healthy);
+  color: var(--gg-on-status-healthy);
+}
+.pillWatch {
+  background: var(--gg-status-watch);
+  color: var(--gg-on-status-watch);
+}
+.pillRisk {
+  background: var(--gg-status-risk);
+  color: var(--gg-on-status-risk);
+}
 .pillCritical {
   background: var(--gg-status-critical);
   color: var(--gg-on-status-critical);
-  box-shadow: 0 0 0 2px var(--gg-surface), 0 0 0 4px var(--gg-status-critical);
+  box-shadow:
+    0 0 0 2px var(--gg-surface),
+    0 0 0 4px var(--gg-status-critical);
 }
 
 /* ---------- Recent checks ---------- */
@@ -940,7 +710,10 @@
   background: transparent;
   text-decoration: none;
   box-shadow: var(--gg-card-edge);
-  transition: transform var(--gg-duration-quick), box-shadow var(--gg-duration-quick), background-color var(--gg-duration-quick);
+  transition:
+    transform var(--gg-duration-quick),
+    box-shadow var(--gg-duration-quick),
+    background-color var(--gg-duration-quick);
 }
 
 .action:hover {
@@ -1047,9 +820,15 @@
   border-color: var(--gg-hairline);
 }
 
-.actionLeaf { background: var(--gg-tint-leaf); }
-.actionSoil { background: var(--gg-tint-soil); }
-.actionWeather { background: var(--gg-tint-weather); }
+.actionLeaf {
+  background: var(--gg-tint-leaf);
+}
+.actionSoil {
+  background: var(--gg-tint-soil);
+}
+.actionWeather {
+  background: var(--gg-tint-weather);
+}
 
 .actionLeaf .actionTag,
 .actionLeaf .actionSub,
@@ -1065,7 +844,9 @@
 .actionLeaf:hover,
 .actionSoil:hover,
 .actionWeather:hover {
-  box-shadow: 0 4px 0 var(--gg-control-border), inset 0 0 0 999px var(--gg-hairline);
+  box-shadow:
+    0 4px 0 var(--gg-control-border),
+    inset 0 0 0 999px var(--gg-hairline);
 }
 
 /* The leaf and soil actions read as buttons: a Kombu pill with a Moss edge. */
@@ -1142,13 +923,21 @@
 }
 
 @keyframes gg-trace {
-  from { stroke-dashoffset: 60; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes gg-sweep {
-  from { top: 6px; }
-  to { top: calc(100% - 9px); }
+  from {
+    top: 6px;
+  }
+  to {
+    top: calc(100% - 9px);
+  }
 }
 
 /* Soil health: a cross-section in brand colours with a sprout. */
@@ -1172,8 +961,12 @@
   transform-box: fill-box;
 }
 
-.soilLeafStart { transform-origin: 100% 100%; }
-.soilLeafEnd { transform-origin: 0% 100%; }
+.soilLeafStart {
+  transform-origin: 100% 100%;
+}
+.soilLeafEnd {
+  transform-origin: 0% 100%;
+}
 
 .soilTop,
 .soilMid,
@@ -1182,9 +975,15 @@
   stroke-width: 1;
 }
 
-.soilTop { fill: var(--gg-tan); }
-.soilMid { fill: var(--gg-moss-green); }
-.soilDeep { fill: var(--gg-cafe-noir); }
+.soilTop {
+  fill: var(--gg-tan);
+}
+.soilMid {
+  fill: var(--gg-moss-green);
+}
+.soilDeep {
+  fill: var(--gg-cafe-noir);
+}
 
 .soilGrains circle {
   fill: var(--gg-bone);
@@ -1201,8 +1000,12 @@
 }
 
 @keyframes gg-grow {
-  from { transform: scale(0.2); }
-  to { transform: scale(1); }
+  from {
+    transform: scale(0.2);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* Weather risk: today's three risks as gauges. */
@@ -1238,10 +1041,18 @@
   transform-origin: bottom;
 }
 
-.gauge_healthy { background: var(--gg-status-healthy); }
-.gauge_watch { background: var(--gg-status-watch); }
-.gauge_risk { background: var(--gg-status-risk); }
-.gauge_critical { background: var(--gg-status-critical); }
+.gauge_healthy {
+  background: var(--gg-status-healthy);
+}
+.gauge_watch {
+  background: var(--gg-status-watch);
+}
+.gauge_risk {
+  background: var(--gg-status-risk);
+}
+.gauge_critical {
+  background: var(--gg-status-critical);
+}
 
 .gauge em {
   font-family: var(--gg-font-mono);
@@ -1253,12 +1064,17 @@
 }
 
 @keyframes gg-fill {
-  from { transform: scaleY(0); }
+  from {
+    transform: scaleY(0);
+  }
 }
 
 /* Narrower cards: a smaller drawing beside the words. */
 @container (max-width: 280px) {
-  .leafArt { width: 76px; height: 84px; }
+  .leafArt {
+    width: 76px;
+    height: 84px;
+  }
 }
 
 /* Narrow cards: the drawing moves to the top corner and the gauges become labelled bars. */
@@ -1350,10 +1166,14 @@
 }
 
 @keyframes gg-fill-x {
-  from { transform: scaleX(0); }
+  from {
+    transform: scaleX(0);
+  }
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
   .map {
     --glass-light: rgba(229, 215, 196, 0.94);
     --glass-dark: rgba(53, 64, 36, 0.86);
@@ -1374,9 +1194,6 @@
     animation: none;
   }
 
-  .rail,
-  .navItem,
-  .navIcon,
   .action,
   .actionGo svg,
   .statusAction,
@@ -1438,10 +1255,6 @@
   letter-spacing: 0;
 }
 
-:global(:root:lang(ur)) .navItem[aria-current="page"]::before {
-  border-radius: 3px 0 0 3px;
-}
-
 /* ---------- Responsive ---------- */
 
 /* Below 1024px the desk stacks: map, actions, then the panel. */
@@ -1473,86 +1286,14 @@
   }
 }
 
-/* The rail stays slim below 900px, whatever was chosen. */
-@media (max-width: 899px) {
-  .railExpanded {
-    width: 88px;
-  }
-
-  .railExpanded .brandText {
-    display: none;
-  }
-
-  .railExpanded .brand {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .railExpanded .navItem {
-    grid-template-columns: none;
-    justify-items: center;
-    gap: 4px;
-    padding: 8px 2px;
-    font-size: 12px;
-    text-align: center;
-  }
-
-  .railToggle {
-    display: none;
+/* Room for the phone tab bar. */
+@media (max-width: 900px) {
+  .content {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 559px) {
-  .shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rail,
-  .railExpanded {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    inset-inline: 0;
-    width: auto;
-    height: auto;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-    border-inline-end: 0;
-    border-top: 1px solid var(--gg-hairline);
-    box-shadow: var(--gg-shadow-overlay);
-  }
-
-  .brand {
-    display: none;
-  }
-
-  .nav {
-    flex-direction: row;
-    justify-content: space-around;
-  }
-
-  .navItem,
-  .railExpanded .navItem {
-    padding: 4px 0;
-    font-size: 11px;
-  }
-
-  .navIcon {
-    width: 40px;
-  }
-
-  .navItem[aria-current="page"]::before {
-    display: none;
-  }
-
-  .content {
-    padding-bottom: 84px;
-  }
-
-  .headerControls {
-    order: -1;
-    width: 100%;
-  }
-
   .switcher {
     order: 2;
     width: 100%;

@@ -29,17 +29,6 @@
     "drought": "Drought: {level}",
     "caveat": "This forecast is an estimate and may not be exact, especially for temperature."
   },
-  "preview": {
-    "notInContract": "Not available yet",
-    "uvWind": {
-      "title": "UV & Wind Details",
-      "description": "UV index, wind direction and gusts will appear here."
-    },
-    "map": {
-      "title": "Farm Map",
-      "description": "A weather map of your farms will appear here."
-    }
-  },
   "dashboard": {
     "title": "Weather",
     "description": "Live weather and crop risk for your farm.",
@@ -60,5 +49,78 @@
     "complete": "Weather check complete",
     "cropRisk": "Risk to Your Crops",
     "testAgain": "Check Again"
+  },
+  "page": {
+    "title": "Weather",
+    "todayAt": "Today at {farm}",
+    "mapLabel": "Satellite view of {farm}",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "rain": "Rain",
+    "rain7": "Rain, last 7 days",
+    "verdict": {
+      "allLow": "No weather risk to your crops today",
+      "allLowText": "Fungal disease, heat stress and drought are all low.",
+      "risk": "{risk} risk is {level} today"
+    },
+    "levelWords": {
+      "Low": "low",
+      "Moderate": "moderate",
+      "High": "high"
+    },
+    "levels": {
+      "Low": "Low",
+      "Moderate": "Moderate",
+      "High": "High"
+    },
+    "actions": {
+      "leaf": "Check a leaf",
+      "soil": "Test your soil"
+    },
+    "risksTitle": "Risk to your crops",
+    "riskNames": {
+      "fungal": "Fungal disease",
+      "heat": "Heat stress",
+      "drought": "Drought"
+    },
+    "tomorrowRisk": "Tomorrow: {level}",
+    "tomorrowRiskNone": "Tomorrow: not available",
+    "trend": {
+      "up": "rising",
+      "down": "easing",
+      "same": "no change"
+    },
+    "tomorrowTitle": "Tomorrow",
+    "tomorrowUnavailable": "Tomorrow's forecast is not available right now.",
+    "caveat": "Tomorrow is an estimate and may not be exact, especially for temperature.",
+    "honest": "This is a risk check from the weather at your farm's location when you open this page. It is not continuous monitoring.",
+    "checkedAt": "Checked at {time}",
+    "checkAgain": "Check again",
+    "checking": "Checking…",
+    "tryAgain": "Try again",
+    "error": {
+      "title": "We couldn't check the weather",
+      "text": "Something went wrong while checking the weather for this farm. Please try again."
+    },
+    "unavailable": {
+      "title": "Weather not available",
+      "text": "We couldn't get the weather for this farm right now. Please try again later."
+    },
+    "noFarm": {
+      "title": "Add a farm first",
+      "text": "Weather is checked at your farm's location, so add a farm to see it.",
+      "action": "Add a farm"
+    }
+  },
+  "outlook": {
+    "title": "Weather risk: now and tomorrow",
+    "text": "Where each risk is now (dot) and where the forecast puts it tomorrow (ring).",
+    "textNow": "Where each risk was at the time.",
+    "now": "Now",
+    "tomorrow": "Tomorrow",
+    "nowIs": "Now: {level}",
+    "tomorrowIs": "Tomorrow: {level}",
+    "riskColumn": "Risk"
   }
 }

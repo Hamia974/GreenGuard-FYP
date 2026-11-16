@@ -22,6 +22,7 @@ import profile from "./profile.json";
 import quickScan from "./quickScan.json";
 import report from "./report.json";
 import soil from "./soil.json";
+import soilTest from "./soilTest.json";
 import units from "./units.json";
 import upload from "./upload.json";
 import validation from "./validation.json";
@@ -49,6 +50,7 @@ const messages = {
   quickScan,
   report,
   soil,
+  soilTest,
   units,
   upload,
   validation,

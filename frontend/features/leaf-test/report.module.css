@@ -1,0 +1,762 @@
+/* Leaf test report · answer band (2026-11-16).
+   Sits inside leaf-intel's .page, so it reads the same Night Glass tokens.
+   One wide band says the answer, coloured by the result; three equal
+   columns answer the farmer's next questions; the full details fold below. */
+
+.report {
+  --c: var(--watch);
+  display: grid;
+  gap: 20px;
+}
+
+.report[data-status="healthy"] {
+  --c: var(--healthy);
+}
+
+.report[data-status="risk"],
+.report[data-status="critical"] {
+  --c: var(--risk);
+}
+
+/* ---------- The answer band ---------- */
+.band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 28px;
+  border: 1px solid color-mix(in srgb, var(--c) 42%, transparent);
+  border-radius: 28px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, transparent), rgb(255 255 255 / 0.04) 72%),
+    var(--ng-glass);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+:global(:root[dir="rtl"]) .band {
+  background:
+    linear-gradient(270deg, color-mix(in srgb, var(--c) 18%, transparent), rgb(255 255 255 / 0.04) 72%),
+    var(--ng-glass);
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--night);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--c) 70%, transparent),
+    0 0 40px -8px color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noPhoto {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-align: center;
+}
+
+.noPhoto svg {
+  width: 52px;
+}
+
+.answer {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.kind {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The answer in one sentence: the largest type on the page. */
+.sentence {
+  margin: 0;
+  font: 600 clamp(24px, 2.4vw, 32px) / 1.2 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.sentence b {
+  color: var(--c);
+  font-weight: 600;
+}
+
+.plain {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  justify-items: stretch;
+}
+
+.btnPrimary.btnPrimary,
+.btnGlass.btnGlass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font: 600 15px/1 var(--ui);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    box-shadow 200ms ease,
+    background-color 150ms ease;
+}
+
+.btnPrimary svg,
+.btnGlass svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btnPrimary.btnPrimary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btnPrimary:hover {
+  box-shadow: 0 0 0 4px rgb(184 233 134 / 0.22);
+}
+
+.btnGlass.btnGlass {
+  border: 1px solid var(--edge-strong);
+  background: rgb(238 242 230 / 0.06);
+  color: var(--ink);
+}
+
+.btnGlass:hover {
+  background: rgb(238 242 230 / 0.12);
+}
+
+/* ---------- Three columns ---------- */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--ng-glass);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.label {
+  margin: 0;
+  color: var(--ink-3);
+  font: 700 11px/1.4 var(--ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.big {
+  margin: 0;
+  color: var(--c);
+  font: 600 48px/1 var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big small {
+  margin-inline-start: 2px;
+  font-size: 24px;
+}
+
+.sureRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sureRow b {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Five steps of how sure, filled in the result's colour. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, 22px);
+  gap: 4px;
+}
+
+.steps i {
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.steps i[data-on] {
+  background: var(--c);
+}
+
+.small {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ranks {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+
+.rankName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ranks em {
+  color: var(--ink-2);
+  font: 500 13px/1 var(--data);
+  font-style: normal;
+}
+
+.rankBar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.rankBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgb(241 245 233 / 0.55);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.note svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.note[data-tone="warn"] svg {
+  color: var(--watch);
+}
+
+.note b {
+  color: var(--ink);
+}
+
+/* What was saved with the test, each a link. */
+.links {
+  display: grid;
+  gap: 8px;
+}
+
+.link.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.link:hover {
+  border-color: rgb(184 233 134 / 0.5);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.link > svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--ink-3);
+}
+
+.linkIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgb(184 233 134 / 0.14);
+  color: var(--accent);
+}
+
+.linkIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.linkText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.linkText strong {
+  font: 600 14px/1.25 var(--display);
+}
+
+.linkText span {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+/* ---------- The associated soil and weather report, always open ----------
+   The soil report first, then the weather, each across the full width so the
+   soil report looks the same as on the Soil test page. */
+.associated {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid rgb(184 233 134 / 0.3);
+  border-radius: 28px;
+  background:
+    radial-gradient(70% 120% at 0% 0%, rgb(184 233 134 / 0.08), transparent 60%),
+    var(--ng-glass);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.assocHead {
+  display: grid;
+  gap: 4px;
+}
+
+.assocHead h2 {
+  margin: 0;
+  font: 600 22px/1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+
+.assocHead p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.assocGrid {
+  display: grid;
+  gap: 28px;
+}
+
+.assocPanel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.assocPanel:not([data-open]) {
+  display: none;
+}
+
+/* Two big buttons: one opens the soil report, the other the weather report. */
+.assocButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.assocButton {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 18px;
+  background: rgb(238 242 230 / 0.05);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.assocButton:hover {
+  border-color: rgb(184 233 134 / 0.55);
+  background: rgb(238 242 230 / 0.09);
+}
+
+.assocButton[aria-expanded="true"] {
+  border-color: rgb(184 233 134 / 0.7);
+  background: rgb(184 233 134 / 0.1);
+}
+
+.assocButton .linkIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+
+.assocButton .linkIcon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.assocButton .linkText strong {
+  font-size: 16px;
+}
+
+.assocButton .linkText span {
+  font-size: 13px;
+}
+
+.assocChevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-2);
+  transition: transform 200ms ease;
+}
+
+.assocButton[aria-expanded="true"] .assocChevron {
+  transform: rotate(180deg);
+}
+
+.assocPanel h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 600 17px/1.3 var(--display);
+}
+
+.assocPanel h3 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.weatherGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+/* Now and Tomorrow: two clearly separate parts. Tomorrow is a forecast, so
+   it has its own sky-blue frame, a dashed edge and a "Forecast" tag. */
+.weatherPart {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: rgb(238 242 230 / 0.02);
+}
+
+.weatherPart[data-when="tomorrow"] {
+  border: 1.5px dashed rgb(127 200 248 / 0.55);
+  background:
+    linear-gradient(180deg, rgb(127 200 248 / 0.1), transparent 45%),
+    rgb(127 200 248 / 0.03);
+}
+
+.weatherPartHead {
+  display: grid;
+  gap: 2px;
+}
+
+.weatherPartHead h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 600 18px/1.25 var(--display);
+}
+
+.weatherPart[data-when="tomorrow"] .weatherPartHead h4 {
+  color: #a9dbfb;
+}
+
+.weatherPartHead p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.forecastTag {
+  padding: 3px 9px;
+  border: 1px solid rgb(127 200 248 / 0.55);
+  border-radius: 999px;
+  color: #a9dbfb;
+  font: 700 11px/1.2 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.assocLine {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 1199px) {
+  .band {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  .columns,
+  .weatherGrid,
+  .assocButtons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .photo {
+    width: 112px;
+    height: 112px;
+  }
+
+  .actions,
+  .actions > * {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnPrimary,
+  .btnGlass,
+  .link,
+  .assocButton,
+  .assocChevron {
+    transition: none;
+  }
+}
+
+/* ---------- Saved as PDF (the browser's print to PDF) ---------- */
+@media print {
+  .report {
+    gap: 14px;
+  }
+
+  .band,
+  .column,
+  .associated {
+    border: 1px solid #c9d3c0;
+    background: #fff;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    break-inside: avoid;
+  }
+
+  .band {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px 20px;
+  }
+
+  .photo {
+    width: 112px;
+    height: 112px;
+    box-shadow: 0 0 0 3px var(--c);
+  }
+
+  .columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .column {
+    padding: 14px;
+  }
+
+  .big {
+    font-size: 36px;
+  }
+
+  /* On paper the soil and weather reports read one after the other. */
+  .associated {
+    padding: 0;
+    border: 0;
+  }
+
+  .assocHead,
+  .assocPanel h3,
+  .assocLine {
+    break-after: avoid;
+  }
+
+  .associated :global([data-slot="card"]),
+  .associated :global([data-slot="alert"]) {
+    break-inside: avoid;
+  }
+
+  /* Links do nothing on paper. */
+  .links {
+    display: none;
+  }
+
+  .weatherGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Closed report panels still go on paper, as plain blocks so whole cards stay together. */
+  .assocPanel,
+  .assocPanel:not([data-open]),
+  .weatherGrid,
+  .weatherPart {
+    display: block;
+  }
+
+  .assocPanel > * + *,
+  .weatherGrid > * + *,
+  .weatherPart > * + * {
+    margin-top: 12px;
+  }
+
+  .weatherPart {
+    background: #fff;
+    break-inside: avoid;
+  }
+
+  .weatherPart[data-when="tomorrow"] {
+    border-color: #4b8fc0;
+    background: #f3f9fd;
+  }
+
+  .weatherPart[data-when="tomorrow"] .weatherPartHead h4,
+  .forecastTag {
+    border-color: #4b8fc0;
+    color: #1f5f8b;
+  }
+
+  .assocPanel + .assocPanel {
+    margin-top: 20px;
+  }
+
+  .weatherGrid :global([data-slot="card"]) {
+    break-inside: avoid;
+  }
+
+  .steps i {
+    background: #e2e8dc;
+  }
+
+  .assocLine,
+  .note {
+    background: #f1f5ec;
+  }
+}

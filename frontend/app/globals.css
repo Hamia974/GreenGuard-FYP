@@ -476,6 +476,14 @@
   transform: translateY(4px);
 }
 
+/* The Latin title is wider than the column at desktop size. In Urdu the column
+   is right-aligned, so let the title keep its own width and grow inward instead
+   of spilling past the screen's right edge. */
+:root:lang(ur) .landing-title {
+  width: max-content;
+  max-width: none;
+}
+
 :root:lang(ur) .landing-kicker,
 :root:lang(ur) .landing-tagline,
 :root:lang(ur) .landing-description,
@@ -518,17 +526,20 @@
 }
 
 /*
- * Sign-in pages: real crop photos beside a form on Bone. The form's tokens are
- * set here so the shared components take these colors without any changes.
+ * Sign-in pages: real crop photos beside a form on the night ground
+ * (AgriTech Intelligence). The form's tokens are set here so the shared
+ * components take these colors without any changes.
  */
 .auth-page {
-  --auth-bone: #e5d7c4;
-  --auth-kombu: #354024;
+  --auth-ground: #0b110a;
+  --auth-ink: #eef2e6;
+  --auth-accent: #a8d672;
+  --auth-edge: rgb(214 226 190 / 0.26);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100svh;
-  background: var(--auth-bone);
-  font-family: var(--font-hanken-grotesk), var(--font-inter), sans-serif;
+  background: var(--auth-ground);
+  font-family: var(--font-dm-sans), var(--font-hanken-grotesk), sans-serif;
 }
 
 .auth-panel {
@@ -588,9 +599,9 @@
 }
 
 .auth-tear path {
-  fill: var(--auth-bone);
-  stroke: #f4eee3;
-  stroke-width: 3;
+  fill: var(--auth-ground);
+  stroke: rgb(168 214 114 / 0.55);
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 
@@ -622,8 +633,10 @@
   align-items: center;
   gap: 8px;
   color: #ffffff;
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-sora), sans-serif;
   font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .auth-brand img {
@@ -636,34 +649,37 @@
   top: 96px;
   inset-inline: 24px 72px;
   z-index: 2;
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-sora), sans-serif;
   font-size: clamp(2.25rem, 4vw, 3.25rem);
-  line-height: 1.08;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
 .auth-main {
-  --background: var(--auth-bone);
-  --foreground: var(--auth-kombu);
-  --card: var(--auth-bone);
-  --card-foreground: var(--auth-kombu);
-  --muted-foreground: rgb(53 64 36 / 0.82);
-  --primary: var(--auth-kombu);
-  --primary-foreground: var(--auth-bone);
-  --border: rgb(53 64 36 / 0.7);
-  --input: rgb(53 64 36 / 0.7);
-  --ring: #4c3d19;
-  --success-text: #2f6b3a;
-  --error-text: #8f1716;
-  --destructive: #8f1716;
+  --background: var(--auth-ground);
+  --foreground: var(--auth-ink);
+  --card: #141d10;
+  --card-foreground: var(--auth-ink);
+  --muted: rgb(238 242 230 / 0.08);
+  --muted-foreground: rgb(238 242 230 / 0.72);
+  --primary: var(--auth-accent);
+  --primary-foreground: #10180b;
+  --border: var(--auth-edge);
+  --input: var(--auth-edge);
+  --ring: var(--auth-accent);
+  --success-text: #7cc36b;
+  --error-text: #ffb3a8;
+  --destructive: #e0675d;
   position: relative;
   display: grid;
   align-content: center;
   justify-items: center;
   min-width: 0;
   padding: 72px 24px 48px;
-  background: var(--auth-bone);
-  color: var(--auth-kombu);
+  background: radial-gradient(90% 60% at 60% 0%, #1b2714 0%, var(--auth-ground) 65%);
+  color: var(--auth-ink);
 }
 
 .auth-language {
@@ -686,11 +702,12 @@
 }
 
 .auth-heading h1 {
-  color: #4c3d19;
-  font-family: var(--font-newsreader), Georgia, serif;
+  color: var(--auth-ink);
+  font-family: var(--font-sora), sans-serif;
   font-size: 2.25rem;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
 .auth-heading p {
@@ -713,7 +730,8 @@
   inset-inline-start: 10px;
   z-index: 1;
   padding-inline: 6px;
-  background: var(--auth-bone);
+  border-radius: 4px;
+  background: var(--auth-ground);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 18px;
@@ -722,9 +740,14 @@
 .auth-field input {
   height: 48px;
   border-color: var(--input);
-  border-radius: 4px;
-  background: transparent;
+  border-radius: 12px;
+  background: rgb(238 242 230 / 0.04);
   font-size: 1rem;
+}
+
+.auth-field input:focus-visible {
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 3px rgb(168 214 114 / 0.25);
 }
 
 .auth-main a {
@@ -734,23 +757,23 @@
 
 .auth-submit {
   height: 52px;
-  margin-bottom: 4px;
-  border-radius: 999px;
+  border-radius: 14px;
   font-size: 1rem;
   font-weight: 600;
-  box-shadow: 0 4px 0 #889063;
-  transition: background-color 120ms, box-shadow 120ms, transform 120ms;
+  box-shadow: 0 10px 30px -12px rgb(168 214 114 / 0.7);
+  transition: background-color 150ms, box-shadow 200ms, transform 150ms;
 }
 
 .auth-submit:not(:disabled):hover {
-  background: #4c3d19;
-  box-shadow: 0 5px 0 #889063;
+  background: var(--auth-accent);
+  box-shadow:
+    0 0 0 4px rgb(168 214 114 / 0.22),
+    0 14px 34px -12px rgb(168 214 114 / 0.9);
   transform: translateY(-1px);
 }
 
 .auth-submit:not(:disabled):active {
-  box-shadow: 0 0 0 transparent;
-  transform: translateY(4px);
+  transform: translateY(1px);
 }
 
 :root:lang(ur) .auth-headline,
@@ -1015,3 +1038,134 @@
     @apply font-heading font-bold;
   }
 }
+
+/* Room the app's navigation takes (components/layout/app-nav): a rail down
+   the start edge on larger screens and the page header on top. Pages that
+   fit the window subtract --app-bar-h; the shells pad by --app-rail-w. */
+:root {
+  --app-rail-w: 96px;
+  --app-bar-h: 64px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --app-rail-w: 0px;
+    --app-bar-h: 64px;
+  }
+}
+
+
+/* Night Glass (signed-in app, chosen 2026-11-16): one soft aurora behind every
+   page, frosted glass panels on it, and one colour per place in the app. */
+:root {
+  --ng-ground: #070d08;
+  --ng-aurora:
+    radial-gradient(42% 38% at 14% 4%, rgba(150, 210, 90, 0.26), transparent 70%),
+    radial-gradient(40% 36% at 94% 62%, rgba(40, 150, 110, 0.22), transparent 70%),
+    radial-gradient(34% 32% at 46% 108%, rgba(184, 233, 134, 0.14), transparent 70%);
+  --ng-glass: rgba(255, 255, 255, 0.065);
+  --ng-glass-2: rgba(255, 255, 255, 0.1);
+  --ng-edge: rgba(255, 255, 255, 0.15);
+  --ng-edge-strong: rgba(255, 255, 255, 0.24);
+  --ng-hi: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  --ng-blur: blur(18px) saturate(1.5);
+  --ng-accent: #b8e986;
+  --ng-high: #ff8f86;
+  --ng-moderate: #ffd27a;
+  --ng-low: #9be38f;
+
+  /* One hue per place: its icon, its active state, its quick action. */
+  --mod-home: #f1f5e9;
+  --mod-leaf: #b8e986;
+  --mod-soil: #f0b762;
+  --mod-weather: #7fc8f8;
+  --mod-farms: #8fe0c0;
+  --mod-history: #c9b6ff;
+  --mod-admin: #f1f5e9;
+}
+
+/* Phones: the glass stays, without the blur (it costs battery on low-end phones). */
+@media (max-width: 640px) {
+  :root {
+    --ng-blur: none;
+  }
+}
+
+/* Printing or saving a page as PDF (the report's "Download as PDF"): no app
+   navigation, a light page, dark text, every token on paper colours. */
+@media print {
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  [data-intel-page],
+  [data-intel-page] * {
+    --ink: #14200f;
+    --ink-2: #33402c;
+    --ink-3: #56624f;
+    --edge: #c9d3c0;
+    --edge-strong: #aab6a0;
+    --panel: #fff;
+    --ng-glass: #fff;
+    --ng-glass-2: #f4f7f0;
+    --ng-edge: #c9d3c0;
+    --ng-hi: none;
+    --ng-blur: none;
+    --background: #fff;
+    --foreground: #14200f;
+    --card: #fff;
+    --card-foreground: #14200f;
+    --muted: #f1f5ec;
+    --muted-foreground: #4a5643;
+    --border: #c9d3c0;
+    /* Darker result colours so they read on white paper. */
+    --accent: #2f6b1f;
+    --healthy: #2f7a2a;
+    --watch: #8a5a00;
+    --risk: #b3261e;
+    --critical: #b3261e;
+    --success-bg: #e8f5e9;
+    --success-border: #a5d6a7;
+    --success-text: #2e7d32;
+    --success-icon: #43a047;
+    --warning-bg: #fff8e1;
+    --warning-border: #e0b23c;
+    --warning-text: #8a5a00;
+    --warning-icon: #b98300;
+    --error-bg: #ffebee;
+    --error-border: #ef9a9a;
+    --error-text: #b3261e;
+    --error-icon: #d32f2f;
+    --destructive: #b3261e;
+  }
+
+  [data-gg-theme] {
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  [data-intel-page] {
+    /* Paper is as long as the report, not one screen tall. */
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #14200f !important;
+  }
+
+  :root {
+    --app-rail-w: 0px;
+    --app-bar-h: 0px;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}
+

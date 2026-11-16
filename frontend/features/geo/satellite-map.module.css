@@ -1,0 +1,212 @@
+.map {
+  position: relative;
+  overflow: hidden;
+  background: #2a3420;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  animation: settle 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Zooming in on a farm starts a little wider, so it reads as a fly-in. */
+.layer[data-mode="farm"] {
+  animation-name: flyIn;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes flyIn {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+    filter: blur(4px);
+  }
+}
+
+.tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  user-select: none;
+  filter: saturate(1.08) contrast(1.04) brightness(1.04);
+}
+
+/* Only a soft shade at the top and bottom, where the panels sit. */
+.grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 6, 0.42) 0%,
+    rgba(8, 12, 6, 0) 22%,
+    rgba(8, 12, 6, 0) 62%,
+    rgba(8, 12, 6, 0.55) 100%
+  );
+}
+
+.pin {
+  --c: #c9d1bd;
+
+  position: absolute;
+  /* Map positions are physical, so the marker never mirrors. */
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transform: translate(-11px, -11px);
+}
+
+.pin[data-status="healthy"] {
+  --c: #7cc36b;
+}
+
+.pin[data-status="watch"] {
+  --c: #f0bc45;
+}
+
+.pin[data-status="risk"] {
+  --c: #e0675d;
+}
+
+.pin[data-status="critical"] {
+  --c: #f0695a;
+}
+
+.dot {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 4px solid #0b110a;
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 200ms ease;
+}
+
+/* At risk is outlined, so it never reads as Critical. */
+.pin[data-status="risk"] .dot {
+  background: #0b110a;
+  border-color: var(--c);
+  box-shadow:
+    inset 0 0 0 3px #0b110a,
+    0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.pin:hover .dot,
+.pin[data-selected="true"] .dot {
+  transform: scale(1.2);
+}
+
+.pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  opacity: 0;
+}
+
+.pin[data-selected="true"] .pulse,
+.pin[data-status="critical"] .pulse {
+  animation: ping 2.2s ease-out infinite;
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* Marks where the farm is when zoomed in; farms have no saved boundary. */
+.ring {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 18%, transparent) 0%, transparent 70%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  animation: ringIn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both 200ms;
+}
+
+@keyframes ringIn {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.label {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(10, 14, 8, 0.86);
+  box-shadow: 0 0 0 1.5px var(--c);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+
+.pin[data-flip="true"] {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 11px), -11px);
+}
+
+.pin[data-flip="true"] .ring {
+  left: auto;
+  right: 11px;
+  margin: -100px -100px 0 0;
+}
+
+.pin:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.credit {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 10px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .ring,
+  .pin .pulse {
+    animation: none !important;
+  }
+}

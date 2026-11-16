@@ -14,22 +14,38 @@ interface FarmSwitcherProps {
 }
 
 /** Chooses which farm the whole home page shows. */
-export function FarmSwitcher({ farms, activeFarmId, onChange }: FarmSwitcherProps) {
+export function FarmSwitcher({
+  farms,
+  activeFarmId,
+  onChange,
+}: FarmSwitcherProps) {
   const t = useTranslations("dashboard.switcher");
   return (
     <div className={styles.switcher}>
-      <MapPin className={styles.switcherIcon} strokeWidth={1.75} aria-hidden="true" />
+      <MapPin
+        className={styles.switcherIcon}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
       <label htmlFor="home-farm" className="sr-only">
         {t("label")}
       </label>
-      <select id="home-farm" value={activeFarmId ?? ""} onChange={(event) => onChange(event.target.value)}>
+      <select
+        id="home-farm"
+        value={activeFarmId ?? ""}
+        onChange={(event) => onChange(event.target.value)}
+      >
         {farms.map((farm) => (
           <option key={farm.farmId} value={farm.farmId}>
             {farm.farmName}
           </option>
         ))}
       </select>
-      <ChevronDown className={styles.switcherChevron} strokeWidth={1.75} aria-hidden="true" />
+      <ChevronDown
+        className={styles.switcherChevron}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
     </div>
   );
 }

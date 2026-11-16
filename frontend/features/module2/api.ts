@@ -40,7 +40,8 @@ interface RawModule2A {
   zinc_risk: RawNutrientRisk;
   boron_risk: RawNutrientRisk;
   overall_nutrient_health: "good" | "moderate" | "poor";
-  input_typicality: RawInputTypicality;
+  /** Absent from soil results saved before Module 2 reported it. */
+  input_typicality?: RawInputTypicality | null;
   model_version: string;
 }
 
@@ -127,10 +128,9 @@ function mapModule2A(raw: RawModule2A): Module2AResult {
     zincRisk: mapRisk(raw.zinc_risk),
     boronRisk: mapRisk(raw.boron_risk),
     overallNutrientHealth: raw.overall_nutrient_health,
-    inputTypicality: {
-      anomalyScore: raw.input_typicality.anomaly_score,
-      flag: raw.input_typicality.flag,
-    },
+    inputTypicality: raw.input_typicality
+      ? { anomalyScore: raw.input_typicality.anomaly_score, flag: raw.input_typicality.flag }
+      : null,
     modelVersion: raw.model_version,
   };
 }

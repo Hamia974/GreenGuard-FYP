@@ -8,5 +8,13 @@
     "confirmDelete": "کیا یہ اطلاع حذف کرنی ہے؟",
     "marking": "نشان لگایا جا رہا ہے...",
     "markAsRead": "پڑھی ہوئی قرار دیں"
+  },
+  "page": {
+    "new": "نئی",
+    "earlier": "پہلے کی",
+    "delete": "اطلاع حذف کریں: {title}",
+    "deleteShort": "حذف کریں",
+    "loadErrorTitle": "اطلاعات نہیں کھل سکیں",
+    "tryAgain": "دوبارہ کوشش کریں"
   }
 }

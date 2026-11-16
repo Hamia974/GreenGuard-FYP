@@ -1,0 +1,159 @@
+/* Profile · AgriTech Intelligence (2026-11-16).
+   Sits inside the leaf test's .page. Who you are on the start side; the
+   settings, one panel each, on the other. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.side {
+  display: grid;
+  gap: 16px;
+}
+
+/* The shared cards inside read the page's night tokens; this matches their edge to the panels. */
+.side > :global([data-slot="card"]) {
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: none;
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.farmsLink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 150ms;
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.farmsLink:hover {
+  border-color: rgb(168 214 114 / 0.45);
+}
+
+.farmsLink > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-2);
+}
+
+.farmsIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(168 214 114 / 0.16);
+  color: var(--accent);
+}
+
+.farmsIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.farmsText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.farmsText b {
+  font: 600 16px/1.25 var(--display);
+}
+
+.farmsText span {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+}
+
+.panel {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.panel[data-danger] {
+  border-color: rgb(224 103 93 / 0.3);
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 600 20px/1.2 var(--display);
+}
+
+.panelIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgb(238 242 230 / 0.07);
+  color: var(--accent);
+}
+
+.panel[data-danger] .panelIcon {
+  background: rgb(224 103 93 / 0.14);
+  color: #f0a198;
+}
+
+.panelIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* On laptops the identity column stays in view while the settings scroll. */
+@media (min-width: 1100px) {
+  .side {
+    position: sticky;
+    top: calc(var(--app-bar-h, 0px) + 20px);
+  }
+}
+
+@media (max-width: 1099px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 18px 16px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farmsLink {
+    transition: none;
+  }
+}

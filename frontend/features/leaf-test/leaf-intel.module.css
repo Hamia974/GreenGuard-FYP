@@ -1,0 +1,388 @@
+/* Leaf test · AgriTech Intelligence (2026-11-14).
+   Same night ground, panels and accent as the home page. On laptops the
+   page fits the window; the scanner and the result hero take the height.
+   Type scale: 12 · 13 · 14 · 16 · 20 · 28 · 44. Radii: 24 · 14 · 999. */
+
+.page {
+  --night: #0b110a;
+  --panel: var(--ng-glass);
+  --edge: var(--ng-edge);
+  --edge-strong: var(--ng-edge-strong);
+  --ink: #eef2e6;
+  --ink-2: rgba(238, 242, 230, 0.78);
+  --ink-3: rgba(238, 242, 230, 0.6);
+  --accent: var(--ng-accent);
+  --on-accent: #10180b;
+  --healthy: var(--ng-low);
+  --watch: var(--ng-moderate);
+  --risk: var(--ng-high);
+  --critical: var(--ng-high);
+  --r-card: 24px;
+  --r-inner: 14px;
+  --display: var(--font-sora), "Segoe UI", sans-serif;
+  --ui: var(--font-dm-sans), var(--gg-font-sans);
+  --data: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Shared header pieces (farm switcher, language switcher, account) read these. */
+  --gg-surface: rgba(238, 242, 230, 0.06);
+  --gg-raised: #1b2615;
+  --gg-ink: var(--ink);
+  --gg-ink-strong: var(--ink);
+  --gg-ink-muted: var(--ink-2);
+  --gg-control-border: var(--edge-strong);
+  --gg-hairline: var(--edge);
+  --gg-brand-2: var(--accent);
+  --gg-focus-ring: var(--accent);
+  --background: rgba(238, 242, 230, 0.06);
+  --border: var(--edge);
+  --muted: rgba(238, 242, 230, 0.1);
+  --muted-foreground: var(--ink-2);
+  --foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  /* The rest of the shared form and alert controls, on the night ground. */
+  --card: #141d10;
+  --card-foreground: var(--ink);
+  --popover: #141d10;
+  --popover-foreground: var(--ink);
+  --input: var(--edge-strong);
+  --ring: var(--accent);
+  --secondary: rgba(168, 214, 114, 0.16);
+  --secondary-foreground: var(--accent);
+  --accent-foreground: var(--on-accent);
+  --destructive: #e0675d;
+  --destructive-foreground: #fff;
+  --success-bg: rgba(124, 195, 107, 0.12);
+  --success-border: rgba(124, 195, 107, 0.4);
+  --success-text: #a9dc9a;
+  --success-icon: #7cc36b;
+  --warning-bg: rgba(240, 188, 69, 0.12);
+  --warning-border: rgba(240, 188, 69, 0.4);
+  --warning-text: #f4d27f;
+  --warning-icon: #f0bc45;
+  --error-bg: rgba(224, 103, 93, 0.12);
+  --error-border: rgba(224, 103, 93, 0.45);
+  --error-text: #f0a198;
+  --error-icon: #e0675d;
+
+  display: grid;
+  align-content: start;
+  /* Every page starts at the same edge as the header's way back to Home. */
+  justify-items: start;
+  gap: 20px;
+  min-height: calc(100dvh - var(--app-bar-h, 0px));
+  padding: 20px clamp(12px, 2.4vw, 32px) 28px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 14px;
+}
+
+/* Header and content share one column, up to 1240px wide. */
+.page > * {
+  width: 100%;
+  max-width: 1240px;
+}
+
+/* The Leaf test: its work card and the recent tests use the full width. */
+.page[data-wide] > * {
+  max-width: none;
+}
+
+/* The result page uses a narrower column, so the result sits compactly in the middle. */
+.page[data-narrow] > * {
+  max-width: 1000px;
+}
+
+/* Soil test and Weather: the page name stays on the left, under "Home";
+   the card or report below it sits in the middle of the page. */
+.page[data-center] {
+  justify-items: center;
+}
+
+.page[data-center] > [data-page-intro] {
+  justify-self: start;
+  max-width: none;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skeleton {
+  min-height: 420px;
+  border-radius: var(--r-card);
+  background: linear-gradient(90deg, rgba(238, 242, 230, 0.05), rgba(238, 242, 230, 0.12), rgba(238, 242, 230, 0.05));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.muted {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.note svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--watch);
+}
+
+/* ---------- Buttons ---------- */
+
+.btnPrimary,
+.btnGlass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-inner);
+  font: 600 16px/1 var(--ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    box-shadow 220ms ease,
+    background-color 160ms ease;
+}
+
+.btnPrimary svg,
+.btnGlass svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.page .btnPrimary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btnPrimary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 4px rgba(168, 214, 114, 0.22),
+    0 14px 30px -14px rgba(168, 214, 114, 0.9);
+}
+
+.page .btnGlass {
+  background: rgba(11, 17, 10, 0.55);
+  border-color: var(--edge-strong);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+}
+
+.btnGlass:hover {
+  background: rgba(238, 242, 230, 0.14);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actions[data-align="start"] {
+  justify-content: flex-start;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  border-radius: var(--r-card);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  text-align: center;
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.emptyState h2 {
+  margin: 0;
+  font: 600 28px/1.1 var(--display);
+}
+
+.emptyState p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* ---------- Errors (leaf and soil steps) ---------- */
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(224, 103, 93, 0.14);
+  color: #ffb3a8;
+  font-size: 14px;
+}
+
+.error svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Checking ---------- */
+
+/* While a leaf is checked, the check fills the whole screen, above the
+   sidebar, header and tab bar, centred on the same aurora. */
+.page.checkingWrap {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  justify-content: center;
+  height: auto;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+  background: var(--ng-aurora), var(--ng-ground);
+}
+
+.page.checkingWrap > * {
+  width: auto;
+  max-width: 560px;
+}
+
+.checking {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--r-card);
+  background: radial-gradient(60% 60% at 50% 40%, rgba(168, 214, 114, 0.08), transparent 70%);
+  text-align: center;
+}
+
+.shield {
+  position: relative;
+  display: block;
+  width: 168px;
+  margin-bottom: 10px;
+}
+
+.shield img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 30px rgba(168, 214, 114, 0.25));
+}
+
+.shieldScan {
+  position: absolute;
+  inset-inline: -18px;
+  top: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 18px 4px rgba(168, 214, 114, 0.6);
+  animation: shieldSweep 2s ease-in-out infinite alternate;
+}
+
+@keyframes shieldSweep {
+  to {
+    top: calc(100% - 4px);
+  }
+}
+
+.checkingTitle {
+  margin: 0;
+  font: 600 28px/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.checkingText {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* The leaf outline shown where a report has no photo. */
+.leafGuide {
+  width: 110px;
+  height: 124px;
+}
+.leafGuide path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+/* ---------- One screen ---------- */
+
+/* On laptops and larger the test pages (data-fit) fit the window. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  /* Fits the window; a long result (unsure, with notes) scrolls instead of
+     hiding anything. */
+  .page[data-fit] {
+    grid-template-rows: auto minmax(min-content, 1fr);
+    height: calc(100dvh - var(--app-bar-h, 0px));
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .checking {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 800px) {
+  .page {
+    gap: 14px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shieldScan,
+  .skeleton {
+    animation: none;
+  }
+}

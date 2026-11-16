@@ -9,12 +9,10 @@
   "nav": {
     "home": "Home",
     "leafCheck": "Leaf test",
-    "soilHealth": "Soil",
+    "soilHealth": "Soil test",
     "weather": "Weather",
     "farms": "Farms",
-    "history": "History",
-    "expand": "Expand menu",
-    "collapse": "Collapse menu"
+    "history": "History"
   },
   "account": {
     "menu": "Account",
@@ -117,5 +115,85 @@
     "label": "Map of your farms",
     "note": "Illustrative map",
     "empty": "Add a farm to see it on the map."
+  },
+  "intel": {
+    "terrainLabel": "3D satellite view of {farm}. Drag to turn it.",
+    "terrainLoading": "Loading satellite view…",
+    "terrainHint": "3D view · drag to turn · height exaggerated",
+    "legend": "Farm status on the map",
+    "views": {
+      "label": "Map view",
+      "all": "All farms",
+      "farm": "This farm",
+      "threeD": "3D"
+    },
+    "tests": {
+      "title": "Your three tests",
+      "leafSub": "Photo of one leaf",
+      "soilSub": "A few simple questions",
+      "weatherSub": "Drought, fungus and heat risk",
+      "leafFound": "<name></name> found · {date}",
+      "leafHealthy": "Leaf looked healthy · {date}",
+      "leafUnclear": "Last photo was unclear",
+      "soilScore": "Last score {value}/100",
+      "leafNone": "No leaf test yet",
+      "leafHealthyValue": "Leaf looked healthy",
+      "lastTest": "Last test {date}",
+      "soilValue": "{value}/100",
+      "soilNone": "No soil test yet",
+      "soilMeta": "Soil health score",
+      "soilLabels": {
+        "good": "Good",
+        "moderate": "Moderate",
+        "poor": "Poor"
+      },
+      "weatherValue": "{temp} · {humidity}% humidity",
+      "weatherNone": "No weather yet",
+      "weatherRisk": "Highest crop risk: {risk}",
+      "weatherCalm": "No crop risk from the weather today",
+      "allLow": "All low"
+    },
+    "weather": {
+      "title": "Weather now",
+      "updated": "Updated {time}",
+      "tomorrow": "Tomorrow",
+      "more": "See full weather",
+      "conditions": "Conditions",
+      "temperature": "Temperature",
+      "cropRisk": "Crop risk",
+      "scale": "Low · Moderate · High",
+      "stepOf": "Step {step} of 3",
+      "estimate": "Estimate"
+    },
+    "camera": {
+      "label": "Map camera",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "reset": "Reset view"
+    },
+    "recentFilters": {
+      "label": "Show checks",
+      "all": "All",
+      "none": "No checks in this group."
+    },
+    "quick": {
+      "label": "Start a test",
+      "heading": "Quick actions",
+      "sub": "Start one of Green Guard's three tests.",
+      "addFarm": "Add a farm first",
+      "leaf": {
+        "name": "Leaf test",
+        "desc": "Check one leaf for disease"
+      },
+      "soil": {
+        "name": "Soil test",
+        "desc": "Questions and 3 meter readings"
+      },
+      "weather": {
+        "name": "Weather test",
+        "desc": "Today's crop risk"
+      }
+    },
+    "outsidePakistan": "Outside Pakistan, check this location"
   }
 }

@@ -8,7 +8,12 @@ import { cn } from "@/lib/utils";
 import styles from "../home.module.css";
 import type { Status } from "../lib/home-status";
 
-const ICONS = { healthy: Leaf, watch: Eye, risk: TriangleAlert, critical: TriangleAlert } as const;
+const ICONS = {
+  healthy: Leaf,
+  watch: Eye,
+  risk: TriangleAlert,
+  critical: TriangleAlert,
+} as const;
 const CLASSES = {
   healthy: styles.pillHealthy,
   watch: styles.pillWatch,

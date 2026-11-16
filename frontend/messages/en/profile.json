@@ -48,5 +48,9 @@
     "currentPassword": "Current Password",
     "typeToConfirm": "Type <word>DELETE</word> to confirm",
     "submit": "Permanently Delete My Account"
+  },
+  "page": {
+    "loadErrorTitle": "Profile didn't load",
+    "tryAgain": "Try again"
   }
 }

@@ -1,6 +1,10 @@
 import { apiClient } from "@/lib/api-client";
 
-import type { DashboardOverview, RecentPrediction, WeatherSummary } from "./types";
+import type {
+  DashboardOverview,
+  RecentPrediction,
+  WeatherSummary,
+} from "./types";
 
 interface ApiEnvelope<T> {
   success: boolean;
@@ -77,26 +81,36 @@ function mapPrediction(raw: RawRecentPrediction): RecentPrediction {
 }
 
 export async function fetchDashboardOverview(): Promise<DashboardOverview> {
-  const { data } = await apiClient.get<ApiEnvelope<RawDashboardOverview>>("/dashboard/");
+  const { data } =
+    await apiClient.get<ApiEnvelope<RawDashboardOverview>>("/dashboard/");
   return mapOverview(data.data as RawDashboardOverview);
 }
 
-export async function fetchDashboardWeather(farmId?: string): Promise<WeatherSummary> {
-  const { data } = await apiClient.get<ApiEnvelope<RawWeatherSummary>>("/dashboard/weather/", {
-    params: farmId ? { farm_id: farmId } : undefined,
-  });
+export async function fetchDashboardWeather(
+  farmId?: string,
+): Promise<WeatherSummary> {
+  const { data } = await apiClient.get<ApiEnvelope<RawWeatherSummary>>(
+    "/dashboard/weather/",
+    {
+      params: farmId ? { farm_id: farmId } : undefined,
+    },
+  );
   return mapWeather(data.data as RawWeatherSummary);
 }
 
-export async function fetchRecentPredictions(limit = 5): Promise<RecentPrediction[]> {
+export async function fetchRecentPredictions(
+  limit = 5,
+): Promise<RecentPrediction[]> {
   const { data } = await apiClient.get<ApiEnvelope<RawRecentPrediction[]>>(
     "/dashboard/recent-predictions/",
-    { params: { limit } }
+    { params: { limit } },
   );
   return (data.data ?? []).map(mapPrediction);
 }
 
 export async function fetchDashboardRecommendations(): Promise<string[]> {
-  const { data } = await apiClient.get<ApiEnvelope<string[]>>("/dashboard/recommendations/");
+  const { data } = await apiClient.get<ApiEnvelope<string[]>>(
+    "/dashboard/recommendations/",
+  );
   return data.data ?? [];
 }

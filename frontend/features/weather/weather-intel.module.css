@@ -1,0 +1,668 @@
+/* Weather · AgriTech Intelligence (2026-11-16).
+   Sits inside the leaf test's .page, so it reads the same tokens (night
+   ground, panels, chlorophyll accent, status colours). Order: today over the
+   farm's satellite view with what it means, the three risks, then tomorrow.
+   Type scale: 12 · 13 · 14 · 16 · 20 · 28 · 72. Radii: 24 · 14 · 999. */
+
+.view {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+/* ---------- Today ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 330px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  isolation: isolate;
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.heroMap {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 36% 0;
+  z-index: -2;
+}
+
+/* The imagery credit moves to the top, clear of the verdict strip. */
+.heroMap > span:last-child {
+  top: 8px;
+  bottom: auto;
+}
+
+/* Night on the reading side, the farm showing through on the other. */
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgb(11 17 10 / 0.96) 0%, rgb(11 17 10 / 0.9) 36%, rgb(11 17 10 / 0.25) 56%, rgb(11 17 10 / 0) 76%),
+    linear-gradient(to top, rgb(11 17 10 / 0.7) 0%, transparent 45%);
+}
+
+:global(:root[dir="rtl"]) .heroShade {
+  background:
+    linear-gradient(to left, rgb(11 17 10 / 0.96) 0%, rgb(11 17 10 / 0.9) 36%, rgb(11 17 10 / 0.25) 56%, rgb(11 17 10 / 0) 76%),
+    linear-gradient(to top, rgb(11 17 10 / 0.7) 0%, transparent 45%);
+}
+
+/* While the weather is checked again, a line sweeps across the farm. */
+.heroScan {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: -1;
+  width: 120px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(168 214 114 / 0.28), transparent);
+}
+
+.hero[data-checking] .heroScan {
+  opacity: 1;
+  animation: sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(1100px);
+  }
+}
+
+.today {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 26px 30px 18px;
+  max-width: 560px;
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.temp {
+  margin: 0;
+  font: 600 72px/1 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 14px 0 0;
+}
+
+.stats div {
+  display: grid;
+  gap: 4px;
+}
+
+.stats dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.stats dt svg {
+  width: 15px;
+  height: 15px;
+}
+
+.stats dd {
+  margin: 0;
+  font: 600 20px/1.1 var(--display);
+}
+
+/* What today's weather means, in one sentence along the bottom. */
+.verdict {
+  --c: var(--healthy);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0 14px 14px;
+  padding: 14px 18px;
+  border: 1px solid rgb(214 226 190 / 0.18);
+  border-radius: var(--r-inner);
+  background: rgb(14 21 11 / 0.66);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.verdict[data-status="watch"] {
+  --c: var(--watch);
+}
+
+.verdict[data-status="risk"],
+.verdict[data-status="critical"] {
+  --c: var(--risk);
+}
+
+.verdictDot {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.verdict:not([data-status="healthy"]) .verdictDot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--c);
+  animation: ping 1.8s ease-out infinite;
+}
+
+@keyframes ping {
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.verdictText {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.verdictText h2 {
+  margin: 0;
+  font: 600 20px/1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.verdictText p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.verdictAction.verdictAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: box-shadow 160ms;
+}
+
+.verdictAction svg {
+  width: 16px;
+  height: 16px;
+}
+
+.verdictAction:hover {
+  box-shadow: 0 0 0 4px rgb(168 214 114 / 0.22);
+}
+
+/* ---------- The three risks ---------- */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-bottom: 10px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: 600 16px/1.2 var(--display);
+}
+
+.risks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risk {
+  --c: var(--healthy);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.risk[data-status="watch"] {
+  --c: var(--watch);
+}
+
+.risk[data-status="risk"],
+.risk[data-status="critical"] {
+  --c: var(--risk);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.riskHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.riskHead h3 {
+  flex: 1;
+  margin: 0;
+  font: 600 16px/1.2 var(--display);
+}
+
+.riskIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+  color: var(--c);
+}
+
+.riskIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.level {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--c);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Low, moderate, high as three steps that fill in. */
+.track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.track i {
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(238 242 230 / 0.1);
+}
+
+.track i[data-on] {
+  background: var(--c);
+  transform-origin: left;
+  animation: fill 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 240ms);
+}
+
+:global(:root[dir="rtl"]) .track i[data-on] {
+  transform-origin: right;
+}
+
+.track i[data-on]:nth-child(2) {
+  animation-delay: calc(var(--i, 0) * 90ms + 360ms);
+}
+
+.track i[data-on]:nth-child(3) {
+  animation-delay: calc(var(--i, 0) * 90ms + 480ms);
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.reason {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.next svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-2);
+}
+
+.next span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* ---------- Tomorrow ---------- */
+.tomorrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  padding: 18px 22px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.tomorrowTitle {
+  margin: 0;
+  font: 600 16px/1.2 var(--display);
+}
+
+.tomorrowStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
+}
+
+.tomorrowStats div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tomorrowStats dt {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.tomorrowStats dd {
+  margin: 0;
+  font: 600 20px/1 var(--display);
+}
+
+.tomorrowNone,
+.caveat {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.caveat {
+  flex: 1 1 240px;
+  text-align: end;
+}
+
+/* ---------- Honest note and check again ---------- */
+.honest {
+  display: flex;
+  flex: 0 1 560px;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.honest svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.checkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  background: rgb(238 242 230 / 0.05);
+  color: var(--ink);
+  font: 600 14px/1 var(--ui);
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.checkButton:hover {
+  background: rgb(238 242 230 / 0.1);
+}
+
+.checkButton:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.checkButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.checkButton svg[data-spin] {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Problems and loading ---------- */
+.problem {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  text-align: center;
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.problem > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--ink-3);
+}
+
+.problem h2 {
+  margin: 0;
+  font: 600 22px/1.2 var(--display);
+}
+
+.problem p {
+  max-width: 420px;
+  margin: 0 0 6px;
+  color: var(--ink-2);
+}
+
+.skeleton {
+  border-radius: var(--r-card);
+  background: linear-gradient(90deg, rgb(238 242 230 / 0.05), rgb(238 242 230 / 0.11), rgb(238 242 230 / 0.05));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeletonHero {
+  height: 330px;
+}
+
+.skeletonRisk {
+  height: 190px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Narrower screens ---------- */
+/* Laptops with short windows: tighter, so the page fits without scrolling. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .view {
+    gap: 16px;
+  }
+
+  .hero {
+    min-height: 280px;
+  }
+
+  .today {
+    padding: 20px 26px 12px;
+  }
+
+  .temp {
+    font-size: 60px;
+  }
+
+  .stats {
+    margin-top: 8px;
+  }
+
+  .verdict {
+    padding: 10px 16px;
+  }
+
+  .risk {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .tomorrow {
+    padding: 12px 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  .risks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .risk {
+    grid-template-rows: none;
+  }
+
+  .caveat {
+    text-align: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero {
+    min-height: 0;
+  }
+
+  .heroMap {
+    inset-inline: 0;
+  }
+
+  /* On phones the farm shows as a strip above the numbers. */
+  .heroShade {
+    background: linear-gradient(to top, rgb(11 17 10 / 0.96) 0%, rgb(11 17 10 / 0.88) 62%, rgb(11 17 10 / 0.2) 100%);
+  }
+
+  :global(:root[dir="rtl"]) .heroShade {
+    background: linear-gradient(to top, rgb(11 17 10 / 0.96) 0%, rgb(11 17 10 / 0.88) 62%, rgb(11 17 10 / 0.2) 100%);
+  }
+
+  .today {
+    padding: 120px 18px 14px;
+  }
+
+  .temp {
+    font-size: 56px;
+  }
+
+  .verdict {
+    margin: 0 10px 10px;
+    padding: 14px;
+  }
+
+  .verdictAction {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .risk,
+  .track i[data-on],
+  .verdictDot::after,
+  .hero[data-checking] .heroScan,
+  .checkButton svg[data-spin],
+  .skeleton {
+    animation: none;
+  }
+}

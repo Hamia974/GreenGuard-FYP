@@ -1,0 +1,457 @@
+/* Farms · AgriTech Intelligence (2026-11-17).
+   Sits inside the leaf test's .page, so it reads the same tokens. No map:
+   the farms are cards in a centred column, two across on wider screens. */
+
+/* ---------- Header button ---------- */
+/* Doubled so the shell's plain link colour doesn't win. */
+.addButton.addButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 14px/1 var(--ui);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow 160ms;
+}
+
+.addButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.addButton:hover {
+  box-shadow: 0 0 0 4px rgb(168 214 114 / 0.22);
+}
+
+.error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid rgb(224 103 93 / 0.45);
+  border-radius: var(--r-inner);
+  background: rgb(224 103 93 / 0.12);
+  color: #f0a198;
+}
+
+.emptyIcon {
+  width: 36px;
+  height: 36px;
+  color: var(--accent);
+}
+
+/* ---------- Farm cards ---------- */
+.farms {
+  display: grid;
+  gap: 14px;
+}
+
+.listHead {
+  display: grid;
+  gap: 4px;
+}
+
+.listHead h2 {
+  margin: 0;
+  font: 600 20px/1.2 var(--display);
+}
+
+.listHead h2 span {
+  color: var(--ink-3);
+  font: 500 15px/1 var(--ui);
+}
+
+.listHead p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.farm {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+  transition: border-color 150ms;
+}
+
+.farm[data-selected] {
+  border-color: rgb(168 214 114 / 0.6);
+  background:
+    linear-gradient(160deg, rgb(168 214 114 / 0.1), transparent 55%),
+    var(--panel);
+}
+
+.farmTop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.farmPin {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgb(238 242 230 / 0.07);
+  color: var(--ink-2);
+}
+
+.farm[data-selected] .farmPin {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.farmPin svg {
+  width: 20px;
+  height: 20px;
+}
+
+.farmName {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.farmName h3 {
+  margin: 0;
+  overflow: hidden;
+  font: 600 18px/1.25 var(--display);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.address {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.coords {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 12px/1.4 var(--data);
+  text-align: start;
+}
+
+.inUse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(168 214 114 / 0.16);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.inUse svg {
+  width: 14px;
+  height: 14px;
+}
+
+.useButton {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  background: rgb(238 242 230 / 0.05);
+  color: var(--ink);
+  font: 600 13px/1 var(--ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+
+.useButton:hover {
+  border-color: rgb(168 214 114 / 0.6);
+  background: rgb(168 214 114 / 0.12);
+}
+
+/* Last leaf test and date added, side by side. */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+}
+
+.facts dt {
+  margin-bottom: 6px;
+  color: var(--ink-3);
+  font: 700 11px/1.4 var(--ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.factNone {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.lastTest.lastTest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lastTest > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+}
+
+.lastTest:hover .lastTestText b {
+  color: var(--accent);
+}
+
+.lastTestText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lastTestText b {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lastTestText small {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.farmActions {
+  display: flex;
+  gap: 8px;
+}
+
+.textButton.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-2);
+  font: 600 13px/1 var(--ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+
+.textButton svg {
+  width: 15px;
+  height: 15px;
+}
+
+.textButton:hover {
+  background: rgb(238 242 230 / 0.08);
+  color: var(--ink);
+}
+
+.textButton[data-danger]:hover {
+  border-color: rgb(224 103 93 / 0.45);
+  background: rgb(224 103 93 / 0.14);
+  color: #f0a198;
+}
+
+/* The last tile: add another farm. */
+.addCard.addCard {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 200px;
+  padding: 20px;
+  border: 1.5px dashed var(--edge-strong);
+  border-radius: var(--r-card);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+
+.addCard:hover {
+  border-color: rgb(168 214 114 / 0.6);
+  background: rgb(168 214 114 / 0.06);
+}
+
+.addIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.addIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.addCard b {
+  font: 600 16px/1.3 var(--display);
+}
+
+.addCard small {
+  max-width: 260px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ---------- Add and edit ---------- */
+.formCard.formCard {
+  justify-self: center;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 680px;
+  padding: 24px 28px 28px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+.formTitle {
+  margin: 0;
+  font: 600 28px/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.formText {
+  margin: 0 0 18px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.formSkeleton {
+  height: 320px;
+  border-radius: var(--r-inner);
+  background: rgb(238 242 230 / 0.06);
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .formCard {
+    padding: 20px 16px 22px;
+  }
+
+  .farmTop {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .inUse,
+  .useButton {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .addButton,
+  .farm,
+  .useButton,
+  .textButton,
+  .addCard {
+    transition: none;
+  }
+}
+
+/* A farm saved outside Pakistan: almost certainly the wrong place. */
+.outside {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #e8b94d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.outside svg {
+  width: 14px;
+  height: 14px;
+}

@@ -1,6 +1,12 @@
 import type { WeatherReport } from "@/features/weather/types";
 
-import { LEAF_TO_STATUS, STATUS_RANK, weatherRisks, type Status, type WeatherRisk } from "./home-status";
+import {
+  LEAF_TO_STATUS,
+  STATUS_RANK,
+  weatherRisks,
+  type Status,
+  type WeatherRisk,
+} from "./home-status";
 import type { RecentCheck } from "./leaf-status";
 
 export interface FarmStatus {
@@ -21,7 +27,7 @@ export interface FarmStatus {
 export function farmStatusOf(
   farmId: string,
   checks: RecentCheck[],
-  report: WeatherReport | null | undefined
+  report: WeatherReport | null | undefined,
 ): FarmStatus {
   const leaf = checks.find((check) => check.detail?.farmId === farmId) ?? null;
   const [worstRisk] = weatherRisks(report);
@@ -32,9 +38,11 @@ export function farmStatusOf(
 
   let status: Status | null = null;
   for (const candidate of [leafStatus, weatherStatus]) {
-    if (candidate && (!status || STATUS_RANK[candidate] > STATUS_RANK[status])) status = candidate;
+    if (candidate && (!status || STATUS_RANK[candidate] > STATUS_RANK[status]))
+      status = candidate;
   }
-  if (leaf?.status === "diseased" && worstRisk?.level === "High") status = "critical";
+  if (leaf?.status === "diseased" && worstRisk?.level === "High")
+    status = "critical";
 
   return { status, leaf, risk };
 }

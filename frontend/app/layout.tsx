@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import {
+  DM_Sans,
   Hanken_Grotesk,
   Inter,
   JetBrains_Mono,
   Newsreader,
   Noto_Nastaliq_Urdu,
   Plus_Jakarta_Sans,
+  Sora,
 } from "next/font/google";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
@@ -13,6 +15,10 @@ import { getDirection } from "@/lib/i18n/config";
 import { AppProviders } from "@/providers/app-providers";
 import { I18nProvider } from "@/providers/i18n-provider";
 import "./globals.css";
+
+// AgriTech Intelligence type: Sora for headlines, DM Sans for the interface.
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap", preload: false });
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap", preload: false });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -76,7 +82,7 @@ export default async function RootLayout({
       lang={locale}
       dir={getDirection(locale)}
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable} ${newsreader.variable} ${hankenGrotesk.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable} ${newsreader.variable} ${hankenGrotesk.variable} ${sora.variable} ${dmSans.variable}`}
     >
       <body className="antialiased">
         <I18nProvider locale={locale} messages={messages}>

@@ -18,11 +18,12 @@ export interface RecentCheck {
  */
 export function leafStatusOf(
   row: RecentPrediction,
-  detail: Prediction | undefined
+  detail: Prediction | undefined,
 ): LeafStatus | null {
   const disease = detail?.disease;
   if (disease) {
-    if (disease.status === "uncertain" || !disease.prediction) return "uncertain";
+    if (disease.status === "uncertain" || !disease.prediction)
+      return "uncertain";
     return disease.prediction.isHealthy ? "healthy" : "diseased";
   }
   return row.diagnosis === null ? "uncertain" : null;

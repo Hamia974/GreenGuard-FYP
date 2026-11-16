@@ -15,5 +15,41 @@
   "closeMenu": "Close menu",
   "notifications": "Notifications",
   "notificationsWithCount": "Notifications, {count} unread",
-  "backToDashboard": "Back to Dashboard"
+  "backToDashboard": "Back to Dashboard",
+  "pages": {
+    "quickScan": {
+      "title": "Leaf Health Analysis",
+      "subtitle": "Upload a photo of one crop leaf. Green Guard checks it for disease and saves the result to your farm."
+    },
+    "home": {
+      "subtitle": "Here's what's happening across your farms today."
+    },
+    "result": {
+      "title": "Leaf test result"
+    },
+    "soil": {
+      "title": "Soil test",
+      "subtitle": "Answer a few questions and take 3 readings with your soil meter."
+    },
+    "weather": {
+      "title": "Weather",
+      "subtitle": "Today's weather at your farm and what it means for your crops."
+    },
+    "farms": {
+      "title": "Farms",
+      "subtitle": "All your farms in one place."
+    },
+    "history": {
+      "title": "History",
+      "subtitle": "Every leaf test you have saved, newest first."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Updates about your tests, weather risk and account."
+    },
+    "profile": {
+      "title": "Profile",
+      "subtitle": "Your details, password and account."
+    }
+  }
 }

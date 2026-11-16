@@ -301,5 +301,69 @@
     "license": "CC0 1.0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "author": "Plant pests and diseases"
+  },
+  {
+    "category": "landing",
+    "slug": "upload_phone",
+    "filename": "landing/upload-phone.jpg",
+    "source_url": "https://www.pexels.com/photo/person-holding-iphone-taking-photo-of-green-leaf-plant-3846225/",
+    "license": "Pexels License",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "pk_wheat",
+    "filename": "landing/pk-wheat.jpg",
+    "source_url": "https://www.pexels.com/photo/man-in-white-tunic-standing-on-field-21815036/",
+    "license": "Pexels License",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "pk_rice",
+    "filename": "landing/pk-rice.jpg",
+    "source_url": "https://www.pexels.com/photo/a-farmer-working-in-the-field-13437650/",
+    "license": "Pexels License",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "pk_cotton",
+    "filename": "landing/pk-cotton.jpg",
+    "source_url": "https://www.pexels.com/photo/a-field-of-cotton-plants-13924870/",
+    "license": "Pexels License",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "pk_tractor",
+    "filename": "landing/pk-tractor.jpg",
+    "source_url": "https://www.pexels.com/photo/farmer-working-in-tractor-on-field-19058081/",
+    "license": "Pexels License",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "cap_weather",
+    "filename": "landing/cap-weather.jpg",
+    "source_url": "https://www.pexels.com/video/the-sun-behind-the-leaves-of-the-plants-4356119/",
+    "license": "Pexels License (still frame from video)",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "hero_video",
+    "filename": "../videos/hero-1080.mp4",
+    "source_url": "Owner's drone footage + https://www.pexels.com/video/the-sun-behind-the-leaves-of-the-plants-4356119/",
+    "license": "Owner / Pexels License",
+    "author": "See source page"
+  },
+  {
+    "category": "landing",
+    "slug": "step_map",
+    "filename": "landing/step-map.jpg",
+    "source_url": "Esri World Imagery tiles",
+    "license": "Esri attribution required (see updations.md)",
+    "author": "See source page"
   }
 ]
