@@ -153,9 +153,6 @@
       "notReported": "Not reported",
       "missing": "Not reported in this result: {nutrients}",
       "empty": "No nutrient results are available to chart for this analysis.",
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High",
       "sure": "{value}% sure"
     },
     "conditions": {
@@ -175,7 +172,6 @@
     "nutrientRisks": "Nutrient risks",
     "plain": {
       "title": "Your soil meter readings",
-      "text": "Each reading compared with what is best for this crop.",
       "ph": {
         "name": "Soil pH",
         "help": "How sour or sweet your soil is"
@@ -192,7 +188,8 @@
       "good": "Good",
       "tooHigh": "Too high",
       "orMore": "{value} or more",
-      "best": "Best for this crop: {range}"
+      "bestShort": "Best for this crop:",
+      "whatThisMeans": "What this means"
     }
   }
 }

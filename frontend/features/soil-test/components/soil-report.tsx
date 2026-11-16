@@ -11,7 +11,6 @@ import { labelFor } from "@/lib/i18n/labels";
 
 import s from "../soil-intel.module.css";
 import { NutrientChart } from "./nutrient-chart";
-import { LAYER_COLORS, LAYER_KEYS } from "./soil-test-flow";
 
 const SW = 1.75;
 
@@ -102,47 +101,43 @@ function Reading({ readingKey, unit, metric }: { readingKey: ReadingKey; unit: s
         <span className={s.readingIcon} aria-hidden="true">
           <Icon strokeWidth={SW} />
         </span>
-        <span>
+        <span className={s.readingName}>
           <b>{t(`${readingKey}.name`)}</b>
           <small>{t(`${readingKey}.help`)}</small>
         </span>
-      </div>
-
-      <div className={s.readingValue}>
-        <b dir="ltr">{current !== null ? `${show(current)}${unit}` : tResults("notProvided")}</b>
         {verdict && (
-          <span className={s.verdict} data-status={status}>
+          <span className={s.verdict} data-status={status} title={statusWord ?? undefined}>
             {t(verdict)}
-            {statusWord && <small> · {statusWord}</small>}
           </span>
         )}
       </div>
 
+      <b className={s.readingValue} dir="ltr">
+        {current !== null ? `${show(current)}${unit}` : tResults("notProvided")}
+      </b>
+
       {low !== null && (
-        <div className={s.zones} aria-hidden="true">
-          <div className={s.zoneBar} data-high={hasHigh ? "" : undefined}>
-            <i data-zone="low" />
-            <i data-zone="good" />
-            {hasHigh && <i data-zone="high" />}
-            {at !== null && <span className={s.zoneMark} style={{ insetInlineStart: `${at}%` }} />}
-          </div>
-          <div className={s.zoneLabels} data-high={hasHigh ? "" : undefined}>
-            <span>{t("tooLow")}</span>
-            <span>
-              {t("good")}
-              {rangeText && <b dir="ltr"> {rangeText}</b>}
-            </span>
-            {hasHigh && <span>{t("tooHigh")}</span>}
-          </div>
+        <div className={s.zoneBar} data-high={hasHigh ? "" : undefined} aria-hidden="true">
+          <i data-zone="low" />
+          <i data-zone="good" />
+          {hasHigh && <i data-zone="high" />}
+          {at !== null && <span className={s.zoneMark} style={{ insetInlineStart: `${at}%` }} />}
         </div>
       )}
 
-      {rangeText && <p className={s.srOnly}>{t("best", { range: rangeText })}</p>}
-
-      {metric.nutrientLockoutNote && (
-        <p className={s.readingNote} dir="auto">
-          {metric.nutrientLockoutNote}
+      {rangeText && (
+        <p className={s.readingBest}>
+          {t("bestShort")} <b dir="ltr">{rangeText}</b>
+          {statusWord && <span className={s.srOnly}> · {statusWord}</span>}
         </p>
+      )}
+
+      {/* Module 2's own explanation, folded so the card stays short. */}
+      {metric.nutrientLockoutNote && (
+        <details className={s.readingMore}>
+          <summary>{t("whatThisMeans")}</summary>
+          <p dir="auto">{metric.nutrientLockoutNote}</p>
+        </details>
       )}
     </div>
   );
@@ -200,14 +195,9 @@ export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProp
           <ScoreRing score={result.overallSoilHealthScore} status={status} />
           {label && <Badge status={status} label={labelFor(messages.soil.results.healthLabels, label)} />}
           {answers && answers.length > 0 && (
-            <ul className={s.layers} aria-label={t("profile.label")}>
-              {answers.map((answer, index) => (
-                <li key={LAYER_KEYS[index]}>
-                  <i style={{ background: LAYER_COLORS[index] }} aria-hidden="true" />
-                  <span dir="auto">{answer}</span>
-                </li>
-              ))}
-            </ul>
+            <p className={s.answers} aria-label={t("profile.label")} dir="auto">
+              {answers.join(" · ")}
+            </p>
           )}
         </div>
 
@@ -232,10 +222,9 @@ export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProp
       </section>
 
       <section className={s.readings} aria-labelledby="soil-readings-title">
-        <header className={s.readingsHead}>
-          <h3 id="soil-readings-title">{tPlain("title")}</h3>
-          <p>{tPlain("text")}</p>
-        </header>
+        <h3 id="soil-readings-title" className={s.readingsTitle}>
+          {tPlain("title")}
+        </h3>
         <div className={s.conditions}>
           <Reading readingKey="ph" unit="" metric={ph} />
           <Reading readingKey="soilMoisture" unit="%" metric={soilMoisture} />

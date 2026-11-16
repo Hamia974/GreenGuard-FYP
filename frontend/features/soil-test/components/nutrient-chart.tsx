@@ -70,20 +70,7 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
 
   return (
     <figure className={s.chart}>
-      <figcaption className={s.chartHead}>
-        <span className={s.chartTitle}>{t("title")}</span>
-        <span className={s.chartText}>{t("description")}</span>
-      </figcaption>
-
-      <div className={s.meterHead} aria-hidden="true">
-        <span />
-        <span className={s.meterTicks}>
-          <span>{t("low")}</span>
-          <span>{t("medium")}</span>
-          <span>{t("high")}</span>
-        </span>
-        <span />
-      </div>
+      <figcaption className={s.chartTitle}>{t("title")}</figcaption>
 
       {groups.map((group) => (
         <div key={group.key} className={s.group} data-group={group.key}>
@@ -94,7 +81,7 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
           )}
           <ul className={s.meters}>
             {group.rows.map((row) => (
-              <li key={row.nutrient}>
+              <li key={row.nutrient} title={t("sure", { value: row.pct })}>
                 <span className={s.meterName}>{name(row.nutrient)}</span>
                 <span className={s.meter} data-status={LEVEL_STATUS[row.level]} aria-hidden="true">
                   {[1, 2, 3].map((step) => (
@@ -103,7 +90,6 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
                 </span>
                 <span className={s.meterLevel} data-status={LEVEL_STATUS[row.level]}>
                   {tResults(`riskLevels.${row.level}`)}
-                  <small>{t("sure", { value: row.pct })}</small>
                 </span>
                 {row.why && (
                   <span className={s.meterWhy} dir="auto">
