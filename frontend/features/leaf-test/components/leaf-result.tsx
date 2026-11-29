@@ -37,12 +37,12 @@ const SW = 1.75;
 /** 0.8812 -> 88. Display rounding only; the API value is never recalculated. */
 const percent = (confidence: number) => Math.round(confidence * 100);
 
-/** Module 1's confidence put into plain words and five steps, for reading at a glance. */
-function sureWords(value: number): { key: "very" | "quite" | "fairly" | "low"; steps: number } {
-  if (value >= 90) return { key: "very", steps: 5 };
-  if (value >= 75) return { key: "quite", steps: 4 };
-  if (value >= 50) return { key: "fairly", steps: 3 };
-  return { key: "low", steps: 2 };
+/** Module 1's confidence put into plain words, for reading at a glance. */
+function sureWords(value: number): { key: "very" | "quite" | "fairly" | "low" } {
+  if (value >= 90) return { key: "very" };
+  if (value >= 75) return { key: "quite" };
+  if (value >= 50) return { key: "fairly" };
+  return { key: "low" };
 }
 
 function Ranks({ items }: { items: DiseasePredictionItem[] }) {
@@ -138,9 +138,13 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
     sentence = t.rich("sentence.uncertain", { unsure: (chunks) => <b>{chunks}</b> });
   }
 
+  // What the farmer should do now, in the module's own terms. Nothing is advised beyond that.
+  const nextLine =
+    kind === "diseased" ? t("treatmentNote") : kind === "healthy" ? t("healthyNext") : disease ? t("uncertainHelp") : t("unavailableHelp");
+
   return (
     <div className={r.report} data-status={status}>
-      {/* ---------- The answer, across the page ---------- */}
+      {/* ---------- 1 · The result: photo, the answer, how sure ---------- */}
       <section className={r.band} aria-labelledby="leaf-verdict">
         <div className={r.photo}>
           {photo ? (
@@ -156,7 +160,12 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
         </div>
 
         <div className={r.answer}>
-          <p className={r.eyebrow}>{farmName ? t("eyebrow", { farm: farmName, date }) : t("eyebrowNoFarm", { date })}</p>
+          <p className={r.eyebrow}>
+            <span className={r.step} aria-hidden="true">
+              1
+            </span>
+            {farmName ? t("eyebrow", { farm: farmName, date }) : t("eyebrowNoFarm", { date })}
+          </p>
           {disease && (
             <div className={r.labelRow}>
               <Badge status={status} />
@@ -169,15 +178,83 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
           <p className={r.plain}>{disease ? t("onePhoto") : t("unavailableHelp")}</p>
         </div>
 
-        <div className={r.actions} data-print="hide">
-          <Link href="/quick-scan" className={r.btnPrimary}>
-            <Camera strokeWidth={SW} aria-hidden="true" />
-            {t("checkAnother")}
-          </Link>
-          {(!main || warnings.length > 0) && (
-            <Link href="/quick-scan" className={r.btnGlass}>
-              <RotateCcw strokeWidth={SW} aria-hidden="true" />
-              {t("retake")}
+        <div className={r.sureBox} aria-label={t("sureTitle")}>
+          <p className={r.label}>{t("sureTitle")}</p>
+          {sure !== null && words ? (
+            <>
+              {/* A small dial filled to how sure; the number stays small inside it. */}
+              <span className={r.gauge} aria-hidden="true">
+                <svg viewBox="0 0 120 66">
+                  <path className={r.gaugeTrack} d="M10 60 A50 50 0 0 1 110 60" pathLength={100} />
+                  <path
+                    className={r.gaugeFill}
+                    d="M10 60 A50 50 0 0 1 110 60"
+                    pathLength={100}
+                    strokeDasharray={`${sure} 100`}
+                  />
+                </svg>
+                <small>{sure}%</small>
+              </span>
+              <b className={r.sureWord}>{t(`sureWords.${words.key}`)}</b>
+              <span className={r.srOnly}>{t("sureLine", { value: sure })}</span>
+            </>
+          ) : (
+            <>
+              <b className={r.sureWord}>{t("notSure")}</b>
+              <p className={r.small}>{disease ? t("uncertainLine") : t("unavailable")}</p>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* ---------- 2 · What to do now ---------- */}
+      <section className={r.next} aria-labelledby="leaf-next">
+        <h3 id="leaf-next" className={r.sectionTitle}>
+          <span className={r.step} aria-hidden="true">
+            2
+          </span>
+          {t("nextTitle")}
+        </h3>
+        <p className={r.nextLine}>
+          <Info strokeWidth={SW} aria-hidden="true" />
+          <span>{nextLine}</span>
+        </p>
+        {warnings.map((code) => (
+          <p key={code} className={r.note} data-tone="warn">
+            <TriangleAlert strokeWidth={SW} aria-hidden="true" />
+            <span>{labelFor(messages.disease.warnings, code)}</span>
+          </p>
+        ))}
+        {message && (
+          <p className={r.note}>
+            <Info strokeWidth={SW} aria-hidden="true" />
+            <span dir="auto">
+              <b>{t("note")}</b> {message}
+            </span>
+          </p>
+        )}
+        {prediction.isLegacyReport && (
+          <p className={r.note}>
+            <Info strokeWidth={SW} aria-hidden="true" />
+            <span>{t("legacy")}</span>
+          </p>
+        )}
+        <div className={r.nextActions} data-print="hide">
+          {!main || warnings.length > 0 ? (
+            <>
+              <Link href="/quick-scan" className={r.btnPrimary}>
+                <RotateCcw strokeWidth={SW} aria-hidden="true" />
+                {t("retake")}
+              </Link>
+              <Link href="/quick-scan" className={r.btnGlass}>
+                <Camera strokeWidth={SW} aria-hidden="true" />
+                {t("checkAnother")}
+              </Link>
+            </>
+          ) : (
+            <Link href="/quick-scan" className={r.btnPrimary}>
+              <Camera strokeWidth={SW} aria-hidden="true" />
+              {t("checkAnother")}
             </Link>
           )}
           <button type="button" className={r.btnGlass} onClick={downloadPdf}>
@@ -187,132 +264,51 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
         </div>
       </section>
 
-      {/* ---------- Three plain questions ---------- */}
-      <div className={r.columns}>
-        <section className={r.column} aria-labelledby="leaf-sure">
-          <h3 id="leaf-sure" className={r.label}>
-            {t("sureTitle")}
-          </h3>
-          {sure !== null && words ? (
-            <>
-              <p className={r.big}>
-                {sure}
-                <small>%</small>
-              </p>
-              <div className={r.sureRow}>
-                <b>{t(`sureWords.${words.key}`)}</b>
-                <span className={r.steps} aria-hidden="true">
-                  {[1, 2, 3, 4, 5].map((step) => (
-                    <i key={step} data-on={step <= words.steps || undefined} />
-                  ))}
-                </span>
-              </div>
-              <p className={r.small}>{t("sureLine", { value: sure })}</p>
-            </>
-          ) : (
-            <>
-              <p className={r.big}>?</p>
-              <p className={r.small}>{disease ? t("uncertainLine") : t("unavailable")}</p>
-              {disease && (
-                <p className={r.note}>
-                  <Info strokeWidth={SW} aria-hidden="true" />
-                  <span>{t("uncertainHelp")}</span>
-                </p>
-              )}
-            </>
-          )}
-        </section>
-
-        <section className={r.column} aria-labelledby="leaf-also">
-          <h3 id="leaf-also" className={r.label}>
-            {main ? t("alsoBe") : t("mayBe")}
-          </h3>
-          {disease && others.length > 0 ? <Ranks items={others} /> : <p className={r.small}>{t("nothingElse")}</p>}
-          {kind === "diseased" && (
-            <p className={r.note}>
-              <Info strokeWidth={SW} aria-hidden="true" />
-              <span>{t("treatmentNote")}</span>
+      {/* ---------- 3 · More detail: other possibilities, about this test ---------- */}
+      <section className={r.detail} aria-labelledby="leaf-detail">
+        <h3 id="leaf-detail" className={r.sectionTitle}>
+          <span className={r.step} aria-hidden="true">
+            3
+          </span>
+          {t("detailTitle")}
+        </h3>
+        <div className={r.detailGrid}>
+          <div className={r.detailPart}>
+            <p className={r.label}>{main ? t("alsoBe") : t("mayBe")}</p>
+            {disease && others.length > 0 ? <Ranks items={others} /> : <p className={r.small}>{t("nothingElse")}</p>}
+          </div>
+          <div className={r.detailPart}>
+            <p className={r.label}>{t("aboutTitle")}</p>
+            <p className={r.small}>
+              {[
+                disease
+                  ? disease.cropSource === "user"
+                    ? t("cropByYou", { crop: cropName ?? "" })
+                    : t("cropDetected", { crop: cropName ?? "" })
+                  : null,
+                t("savedAt", { time }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
-          )}
-          {warnings.map((code) => (
-            <p key={code} className={r.note} data-tone="warn">
-              <TriangleAlert strokeWidth={SW} aria-hidden="true" />
-              <span>{labelFor(messages.disease.warnings, code)}</span>
-            </p>
-          ))}
-          {message && (
-            <p className={r.note}>
-              <Info strokeWidth={SW} aria-hidden="true" />
-              <span dir="auto">
-                <b>{t("note")}</b> {message}
-              </span>
-            </p>
-          )}
-          {prediction.isLegacyReport && (
-            <p className={r.note}>
-              <Info strokeWidth={SW} aria-hidden="true" />
-              <span>{t("legacy")}</span>
-            </p>
-          )}
-        </section>
-
-        <section className={r.column} aria-labelledby="leaf-saved">
-          <h3 id="leaf-saved" className={r.label}>
-            {t("strip.label")}
-          </h3>
-          <nav className={r.links} aria-label={t("strip.label")}>
-            <Link href="/module2" className={r.link}>
-              <span className={r.linkIcon} aria-hidden="true">
-                <Sprout strokeWidth={SW} />
-              </span>
-              <span className={r.linkText}>
-                <strong>{tActions("soil")}</strong>
-                <span>{soilScore !== null ? tTests("soilScore", { value: soilScore }) : t("strip.soilStart")}</span>
-              </span>
+            <Link href="/history" className={r.textLink} data-print="hide">
+              <History strokeWidth={SW} aria-hidden="true" />
+              {t("allTests")}
               <ChevronRight className="rtl:-scale-x-100" strokeWidth={2} aria-hidden="true" />
             </Link>
-            <Link href="/weather" className={r.link}>
-              <span className={r.linkIcon} aria-hidden="true">
-                <CloudSun strokeWidth={SW} />
-              </span>
-              <span className={r.linkText}>
-                <strong>{tActions("weather")}</strong>
-                <span>
-                  {t("strip.weatherLabel")} · {weatherLine}
-                </span>
-              </span>
-              <ChevronRight className="rtl:-scale-x-100" strokeWidth={2} aria-hidden="true" />
-            </Link>
-            <Link href="/history" className={r.link}>
-              <span className={r.linkIcon} aria-hidden="true">
-                <History strokeWidth={SW} />
-              </span>
-              <span className={r.linkText}>
-                <strong>{t("allTests")}</strong>
-                <span>{t("strip.historyLine")}</span>
-              </span>
-              <ChevronRight className="rtl:-scale-x-100" strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </nav>
-          <p className={r.meta}>
-            {[
-              disease
-                ? disease.cropSource === "user"
-                  ? t("cropByYou", { crop: cropName ?? "" })
-                  : t("cropDetected", { crop: cropName ?? "" })
-                : null,
-              t("savedAt", { time }),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </section>
-      </div>
+          </div>
+        </div>
+      </section>
 
       {/* ---------- The soil and weather report saved with this test, each behind its own button ---------- */}
       <section className={r.associated} aria-labelledby="leaf-associated">
         <header className={r.assocHead}>
-          <h2 id="leaf-associated">{t("associated.title")}</h2>
+          <h2 id="leaf-associated" className={r.sectionTitle}>
+            <span className={r.step} aria-hidden="true">
+              4
+            </span>
+            {t("associated.title")}
+          </h2>
           <p>{t("associated.text")}</p>
         </header>
         <div className={r.assocButtons} data-print="hide">

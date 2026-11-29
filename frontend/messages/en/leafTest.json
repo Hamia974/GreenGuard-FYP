@@ -145,7 +145,12 @@
       "tomorrowTag": "Forecast",
       "tomorrowText": "What the weather is expected to be the next day. A forecast can change.",
       "noForecast": "No forecast was saved with this test."
-    }
+    },
+    "nextTitle": "What to do now",
+    "detailTitle": "More detail",
+    "aboutTitle": "About this test",
+    "healthyNext": "Nothing to do for this leaf. You can check another leaf at any time.",
+    "notSure": "Could not tell"
   },
   "scene": {
     "ready": "Ready",

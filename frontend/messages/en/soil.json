@@ -153,7 +153,8 @@
       "notReported": "Not reported",
       "missing": "Not reported in this result: {nutrients}",
       "empty": "No nutrient results are available to chart for this analysis.",
-      "sure": "{value}% sure"
+      "sure": "{value}% sure",
+      "why": "Why: {reason}"
     },
     "conditions": {
       "description": "Your meter readings compared with the ideal range GreenGuard's soil module uses for this crop.",
@@ -174,22 +175,30 @@
       "title": "Your soil meter readings",
       "ph": {
         "name": "Soil pH",
-        "help": "How sour or sweet your soil is"
+        "help": "How sour or sweet your soil is",
+        "low": "Too sour",
+        "good": "Good",
+        "high": "Too alkaline"
       },
       "soilMoisture": {
         "name": "Soil moisture",
-        "help": "How wet your soil is"
+        "help": "How wet your soil is",
+        "low": "Too dry",
+        "good": "Good",
+        "high": "Too wet"
       },
       "light": {
         "name": "Sunlight",
-        "help": "How much light reaches your crop"
+        "help": "How much light reaches your crop",
+        "low": "Too little sun",
+        "good": "Good",
+        "high": "Too much sun"
       },
-      "tooLow": "Too low",
-      "good": "Good",
-      "tooHigh": "Too high",
       "orMore": "{value} or more",
-      "bestShort": "Best for this crop:",
-      "whatThisMeans": "What this means"
+      "bestShort": "Best:",
+      "whatThisMeans": "What this means",
+      "important": "Important:",
+      "serious": "Serious"
     }
   }
 }

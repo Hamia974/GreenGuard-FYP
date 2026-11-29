@@ -16,6 +16,11 @@
   min-width: 0;
 }
 
+/* No side panel: the work card alone, in the page's centred column. */
+.flow[data-solo] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .aside > * {
   flex: 1;
 }

@@ -2,7 +2,11 @@
 
 import { useMessages, useTranslations } from "next-intl";
 
-import type { Module2AResult, NutrientNote, RecommendationNotes } from "@/features/module2/types";
+import type {
+  Module2AResult,
+  NutrientNote,
+  RecommendationNotes,
+} from "@/features/module2/types";
 import { labelFor } from "@/lib/i18n/labels";
 
 import s from "../soil-intel.module.css";
@@ -10,7 +14,11 @@ import s from "../soil-intel.module.css";
 type Level = NutrientNote["level"];
 type Nutrient = NutrientNote["nutrient"];
 
-const LEVEL_STATUS: Record<Level, string> = { high: "risk", medium: "watch", low: "healthy" };
+const LEVEL_STATUS: Record<Level, string> = {
+  high: "risk",
+  medium: "watch",
+  low: "healthy",
+};
 const LEVEL_STEPS: Record<Level, number> = { low: 1, medium: 2, high: 3 };
 const LEVEL_ORDER: Level[] = ["high", "medium", "low"];
 
@@ -48,7 +56,11 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
       ["Zinc", module2a.zincRisk],
       ["Boron", module2a.boronRisk],
     ] as const
-  ).map(([nutrient, risk]) => ({ nutrient, level: risk.level, pct: Math.round(risk.confidence * 100) }));
+  ).map(([nutrient, risk]) => ({
+    nutrient,
+    level: risk.level,
+    pct: Math.round(risk.confidence * 100),
+  }));
 
   const fromNote = (note: NutrientNote): Row => ({
     nutrient: note.nutrient,
@@ -57,20 +69,38 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
     why: note.why,
   });
   const byLevel = (rows: Row[]) =>
-    [...rows].sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level));
+    [...rows].sort(
+      (a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level),
+    );
 
   const groups: { key: string; title: string | null; rows: Row[] }[] = notes
     ? [
-        { key: "attention", title: tResults("needsAttention"), rows: notes.needsAttention.map(fromNote) },
-        { key: "fine", title: tResults("lookingFine"), rows: notes.lookingFine.map(fromNote) },
+        {
+          key: "attention",
+          title: tResults("needsAttention"),
+          rows: notes.needsAttention.map(fromNote),
+        },
+        {
+          key: "fine",
+          title: tResults("lookingFine"),
+          rows: notes.lookingFine.map(fromNote),
+        },
       ].filter((group) => group.rows.length > 0)
     : [{ key: "all", title: null, rows: byLevel(fromModel) }];
 
-  const name = (nutrient: Nutrient) => labelFor(messages.soil.results.nutrients, nutrient);
+  const name = (nutrient: Nutrient) =>
+    labelFor(messages.soil.results.nutrients, nutrient);
+  // Module 2 often gives every nutrient in a group the same reason: say it once.
+  const sharedWhy = (rows: Row[]) => {
+    const reasons = new Set(rows.map((row) => row.why?.trim()).filter(Boolean));
+    return reasons.size === 1 && rows.every((row) => row.why?.trim())
+      ? [...reasons][0]
+      : null;
+  };
 
   return (
     <figure className={s.chart}>
-      <figcaption className={s.chartTitle}>{t("title")}</figcaption>
+      <figcaption className={s.panelTitle}>{t("title")}</figcaption>
 
       {groups.map((group) => (
         <div key={group.key} className={s.group} data-group={group.key}>
@@ -79,21 +109,37 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
               {group.title} <span>{group.rows.length}</span>
             </p>
           )}
+          {sharedWhy(group.rows) && (
+            <p className={s.groupWhy} dir="auto">
+              {t("why", { reason: sharedWhy(group.rows) ?? "" })}
+            </p>
+          )}
           <ul className={s.meters}>
             {group.rows.map((row) => (
               <li key={row.nutrient} title={t("sure", { value: row.pct })}>
                 <span className={s.meterName}>{name(row.nutrient)}</span>
-                <span className={s.meter} data-status={LEVEL_STATUS[row.level]} aria-hidden="true">
+                <span
+                  className={s.meter}
+                  data-status={LEVEL_STATUS[row.level]}
+                  aria-hidden="true"
+                >
                   {[1, 2, 3].map((step) => (
-                    <i key={step} data-on={step <= LEVEL_STEPS[row.level] ? "" : undefined} />
+                    <i
+                      key={step}
+                      data-on={step <= LEVEL_STEPS[row.level] ? "" : undefined}
+                    />
                   ))}
                 </span>
-                <span className={s.meterLevel} data-status={LEVEL_STATUS[row.level]}>
+                <span
+                  className={s.meterLevel}
+                  data-status={LEVEL_STATUS[row.level]}
+                >
                   {tResults(`riskLevels.${row.level}`)}
                 </span>
-                {row.why && (
+                {/* Different reasons per nutrient: each under its own row. */}
+                {row.why && !sharedWhy(group.rows) && (
                   <span className={s.meterWhy} dir="auto">
-                    {row.why}
+                    {t("why", { reason: row.why })}
                   </span>
                 )}
               </li>
@@ -103,30 +149,35 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
       ))}
 
       {/* The same as a table, for screen readers. */}
-      <table className={s.srOnly}>
-        <caption>{t("tableCaption")}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t("nutrientColumn")}</th>
-            <th scope="col">{t("riskColumn")}</th>
-            <th scope="col">{t("confidenceColumn")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {groups.flatMap((group) =>
-            group.rows.map((row) => (
-              <tr key={row.nutrient}>
-                <th scope="row">{name(row.nutrient)}</th>
-                <td>
-                  {tResults(`riskLevels.${row.level}`)}
-                  {group.title ? ` (${group.title})` : ""}
-                </td>
-                <td>{t("sure", { value: row.pct })}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
+      <div className={s.srOnly}>
+        <table>
+          <caption>{t("tableCaption")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t("nutrientColumn")}</th>
+              <th scope="col">{t("riskColumn")}</th>
+              <th scope="col">{t("confidenceColumn")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.flatMap((group) =>
+              group.rows.map((row) => (
+                <tr key={row.nutrient}>
+                  <th scope="row">{name(row.nutrient)}</th>
+                  <td>
+                    {tResults(`riskLevels.${row.level}`)}
+                    {group.title ? ` (${group.title})` : ""}
+                  </td>
+                  <td>
+                    {t("sure", { value: row.pct })}
+                    {row.why ? ` · ${row.why}` : ""}
+                  </td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

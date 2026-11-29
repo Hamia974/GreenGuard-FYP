@@ -1145,8 +1145,14 @@
   }
 
   [data-gg-theme] {
+    min-height: 0 !important;
     padding: 0 !important;
     background: #fff !important;
+  }
+
+  /* No room kept for the phone tab bar on paper. */
+  [data-gg-theme] > main {
+    padding: 0 !important;
   }
 
   [data-intel-page] {

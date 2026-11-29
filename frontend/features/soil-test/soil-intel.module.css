@@ -450,23 +450,23 @@
   }
 }
 
-/* ---------- Result ---------- */
+/* ---------- Result: one screen ----------
+   A summary strip (score, label, headline, warning, buttons), then two
+   panels side by side (nutrients, meter readings). Short text; details on
+   hover or folded. */
 
 .result {
   display: grid;
   align-content: start;
   align-self: start;
-  gap: 16px;
+  gap: 14px;
   /* The same report sits on the Soil test page and inside the leaf report. */
   container-type: inline-size;
 }
 
+.summary,
+.panel,
 .resultCard {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  align-items: center;
-  gap: 40px;
-  padding: 28px 32px;
   border-radius: var(--r-card);
   background: var(--panel);
   border: 1px solid var(--edge);
@@ -475,21 +475,116 @@
   backdrop-filter: var(--ng-blur);
 }
 
-.resultCard[data-single] {
-  grid-template-columns: minmax(0, 1fr);
-  align-self: center;
+/* The crop is not covered: one plain card. */
+.resultCard {
+  display: grid;
+  padding: 24px 28px;
 }
 
-.resultScore {
+.resultCopy {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 12px;
 }
 
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 22px;
+}
+
+.summaryText {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.summaryText > p:first-child {
+  overflow: hidden;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.headline {
+  justify-self: stretch;
+  margin: 0;
+  font: 600 clamp(20px, 2vw, 24px) / 1.2 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Module 2's one action, in full: the most important text on the page. */
+.important {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--watch) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--watch) 10%, transparent);
+}
+
+.important svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--watch);
+}
+
+.important p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.important b {
+  margin-inline-end: 4px;
+  color: var(--watch);
+}
+
+.reliability {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.reliability svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+/* The page's buttons, stacked and compact on the right. */
+.summaryActions > div {
+  display: grid;
+  gap: 8px;
+}
+
+.summaryActions :is(a, button):is(a, button) {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* ---------- Score ring ---------- */
 .score {
   position: relative;
-  width: 168px;
-  height: 168px;
+  width: 112px;
+  height: 112px;
 }
 
 .score svg {
@@ -503,13 +598,13 @@
 .scoreTrack {
   fill: none;
   stroke: rgba(238, 242, 230, 0.1);
-  stroke-width: 10;
+  stroke-width: 12;
 }
 
 .scoreFill {
   fill: none;
   stroke: var(--healthy);
-  stroke-width: 10;
+  stroke-width: 12;
   stroke-linecap: round;
   animation: fillScore 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -537,61 +632,53 @@
 }
 
 .scoreValue b {
-  font: 600 44px/1 var(--display);
+  font: 600 30px/1 var(--display);
   letter-spacing: -0.03em;
 }
 
 .scoreValue small {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
 }
 
-.resultCopy {
+/* ---------- Two panels ---------- */
+.panels {
   display: grid;
-  justify-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 14px;
 }
 
-.headline {
-  margin: 0;
-  font: 600 clamp(26px, 2.8vw, 34px) / 1.12 var(--display);
-  letter-spacing: -0.03em;
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 20px;
 }
 
-/* ---------- Nutrient risk graph (inside the report card) ---------- */
+.panelTitle {
+  margin: 0;
+  font: 600 16px/1.3 var(--display);
+}
+
+/* ---------- Nutrients ---------- */
 .chart {
   display: grid;
-  gap: 10px;
-  width: 100%;
+  gap: 12px;
   margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--edge);
-}
-
-.chartTitle {
-  font: 600 15px/1.3 var(--display);
-}
-
-/* The farmer's answers, one quiet line under the score. */
-.answers {
-  max-width: 220px;
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 12.5px;
-  line-height: 1.5;
-  text-align: center;
 }
 
 /* name | Low · Medium · High meter | level in words */
 .meters li {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 118px;
+  grid-template-columns: 92px minmax(0, 1fr) 96px;
   align-items: center;
-  gap: 4px 12px;
+  gap: 12px;
 }
 
 .group {
@@ -633,7 +720,7 @@
 
 .meters {
   display: grid;
-  gap: 10px;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -649,7 +736,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
-  height: 14px;
+  height: 12px;
 }
 
 .meter i {
@@ -670,11 +757,9 @@
 }
 
 .meterLevel {
-  display: grid;
   color: var(--healthy);
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.2;
 }
 
 .meterLevel[data-status="watch"] {
@@ -685,92 +770,102 @@
   color: var(--risk);
 }
 
-.meterWhy {
-  grid-column: 2 / -1;
+/* The reason Module 2 gives, once under its group (or per row when they differ). */
+.groupWhy {
+  margin: -2px 0 2px;
   color: var(--ink-2);
   font-size: 12.5px;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
-/* ---------- Meter readings in plain words ---------- */
+.meterWhy {
+  grid-column: 2 / -1;
+  margin-top: -4px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* ---------- Meter readings: three small dials ---------- */
 .readings {
   display: grid;
-  gap: 12px;
-}
-
-.readingsTitle {
-  margin: 0;
-  font: 600 18px/1.25 var(--display);
-}
-
-.conditions {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .reading {
   display: grid;
+  justify-items: center;
   align-content: start;
-  gap: 10px;
-  padding: 16px 18px;
-  border-radius: var(--r-inner);
-  background: var(--panel);
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 8px;
   border: 1px solid var(--edge);
-  box-shadow: var(--ng-hi);
-  -webkit-backdrop-filter: var(--ng-blur);
-  backdrop-filter: var(--ng-blur);
+  border-radius: 16px;
+  background: rgba(238, 242, 230, 0.03);
+  text-align: center;
 }
 
 .readingHead {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.readingName {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-
-.readingHead b {
-  font: 600 16px/1.25 var(--display);
-}
-
-.readingHead small {
-  color: var(--ink-3);
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-
-.readingIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: rgba(238, 242, 230, 0.07);
+.readingHead svg {
+  width: 15px;
+  height: 15px;
   color: var(--accent);
 }
 
-.readingIcon svg {
-  width: 19px;
-  height: 19px;
+.readingDial {
+  display: block;
+  width: 100%;
+  max-width: 132px;
 }
 
-.readingValue {
-  font: 600 26px/1.1 var(--display);
+.readingDial svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dialZone {
+  fill: none;
+  stroke: color-mix(in srgb, var(--watch) 55%, transparent);
+  stroke-width: 10;
+  stroke-linecap: butt;
+}
+
+.dialZone[data-zone="good"] {
+  stroke: var(--healthy);
+}
+
+.dialNeedle {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.dialHub {
+  fill: var(--ink);
+}
+
+.readingNumber {
+  margin-top: -6px;
+  font: 600 22px/1.1 var(--display);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .readingBest {
-  margin: 0;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 11.5px;
 }
 
 .readingBest b {
@@ -778,33 +873,15 @@
   font-weight: 600;
 }
 
-/* Module 2's longer explanation, folded. */
-.readingMore {
-  font-size: 12.5px;
-}
-
-.readingMore summary {
-  width: fit-content;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.readingMore p {
-  margin: 6px 0 0;
-  color: var(--ink-2);
-  line-height: 1.45;
-}
-
 .verdict {
-  white-space: nowrap;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--healthy) 55%, transparent);
   background: color-mix(in srgb, var(--healthy) 14%, transparent);
   color: var(--healthy);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .verdict[data-status="watch"] {
@@ -819,45 +896,25 @@
   color: var(--risk);
 }
 
-/* Too low | Good | Too high, with the reading marked. */
-.zoneBar {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3px;
-  height: 10px;
+/* Module 2's longer explanation, folded. */
+.readingMore summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.zoneBar[data-high] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.zoneBar i {
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--watch) 32%, transparent);
-}
-
-.zoneBar i[data-zone="good"] {
-  background: color-mix(in srgb, var(--healthy) 55%, transparent);
-}
-
-.zoneMark {
-  position: absolute;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
-  margin-inline-start: -9px;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: #141d10;
+.readingMore p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  line-height: 1.45;
 }
 
 .foot {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
   color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* ---------- Responsive ---------- */
@@ -894,24 +951,6 @@
   .strip {
     gap: 4px;
   }
-
-  .resultCard {
-    gap: 32px;
-    padding: 22px 28px;
-  }
-
-  .score {
-    width: 148px;
-    height: 148px;
-  }
-
-  .scoreValue b {
-    font-size: 38px;
-  }
-
-  .resultCopy {
-    gap: 10px;
-  }
 }
 
 @media (max-width: 900px) {
@@ -922,25 +961,47 @@
   .signs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-}
-
-@container (max-width: 560px) {
-  .meters li {
-    grid-template-columns: 82px minmax(0, 1fr) 96px;
-    gap: 4px 8px;
-  }
 }
 
 @container (max-width: 760px) {
-  .resultCard {
+  .panels {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
   }
 
-  .conditions {
+  .summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .summaryActions {
+    grid-column: 1 / -1;
+  }
+
+  .summaryActions > div {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+@container (max-width: 480px) {
+  /* Phones: the dials one under another, each with room for its words. */
+  .readings {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .readingDial {
+    max-width: 150px;
+  }
+
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .meters li {
+    grid-template-columns: 80px minmax(0, 1fr) 84px;
+    gap: 8px;
+  }
+
 }
 
 @media (max-width: 640px) {
@@ -967,10 +1028,6 @@
   .probe {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .resultCard {
-    padding: 20px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -983,17 +1040,9 @@
 
 /* ---------- Saved as PDF (the browser's print to PDF) ---------- */
 @media print {
-  /* Plain blocks on paper: Chrome keeps whole cards together more reliably than in a grid. */
-  .result {
-    display: block;
-  }
-
-  .result > * + * {
-    margin-top: 12px;
-  }
-
-  .resultCard,
-  .reading {
+  .summary,
+  .panel,
+  .resultCard {
     border: 1px solid #c9d3c0;
     background: #fff;
     box-shadow: none;
@@ -1002,13 +1051,29 @@
     break-inside: avoid;
   }
 
-  .resultCard {
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 20px;
-    padding: 18px;
+  .summary {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  /* The folded note goes on paper as plain text. */
+  /* On paper the panels stack, so the three dials get the full width. */
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result,
+  .panels {
+    gap: 10px;
+  }
+
+  .summary,
+  .panel {
+    padding: 14px 18px;
+  }
+
+  .important {
+    background: #fff8e6;
+  }
+
   .readingMore summary {
     display: none;
   }
@@ -1022,29 +1087,20 @@
     background: #e6ebe0;
   }
 
-  /* One reading per row on paper, so nothing is squeezed. */
-  .conditions {
-    display: block;
-  }
-
-  .reading + .reading {
-    margin-top: 8px;
-  }
-
-  .readingsTitle {
-    break-after: avoid;
-  }
-
-  .reading {
-    padding: 12px 16px;
-  }
-
   .scoreTrack {
     stroke: #e2e8dc;
   }
 
-  .zoneMark {
+  .reading {
     background: #fff;
+  }
+
+  .dialNeedle {
+    stroke: #14200f;
+  }
+
+  .dialHub {
+    fill: #14200f;
   }
 
   .scoreFill {

@@ -19,7 +19,7 @@ export default function LeafTestResultPage() {
   const farmName = farms.data?.find((farm) => farm.farmId === prediction.data?.farmId)?.farmName;
 
   return (
-    <div className={s.page} data-intel-page="" data-wide="">
+    <div className={s.page} data-intel-page="" data-narrow="" data-center="">
       <PageIntro title={tPages("result.title")} />
 
       {prediction.isLoading && <div className={s.skeleton} aria-hidden="true" />}

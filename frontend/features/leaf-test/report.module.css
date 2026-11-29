@@ -1,7 +1,7 @@
-/* Leaf test report · answer band (2026-11-16).
+/* Leaf test report (2026-11-29).
    Sits inside leaf-intel's .page, so it reads the same Night Glass tokens.
-   One wide band says the answer, coloured by the result; three equal
-   columns answer the farmer's next questions; the full details fold below. */
+   One reading order, numbered: 1 the result (photo, answer, how sure),
+   2 what to do now, 3 more detail, 4 the soil and weather at the time. */
 
 .report {
   --c: var(--watch);
@@ -83,6 +83,9 @@
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   color: var(--accent);
   font-size: 12px;
@@ -122,12 +125,6 @@
   color: var(--ink-2);
   font-size: 15px;
   line-height: 1.5;
-}
-
-.actions {
-  display: grid;
-  gap: 10px;
-  justify-items: stretch;
 }
 
 .btnPrimary.btnPrimary,
@@ -172,18 +169,95 @@
   background: rgb(238 242 230 / 0.12);
 }
 
-/* ---------- Three columns ---------- */
-.columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+/* The step number in front of each section's name: the order to read in. */
+.step {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 12px/1 var(--ui);
+  letter-spacing: 0;
 }
 
-.column {
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 600 18px/1.25 var(--display);
+}
+
+/* How sure, at the end of the answer band. */
+.sureBox {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  width: 200px;
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--edge);
+}
+
+.sureWord {
+  font: 600 18px/1.2 var(--display);
+}
+
+/* A small half dial, filled to how sure in the result's colour. */
+.gauge {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 53px;
+}
+
+.gauge svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gaugeTrack,
+.gaugeFill {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.gaugeTrack {
+  stroke: rgb(255 255 255 / 0.1);
+}
+
+.gaugeFill {
+  stroke: var(--c);
+}
+
+.gauge small {
+  position: absolute;
+  inset: auto 0 0;
+  color: var(--ink-2);
+  font: 600 12px/1 var(--data);
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 2 What to do now · 3 More detail ---------- */
+.next,
+.detail {
   display: grid;
   align-content: start;
   gap: 12px;
-  padding: 20px;
+  padding: 20px 22px;
   border: 1px solid var(--edge);
   border-radius: 24px;
   background: var(--ng-glass);
@@ -192,54 +266,75 @@
   backdrop-filter: var(--ng-blur);
 }
 
+/* What to do now stands out: the result's colour along its edge. */
+.next {
+  border-inline-start: 4px solid var(--c);
+}
+
+.nextLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.nextLine svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--c);
+}
+
+.nextActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.detailPart {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.textLink.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.textLink svg {
+  width: 16px;
+  height: 16px;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
 .label {
   margin: 0;
   color: var(--ink-3);
   font: 700 11px/1.4 var(--ui);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-.big {
-  margin: 0;
-  color: var(--c);
-  font: 600 48px/1 var(--display);
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.big small {
-  margin-inline-start: 2px;
-  font-size: 24px;
-}
-
-.sureRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sureRow b {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-/* Five steps of how sure, filled in the result's colour. */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(5, 22px);
-  gap: 4px;
-}
-
-.steps i {
-  height: 8px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-}
-
-.steps i[data-on] {
-  background: var(--c);
 }
 
 .small {
@@ -322,38 +417,6 @@
   color: var(--ink);
 }
 
-/* What was saved with the test, each a link. */
-.links {
-  display: grid;
-  gap: 8px;
-}
-
-.link.link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.link:hover {
-  border-color: rgb(184 233 134 / 0.5);
-  background: rgb(255 255 255 / 0.05);
-}
-
-.link > svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  color: var(--ink-3);
-}
-
 .linkIcon {
   display: grid;
   flex: none;
@@ -387,12 +450,6 @@
   font-size: 12.5px;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.meta {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 12.5px;
 }
 
 /* ---------- The associated soil and weather report, always open ----------
@@ -596,20 +653,24 @@
 }
 
 /* ---------- Narrower screens ---------- */
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   .band {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .actions {
+  /* How sure moves under the answer, as one row. */
+  .sureBox {
+    width: auto;
     grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 14px;
+    padding: 14px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--edge);
   }
-}
 
-@media (max-width: 1023px) {
-  .columns,
+  .detailGrid,
   .weatherGrid,
   .assocButtons {
     grid-template-columns: minmax(0, 1fr);
@@ -629,8 +690,15 @@
     height: 112px;
   }
 
-  .actions,
-  .actions > * {
+  .sureBox {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .sureBox .label {
+    grid-column: 1 / -1;
+  }
+
+  .nextActions > * {
     width: 100%;
   }
 }
@@ -638,7 +706,6 @@
 @media (prefers-reduced-motion: reduce) {
   .btnPrimary,
   .btnGlass,
-  .link,
   .assocButton,
   .assocChevron {
     transition: none;
@@ -652,7 +719,8 @@
   }
 
   .band,
-  .column,
+  .next,
+  .detail,
   .associated {
     border: 1px solid #c9d3c0;
     background: #fff;
@@ -663,9 +731,32 @@
   }
 
   .band {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 20px;
     padding: 18px 20px;
+  }
+
+  .sureBox {
+    grid-column: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    width: 150px;
+    padding: 0 0 0 16px;
+    border-inline-start: 1px solid #c9d3c0;
+    border-top: 0;
+  }
+
+  .next {
+    border-inline-start: 4px solid var(--c);
+  }
+
+  .step {
+    color: #fff;
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
 
   .photo {
@@ -674,17 +765,9 @@
     box-shadow: 0 0 0 3px var(--c);
   }
 
-  .columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .column {
-    padding: 14px;
-  }
-
-  .big {
-    font-size: 36px;
+  .next,
+  .detail {
+    padding: 14px 16px;
   }
 
   /* On paper the soil and weather reports read one after the other. */
@@ -702,11 +785,6 @@
   .associated :global([data-slot="card"]),
   .associated :global([data-slot="alert"]) {
     break-inside: avoid;
-  }
-
-  /* Links do nothing on paper. */
-  .links {
-    display: none;
   }
 
   .weatherGrid {
@@ -751,8 +829,8 @@
     break-inside: avoid;
   }
 
-  .steps i {
-    background: #e2e8dc;
+  .gaugeTrack {
+    stroke: #e2e8dc;
   }
 
   .assocLine,

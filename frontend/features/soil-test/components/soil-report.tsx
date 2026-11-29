@@ -1,6 +1,6 @@
 "use client";
 
-import { Droplets, FlaskConical, Sun } from "lucide-react";
+import { Droplets, FlaskConical, Info, Sun, TriangleAlert } from "lucide-react";
 import { useFormatter, useMessages, useTranslations } from "next-intl";
 
 import { Badge } from "@/features/dashboard/components/intel";
@@ -54,14 +54,39 @@ function ScoreRing({ score, status }: { score: number | null; status: Status }) 
 type ReadingKey = "ph" | "soilMoisture" | "light";
 const READING_ICON = { ph: FlaskConical, soilMoisture: Droplets, light: Sun } as const;
 
+const VERDICT_KEY = { tooLow: "low", good: "good", tooHigh: "high" } as const;
+
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
+/** A point on the dial: f = 0 at the left end, 1 at the right end. */
+const dialPoint = (f: number, radius: number) => {
+  const angle = Math.PI * (1 - f);
+  return [60 + radius * Math.cos(angle), 62 - radius * Math.sin(angle)] as const;
+};
+const dialArc = (from: number, to: number, radius = 48) => {
+  const [x1, y1] = dialPoint(from, radius);
+  const [x2, y2] = dialPoint(to, radius);
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${radius} ${radius} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+};
+
 /**
- * One meter reading in plain words: what it measures, the number, whether it
- * is too low, good or too high for this crop, and a bar of those zones with
- * the reading marked. The zones are this crop's ideal range from Module 2.
+ * One meter reading as a small dial: the arc is split into this crop's zones
+ * (too low, just right, too high; from Module 2's ideal range), a needle points
+ * at the reading, the number sits in the middle and one short word says the
+ * state. Nothing is added to Module 2's answer.
  */
-function Reading({ readingKey, unit, metric }: { readingKey: ReadingKey; unit: string; metric: ComparisonMetric }) {
+function Reading({
+  readingKey,
+  unit,
+  metric,
+  shownAbove,
+}: {
+  readingKey: ReadingKey;
+  unit: string;
+  metric: ComparisonMetric;
+  /** A note already shown in the report's Important box, so it is not repeated here. */
+  shownAbove?: string;
+}) {
   const t = useTranslations("soil.results.plain");
   const tResults = useTranslations("soil.results");
   const messages = useMessages();
@@ -69,7 +94,8 @@ function Reading({ readingKey, unit, metric }: { readingKey: ReadingKey; unit: s
   const Icon = READING_ICON[readingKey];
   const [low, high] = metric.idealRange;
   const current = metric.current;
-  const show = (value: number) => format.number(value, { maximumFractionDigits: 1 });
+  const show = (value: number) =>
+    format.number(value, value >= 10000 ? { notation: "compact", maximumFractionDigits: 1 } : { maximumFractionDigits: 1 });
 
   let verdict: "tooLow" | "good" | "tooHigh" | null = null;
   if (current !== null && low !== null) {
@@ -82,64 +108,86 @@ function Reading({ readingKey, unit, metric }: { readingKey: ReadingKey; unit: s
       ? labelFor(messages.soil.results.metricStatuses, metric.status, metric.status)
       : null;
 
-  // Zones: too low | good | too high (no "too high" when the range has no top).
+  // Zones along the dial: too low | just right | too high (no top zone when the range has no top).
   const hasHigh = high !== null;
-  const zone = hasHigh ? 100 / 3 : 50;
+  const zone = hasHigh ? 1 / 3 : 1 / 2;
   let at: number | null = null;
   if (current !== null && low !== null && verdict) {
     if (verdict === "tooLow") at = zone * clamp(current / low, 0.06, 0.94);
     else if (verdict === "good")
-      at = zone + zone * (hasHigh && high > low ? clamp((current - low) / (high - low), 0.1, 0.9) : clamp((current - low) / low, 0.1, 0.9));
+      at =
+        zone +
+        zone * (hasHigh && high > low ? clamp((current - low) / (high - low), 0.1, 0.9) : clamp((current - low) / low, 0.1, 0.9));
     else if (hasHigh) at = 2 * zone + zone * clamp((current - high) / high, 0.1, 0.9);
   }
+  const gap = 0.012;
+  const zones = hasHigh
+    ? [
+        { key: "low", from: 0, to: zone - gap },
+        { key: "good", from: zone + gap, to: 2 * zone - gap },
+        { key: "high", from: 2 * zone + gap, to: 1 },
+      ]
+    : [
+        { key: "low", from: 0, to: zone - gap },
+        { key: "good", from: zone + gap, to: 1 },
+      ];
+  const needle = at !== null ? dialPoint(at, 34) : null;
   const rangeText =
-    low === null ? null : hasHigh ? `${show(low)} – ${show(high)}${unit}` : t("orMore", { value: `${show(low)}${unit}` });
+    low === null ? null : hasHigh ? `${show(low)}–${show(high)}${unit}` : t("orMore", { value: `${show(low)}${unit}` });
+  const word = verdict ? t(`${readingKey}.${VERDICT_KEY[verdict]}`) : null;
 
   return (
-    <div className={s.reading}>
-      <div className={s.readingHead}>
-        <span className={s.readingIcon} aria-hidden="true">
-          <Icon strokeWidth={SW} />
-        </span>
-        <span className={s.readingName}>
-          <b>{t(`${readingKey}.name`)}</b>
-          <small>{t(`${readingKey}.help`)}</small>
-        </span>
-        {verdict && (
-          <span className={s.verdict} data-status={status} title={statusWord ?? undefined}>
-            {t(verdict)}
-          </span>
-        )}
-      </div>
+    <li className={s.reading} title={t(`${readingKey}.help`)}>
+      <span className={s.readingHead}>
+        <Icon strokeWidth={SW} aria-hidden="true" />
+        {t(`${readingKey}.name`)}
+      </span>
 
-      <b className={s.readingValue} dir="ltr">
+      <span className={s.readingDial} dir="ltr" aria-hidden="true">
+        <svg viewBox="0 0 120 70">
+          {zones.map((part) => (
+            <path key={part.key} className={s.dialZone} data-zone={part.key} d={dialArc(part.from, part.to)} />
+          ))}
+          {needle && (
+            <>
+              <line className={s.dialNeedle} x1="60" y1="62" x2={needle[0].toFixed(2)} y2={needle[1].toFixed(2)} />
+              <circle className={s.dialHub} cx="60" cy="62" r="4" />
+            </>
+          )}
+        </svg>
+      </span>
+
+      <b className={s.readingNumber} dir="ltr">
         {current !== null ? `${show(current)}${unit}` : tResults("notProvided")}
       </b>
 
-      {low !== null && (
-        <div className={s.zoneBar} data-high={hasHigh ? "" : undefined} aria-hidden="true">
-          <i data-zone="low" />
-          <i data-zone="good" />
-          {hasHigh && <i data-zone="high" />}
-          {at !== null && <span className={s.zoneMark} style={{ insetInlineStart: `${at}%` }} />}
-        </div>
+      {word && (
+        <span className={s.verdict} data-status={status}>
+          {word}
+          {metric.status === "critical" && ` · ${t("serious")}`}
+        </span>
       )}
 
       {rangeText && (
-        <p className={s.readingBest}>
+        <span className={s.readingBest}>
           {t("bestShort")} <b dir="ltr">{rangeText}</b>
-          {statusWord && <span className={s.srOnly}> · {statusWord}</span>}
-        </p>
+        </span>
       )}
 
-      {/* Module 2's own explanation, folded so the card stays short. */}
-      {metric.nutrientLockoutNote && (
+      <span className={s.srOnly}>
+        {[t(`${readingKey}.name`), current !== null ? `${show(current)}${unit}` : null, word, statusWord]
+          .filter(Boolean)
+          .join(" · ")}
+      </span>
+
+      {/* Module 2's own explanation, folded, unless the Important box already shows it. */}
+      {metric.nutrientLockoutNote && metric.nutrientLockoutNote.trim() !== shownAbove?.trim() && (
         <details className={s.readingMore}>
           <summary>{t("whatThisMeans")}</summary>
           <p dir="auto">{metric.nutrientLockoutNote}</p>
         </details>
       )}
-    </div>
+    </li>
   );
 }
 
@@ -160,7 +208,6 @@ interface SoilReportProps {
  * own notes. Nothing is combined or invented.
  */
 export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProps) {
-  const t = useTranslations("soilTest");
   const tResults = useTranslations("soil.results");
   const tPlain = useTranslations("soil.results.plain");
   const messages = useMessages();
@@ -190,53 +237,64 @@ export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProp
 
   return (
     <div className={s.result}>
-      <section className={s.resultCard} aria-label={tResults("soilHealth")}>
-        <div className={s.resultScore}>
-          <ScoreRing score={result.overallSoilHealthScore} status={status} />
-          {label && <Badge status={status} label={labelFor(messages.soil.results.healthLabels, label)} />}
-          {answers && answers.length > 0 && (
-            <p className={s.answers} aria-label={t("profile.label")} dir="auto">
-              {answers.join(" · ")}
+      {/* The answer first: score, label, Module 2's headline and its one action. */}
+      <section className={s.summary} aria-label={tResults("soilHealth")}>
+        <ScoreRing score={result.overallSoilHealthScore} status={status} />
+        <div className={s.summaryText}>
+          {eyebrow && (
+            <p className={l.eyebrow} title={answers?.join(" · ")}>
+              {[eyebrow, answers?.[0]].filter(Boolean).join(" · ")}
             </p>
           )}
-        </div>
-
-        <div className={s.resultCopy}>
-          {eyebrowLine}
+          <div className={s.summaryLabel}>
+            {label && <Badge status={status} label={labelFor(messages.soil.results.healthLabels, label)} />}
+          </div>
           <h2 className={s.headline} dir={notes ? "auto" : undefined}>
             {notes ? notes.headline : tResults("soilHealth")}
           </h2>
-
+          {/* The one action in Module 2's answer, shown once and in full. */}
           {notes?.soilConditionNote && (
-            <p className={l.note} dir="auto">
-              <span>
-                <b>{tResults("soilConditionTitle")}.</b> {notes.soilConditionNote}
-              </span>
+            <div className={s.important}>
+              <TriangleAlert strokeWidth={SW} aria-hidden="true" />
+              <p dir="auto">
+                <b>{tPlain("important")}</b> {notes.soilConditionNote}
+              </p>
+            </div>
+          )}
+          {/* Only when Module 2 found the answers unusual. */}
+          {notes?.reliabilityNote && (
+            <p className={s.reliability} dir="auto">
+              <Info strokeWidth={SW} aria-hidden="true" />
+              <span>{notes.reliabilityNote}</span>
             </p>
           )}
+        </div>
+        {actions && <div className={s.summaryActions}>{actions}</div>}
+      </section>
 
+      {/* Then the two things to look at, side by side. */}
+      <div className={s.panels}>
+        <section className={s.panel}>
           <NutrientChart module2a={result.module2a} notes={notes} />
+        </section>
+        <section className={s.panel} aria-labelledby="soil-readings-title">
+          <h3 id="soil-readings-title" className={s.panelTitle}>
+            {tPlain("title")}
+          </h3>
+          <ul className={s.readings}>
+            <Reading readingKey="ph" unit="" metric={ph} shownAbove={notes?.soilConditionNote} />
+            <Reading readingKey="soilMoisture" unit="%" metric={soilMoisture} shownAbove={notes?.soilConditionNote} />
+            <Reading readingKey="light" unit=" lux" metric={light} shownAbove={notes?.soilConditionNote} />
+          </ul>
+        </section>
+      </div>
 
-          {actions}
-        </div>
-      </section>
-
-      <section className={s.readings} aria-labelledby="soil-readings-title">
-        <h3 id="soil-readings-title" className={s.readingsTitle}>
-          {tPlain("title")}
-        </h3>
-        <div className={s.conditions}>
-          <Reading readingKey="ph" unit="" metric={ph} />
-          <Reading readingKey="soilMoisture" unit="%" metric={soilMoisture} />
-          <Reading readingKey="light" unit=" lux" metric={light} />
-        </div>
-      </section>
-
-      {notes && (
+      {notes?.caveat && (
         <p className={s.foot} dir="auto">
-          {[notes.reliabilityNote, notes.caveat].filter(Boolean).join(" ")}
+          {notes.caveat}
         </p>
       )}
     </div>
   );
+
 }

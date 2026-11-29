@@ -261,7 +261,7 @@ export function LeafTestFlow({ farm, onComplete, aside }: LeafTestFlowProps) {
 
   // ---------- Photo, crop, then check ----------
   return (
-    <div className={u.flow}>
+    <div className={u.flow} data-solo={aside ? undefined : ""}>
       <section className={u.work} aria-labelledby="leaf-photo-title">
         <div
           className={u.drop}
