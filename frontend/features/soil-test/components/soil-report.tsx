@@ -1,6 +1,6 @@
 "use client";
 
-import { Droplets, FlaskConical, Info, Sun, TriangleAlert } from "lucide-react";
+import { Info, TriangleAlert } from "lucide-react";
 import { useFormatter, useMessages, useTranslations } from "next-intl";
 
 import { Badge } from "@/features/dashboard/components/intel";
@@ -52,28 +52,14 @@ function ScoreRing({ score, status }: { score: number | null; status: Status }) 
 }
 
 type ReadingKey = "ph" | "soilMoisture" | "light";
-const READING_ICON = { ph: FlaskConical, soilMoisture: Droplets, light: Sun } as const;
-
 const VERDICT_KEY = { tooLow: "low", good: "good", tooHigh: "high" } as const;
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
-/** A point on the dial: f = 0 at the left end, 1 at the right end. */
-const dialPoint = (f: number, radius: number) => {
-  const angle = Math.PI * (1 - f);
-  return [60 + radius * Math.cos(angle), 62 - radius * Math.sin(angle)] as const;
-};
-const dialArc = (from: number, to: number, radius = 48) => {
-  const [x1, y1] = dialPoint(from, radius);
-  const [x2, y2] = dialPoint(to, radius);
-  return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${radius} ${radius} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-};
-
 /**
- * One meter reading as a small dial: the arc is split into this crop's zones
- * (too low, just right, too high; from Module 2's ideal range), a needle points
- * at the reading, the number sits in the middle and one short word says the
- * state. Nothing is added to Module 2's answer.
+ * One meter reading as a plain row: name, number and one word, then a thin
+ * line with this crop's best range marked (from Module 2's ideal range) and a
+ * dot at the reading. Nothing is added to Module 2's answer.
  */
 function Reading({
   readingKey,
@@ -91,7 +77,6 @@ function Reading({
   const tResults = useTranslations("soil.results");
   const messages = useMessages();
   const format = useFormatter();
-  const Icon = READING_ICON[readingKey];
   const [low, high] = metric.idealRange;
   const current = metric.current;
   const show = (value: number) =>
@@ -120,51 +105,31 @@ function Reading({
         zone * (hasHigh && high > low ? clamp((current - low) / (high - low), 0.1, 0.9) : clamp((current - low) / low, 0.1, 0.9));
     else if (hasHigh) at = 2 * zone + zone * clamp((current - high) / high, 0.1, 0.9);
   }
-  const gap = 0.012;
-  const zones = hasHigh
-    ? [
-        { key: "low", from: 0, to: zone - gap },
-        { key: "good", from: zone + gap, to: 2 * zone - gap },
-        { key: "high", from: 2 * zone + gap, to: 1 },
-      ]
-    : [
-        { key: "low", from: 0, to: zone - gap },
-        { key: "good", from: zone + gap, to: 1 },
-      ];
-  const needle = at !== null ? dialPoint(at, 34) : null;
+  // The best range on the line: the middle third (or the right half when there is no top).
+  const best = hasHigh ? { from: zone, to: 2 * zone } : { from: zone, to: 1 };
   const rangeText =
     low === null ? null : hasHigh ? `${show(low)}–${show(high)}${unit}` : t("orMore", { value: `${show(low)}${unit}` });
   const word = verdict ? t(`${readingKey}.${VERDICT_KEY[verdict]}`) : null;
 
   return (
     <li className={s.reading} title={t(`${readingKey}.help`)}>
-      <span className={s.readingHead}>
-        <Icon strokeWidth={SW} aria-hidden="true" />
-        {t(`${readingKey}.name`)}
-      </span>
+      <div className={s.readingTop}>
+        <span className={s.readingName}>{t(`${readingKey}.name`)}</span>
+        <b className={s.readingNumber} dir="ltr">
+          {current !== null ? `${show(current)}${unit}` : tResults("notProvided")}
+        </b>
+        {word && (
+          <span className={s.readingWord} data-status={status}>
+            {word}
+            {metric.status === "critical" && ` · ${t("serious")}`}
+          </span>
+        )}
+      </div>
 
-      <span className={s.readingDial} dir="ltr" aria-hidden="true">
-        <svg viewBox="0 0 120 70">
-          {zones.map((part) => (
-            <path key={part.key} className={s.dialZone} data-zone={part.key} d={dialArc(part.from, part.to)} />
-          ))}
-          {needle && (
-            <>
-              <line className={s.dialNeedle} x1="60" y1="62" x2={needle[0].toFixed(2)} y2={needle[1].toFixed(2)} />
-              <circle className={s.dialHub} cx="60" cy="62" r="4" />
-            </>
-          )}
-        </svg>
-      </span>
-
-      <b className={s.readingNumber} dir="ltr">
-        {current !== null ? `${show(current)}${unit}` : tResults("notProvided")}
-      </b>
-
-      {word && (
-        <span className={s.verdict} data-status={status}>
-          {word}
-          {metric.status === "critical" && ` · ${t("serious")}`}
+      {low !== null && (
+        <span className={s.line} dir="ltr" aria-hidden="true">
+          <i style={{ left: `${best.from * 100}%`, width: `${(best.to - best.from) * 100}%` }} />
+          {at !== null && <b data-status={status} style={{ left: `${at * 100}%` }} />}
         </span>
       )}
 

@@ -785,11 +785,9 @@
   font-size: 12px;
 }
 
-/* ---------- Meter readings: three small dials ---------- */
+/* ---------- Meter readings: plain rows with a thin line ---------- */
 .readings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -797,103 +795,96 @@
 
 .reading {
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px 8px;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  background: rgba(238, 242, 230, 0.03);
-  text-align: center;
+  gap: 8px;
+  padding: 12px 0;
 }
 
-.readingHead {
+.reading:first-child {
+  padding-top: 2px;
+}
+
+.reading + .reading {
+  border-top: 1px solid var(--edge);
+}
+
+.readingTop {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.readingName {
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.readingHead svg {
-  width: 15px;
-  height: 15px;
-  color: var(--accent);
-}
-
-.readingDial {
-  display: block;
-  width: 100%;
-  max-width: 132px;
-}
-
-.readingDial svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.dialZone {
-  fill: none;
-  stroke: color-mix(in srgb, var(--watch) 55%, transparent);
-  stroke-width: 10;
-  stroke-linecap: butt;
-}
-
-.dialZone[data-zone="good"] {
-  stroke: var(--healthy);
-}
-
-.dialNeedle {
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.dialHub {
-  fill: var(--ink);
-}
-
 .readingNumber {
-  margin-top: -6px;
-  font: 600 22px/1.1 var(--display);
-  letter-spacing: -0.02em;
+  margin-inline-start: auto;
+  font: 600 18px/1 var(--display);
   white-space: nowrap;
+}
+
+.readingWord {
+  color: var(--healthy);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.readingWord[data-status="watch"] {
+  color: var(--watch);
+}
+
+.readingWord[data-status="risk"] {
+  color: var(--risk);
+}
+
+/* A thin line, the best range a little thicker in green, a dot at the reading. */
+.line {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin: 4px 0;
+  border-radius: 2px;
+  background: rgba(238, 242, 230, 0.18);
+}
+
+.line i {
+  position: absolute;
+  top: -1px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--healthy);
+}
+
+.line b {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--healthy);
+  box-shadow: 0 0 0 3px var(--night, #0b110a);
+}
+
+.line b[data-status="watch"] {
+  background: var(--watch);
+}
+
+.line b[data-status="risk"] {
+  background: var(--risk);
 }
 
 .readingBest {
   color: var(--ink-3);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .readingBest b {
   color: var(--ink-2);
   font-weight: 600;
-}
-
-.verdict {
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--healthy) 55%, transparent);
-  background: color-mix(in srgb, var(--healthy) 14%, transparent);
-  color: var(--healthy);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.verdict[data-status="watch"] {
-  border-color: color-mix(in srgb, var(--watch) 55%, transparent);
-  background: color-mix(in srgb, var(--watch) 14%, transparent);
-  color: var(--watch);
-}
-
-.verdict[data-status="risk"] {
-  border-color: color-mix(in srgb, var(--risk) 55%, transparent);
-  background: color-mix(in srgb, var(--risk) 14%, transparent);
-  color: var(--risk);
 }
 
 /* Module 2's longer explanation, folded. */
@@ -983,14 +974,6 @@
 }
 
 @container (max-width: 480px) {
-  /* Phones: the dials one under another, each with room for its words. */
-  .readings {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .readingDial {
-    max-width: 150px;
-  }
 
   .summary {
     grid-template-columns: minmax(0, 1fr);
@@ -1091,16 +1074,12 @@
     stroke: #e2e8dc;
   }
 
-  .reading {
-    background: #fff;
+  .line {
+    background: #d9e0d2;
   }
 
-  .dialNeedle {
-    stroke: #14200f;
-  }
-
-  .dialHub {
-    fill: #14200f;
+  .line b {
+    box-shadow: 0 0 0 3px #fff;
   }
 
   .scoreFill {
