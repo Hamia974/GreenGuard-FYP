@@ -25,7 +25,7 @@ A live HTTP service (not a local package in this repo):
 
 - `POST /v1/predict` — disease-only detection for one leaf photo, optionally
   narrowed by a farmer-selected `crop`. Returns `status: "ok"` with a
-  `prediction` + `top3` shortlist, or `status: "uncertain"` with
+  `prediction` + `top3` shortlist or `status: "uncertain"` with
   `prediction: null` and `top3` as a fallback result list, never both a
   fabricated verdict and low confidence hidden from the farmer.
 - `GET /v1/classes` — the full 38-class list grouped by crop (not consumed
