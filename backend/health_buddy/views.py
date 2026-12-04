@@ -13,7 +13,7 @@ from adminpanel.permissions import IsAdminRole
 from farms.models import Farm
 
 from . import runlog
-from .farmer import overview_for, run_timeline_for
+from .farmer import overview_for, run_timeline_for, summary_for
 from .runner import start_farmer_check, start_in_background
 
 # A farmer can ask for a new check this often (Groq's free tier has a daily limit).
@@ -71,6 +71,15 @@ class MyHealthBuddyView(APIView):
     def get(self, request):
         data = overview_for(request.user, request.query_params.get("farm_id"))
         return Response({"success": True, "message": "Health buddy status retrieved successfully.", "data": data})
+
+
+class MyHealthBuddySummaryView(APIView):
+    """GET: the badge in the app's top bar (farms watched, how many need a look, checking now)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response({"success": True, "message": "Health buddy summary retrieved successfully.", "data": summary_for(request.user)})
 
 
 class MyHealthBuddyRunView(APIView):

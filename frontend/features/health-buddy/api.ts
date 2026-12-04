@@ -65,8 +65,39 @@ export interface BuddyFarmDetail {
     crop: string | null;
   } | null;
   suggest: ("soil" | "leaf")[];
+  trends: BuddyTrends;
   latest_run: BuddyRunTimeline | null;
   runs: { run_id: string; started_at: string; trigger: string | null; status: BuddyRunTimeline["status"] }[];
+}
+
+export type Level = "Low" | "Moderate" | "High";
+
+/** What the farmer's charts draw; all from stored tests and the Health buddy's own checks. */
+export interface BuddyTrends {
+  /** The last 14 days (oldest first): an alert that day, checked with nothing to report, or no check. */
+  watch: { day: string; status: "needs_look" | "clear" | "none" }[];
+  /** The weather risk levels it read, one per day it checked. */
+  weather: { at: string; fungal: Level; heat: Level; drought: Level }[];
+  soil: { at: string; score: number; label: string | null }[];
+  leaf: { at: string; outcome: "disease_found" | "healthy" | "could_not_tell"; disease: string | null }[];
+}
+
+export interface BuddySummary {
+  farms: number;
+  needs_look: number;
+  checking: boolean;
+  last_check_at: string | null;
+  next_check_at: string;
+}
+
+/** The badge in the app's top bar, on every page. */
+export function useBuddySummary(enabled: boolean) {
+  return useQuery({
+    queryKey: ["health-buddy", "summary"],
+    queryFn: async () => (await apiClient.get<Envelope<BuddySummary>>("/health-buddy/summary/")).data.data,
+    enabled,
+    refetchInterval: (query) => (query.state.data?.checking ? 3000 : 60_000),
+  });
 }
 
 export interface BuddyOverview {
@@ -116,6 +147,9 @@ export function useCheckFarm(farmId: string | null) {
   return useMutation({
     mutationFn: async () =>
       (await apiClient.post<Envelope<{ run_id: string }>>("/health-buddy/check/", { farm_id: farmId })).data.data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: buddyFarmKey(farmId ?? "") }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: buddyFarmKey(farmId ?? "") });
+      queryClient.invalidateQueries({ queryKey: ["health-buddy", "summary"] });
+    },
   });
 }

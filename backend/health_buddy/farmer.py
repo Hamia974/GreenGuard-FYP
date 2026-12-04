@@ -7,6 +7,7 @@ comes from a real event in a run; nothing is simulated.
 
 import json
 import os
+import re
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -200,6 +201,70 @@ def timeline(run: dict, user_id: str, farm_id: str) -> dict:
     }
 
 
+# ---------- trends: what the farmer's charts draw ----------
+TREND_DAYS = 14
+# Older run logs only have the one-line summary; their levels are read back from it.
+_SUMMARY_RISKS = re.compile(r"risks: fungal disease (\w+), heat stress (\w+), drought (\w+)")
+
+
+def _local_day(moment) -> str:
+    when = _parse(moment) if isinstance(moment, str) else moment
+    return when.astimezone(DAILY_CHECK_TZ).date().isoformat()
+
+
+def _risk_levels(event: dict) -> dict | None:
+    risks = event.get("risks")
+    if isinstance(risks, dict) and all(risks.get(k) for k in ("fungal", "heat", "drought")):
+        return {k: risks[k] for k in ("fungal", "heat", "drought")}
+    found = _SUMMARY_RISKS.search(str(event.get("summary") or ""))
+    if found:
+        return dict(zip(("fungal", "heat", "drought"), found.groups()))
+    return None
+
+
+def trends(user, farm: Farm, runs: list[dict], alerts_since) -> dict:
+    user_id, farm_id = str(user.id), str(farm.id)
+
+    # Weather risks on each day the Health buddy read them (latest reading of the day).
+    by_day = {}
+    for run in reversed(runs):  # oldest first, so a later reading replaces an earlier one
+        for event in _farm_events(run, user_id, farm_id):
+            if event["kind"] == "tool_result" and event.get("tool") == "get_weather":
+                levels = _risk_levels(event)
+                if levels:
+                    by_day[_local_day(event["at"])] = {"at": event["at"], **levels}
+    weather = [by_day[day] for day in sorted(by_day)][-TREND_DAYS:]
+
+    # The last 14 days: alert sent, checked with nothing to report, or not checked.
+    today = timezone.now().astimezone(DAILY_CHECK_TZ).date()
+    days = [(today - timedelta(days=offset)).isoformat() for offset in range(TREND_DAYS - 1, -1, -1)]
+    alert_days = {_local_day(a.created_at) for a in alerts_since}
+    checked_days = {
+        _local_day(r["finished_at"])
+        for r in runs
+        if r.get("finished_at") and timeline(r, user_id, farm_id)["status"] == "completed"
+    }
+    watch = [
+        {"day": day, "status": "needs_look" if day in alert_days else "clear" if day in checked_days else "none"}
+        for day in days
+    ]
+
+    soil = [
+        {
+            "at": a.created_at.isoformat(),
+            "score": (a.response_payload or {}).get("overall_soil_health_score"),
+            "label": (a.response_payload or {}).get("overall_soil_health_label"),
+        }
+        for a in reversed(list(Module2Analysis.objects.filter(farm=farm).order_by("-created_at")[:12]))
+    ]
+    leaf = []
+    for prediction in reversed(list(Prediction.objects.filter(farm=farm).order_by("-created_at")[:20])):
+        outcome = _leaf_outcome(prediction)
+        leaf.append({"at": prediction.created_at.isoformat(), "outcome": outcome["outcome"], "disease": outcome["disease"]})
+
+    return {"watch": watch, "weather": weather, "soil": [p for p in soil if p["score"] is not None], "leaf": leaf}
+
+
 # ---------- the farm ----------
 def _alert_parts(user_id: str, farm_id: str, title: str, runs: list[dict]) -> dict | None:
     for run in runs:
@@ -236,6 +301,14 @@ def farm_detail(user, farm: Farm) -> dict:
     )
     since = (_parse(last_check_at) if last_check_at else timezone.now()) - timedelta(hours=24)
     current = alerts[0] if alerts and alerts[0].created_at >= since else None
+
+    recent_alerts = list(
+        Notification.objects.filter(
+            user=user,
+            title__startswith=f"{ALERT_PREFIX} · {farm.farm_name}:",
+            created_at__gte=timezone.now() - timedelta(days=TREND_DAYS),
+        )
+    )
 
     soil = Module2Analysis.objects.filter(farm=farm).order_by("-created_at").first()
     leaf = Prediction.objects.filter(farm=farm).order_by("-created_at").first()
@@ -304,6 +377,7 @@ def farm_detail(user, farm: Farm) -> dict:
         "soil": soil_info,
         "leaf": leaf_info,
         "suggest": suggest,
+        "trends": trends(user, farm, runs, recent_alerts),
         "latest_run": timeline(runs[0], user_id, farm_id) if runs else None,
         "runs": [
             {
@@ -325,6 +399,37 @@ def overview_for(user, farm_id: str | None) -> dict:
         "next_check_at": next_daily_check(),
         "farms": [{"farm_id": str(f.id), "farm_name": f.farm_name} for f in farms],
         "farm": farm_detail(user, selected) if selected else None,
+    }
+
+
+def summary_for(user) -> dict:
+    """For the badge in the app's top bar: how many farms it watches, how many need a look, is it checking now."""
+    user_id = str(user.id)
+    farms = list(Farm.objects.filter(user=user))
+    since = timezone.now() - timedelta(hours=24)
+    alert_titles = list(
+        Notification.objects.filter(user=user, title__startswith=ALERT_PREFIX, created_at__gte=since).values_list(
+            "title", flat=True
+        )
+    )
+    needs_look = sum(
+        1 for farm in farms if any(t.startswith(f"{ALERT_PREFIX} · {farm.farm_name}:") for t in alert_titles)
+    )
+    running = runlog.running_run()
+    checking = bool(
+        running
+        and (
+            running.get("for_user") == user_id
+            or any(event.get("farmer_id") == user_id for event in (runlog.read_run(running["run_id"]) or {}).get("events", []))
+        )
+    )
+    last = runlog.last_check_for(user_id)
+    return {
+        "farms": len(farms),
+        "needs_look": needs_look,
+        "checking": checking,
+        "last_check_at": last["at"] if last else None,
+        "next_check_at": next_daily_check(),
     }
 
 

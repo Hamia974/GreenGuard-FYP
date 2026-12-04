@@ -14,7 +14,7 @@ import groq
 from django.conf import settings
 from django.db import close_old_connections
 
-from .summaries import summarize_tool_result
+from .summaries import summarize_tool_result, weather_snapshot
 from .tools import TOOL_SPECS, HealthBuddyTools
 
 logger = logging.getLogger(__name__)
@@ -163,6 +163,7 @@ def run_for_user(
                     step=step,
                     tool=call.function.name,
                     summary=summarize_tool_result(call.function.name, output),
+                    **weather_snapshot(call.function.name, call.function.arguments, output),
                 )
                 for alert in tools.sent[sent_before:]:
                     record(

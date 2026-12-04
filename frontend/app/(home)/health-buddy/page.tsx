@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { PageIntro } from "@/components/layout/page-intro";
 import { useFarms } from "@/features/farms/hooks";
 import { type BuddyRunTimeline, type NextStep, useBuddyFarm, useCheckFarm } from "@/features/health-buddy/api";
+import { BuddyTrends } from "@/features/health-buddy/components/buddy-trends";
 import { RiskSignals } from "@/features/health-buddy/components/risk-signals";
 import s from "@/features/health-buddy/health-buddy.module.css";
 import l from "@/features/leaf-test/leaf-intel.module.css";
@@ -167,6 +168,8 @@ export default function HealthBuddyPage() {
           </section>
 
           <RiskSignals farmId={farm.farm_id} />
+
+          <BuddyTrends farm={farm} />
         </div>
       )}
     </div>

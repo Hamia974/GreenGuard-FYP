@@ -22,6 +22,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { FarmSwitcher } from "@/features/dashboard/components/farm-switcher";
+import { BuddyBadge } from "@/features/health-buddy/components/buddy-badge";
 import { useFarms } from "@/features/farms/hooks";
 import { useActiveFarm } from "@/providers/active-farm-provider";
 import { useAuth } from "@/providers/auth-provider";
@@ -165,6 +166,8 @@ function PageHeader({
             {t("nav.home")}
           </Link>
         )}
+        {/* The Health buddy on duty, on every page. */}
+        <BuddyBadge />
       </div>
 
       <div className={s.tools}>

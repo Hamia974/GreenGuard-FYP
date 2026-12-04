@@ -222,9 +222,12 @@
 
 
 
+/* Home (or the date) and the Health buddy badge, side by side. */
 .lead {
-  display: grid;
-  gap: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
   min-width: 0;
 }
 

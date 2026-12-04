@@ -11,7 +11,7 @@
   display: grid;
   gap: 14px;
   width: 100%;
-  max-width: 760px;
+  max-width: 1040px;
 }
 
 .card {
@@ -267,7 +267,7 @@
 
 .skeleton {
   width: 100%;
-  max-width: 760px;
+  max-width: 1040px;
   min-height: 300px;
   border-radius: var(--r-card);
   background: linear-gradient(90deg, rgba(238, 242, 230, 0.05), rgba(238, 242, 230, 0.12), rgba(238, 242, 230, 0.05));
@@ -300,4 +300,291 @@
   .skeleton {
     animation: none;
   }
+}
+
+/* ---------- what it has been watching: four small charts ---------- */
+.trends {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.trendsTitle {
+  margin: 0;
+  font: 600 18px/1.3 var(--display);
+}
+
+.trendGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .trendGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panelHead svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.panelHead h3 {
+  margin: 0;
+  font: 600 15px/1.3 var(--ui);
+}
+
+.panelNote {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 13px/1.45 var(--ui);
+}
+
+.panelEmpty {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 14px/1.5 var(--ui);
+}
+
+.panelEmpty p {
+  margin: 0;
+}
+
+.panelEmpty a {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font: 500 12px/1.3 var(--ui);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend li::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: rgb(238 242 230 / 0.14);
+}
+
+.legend li[data-status="needs_look"]::before,
+.legend li[data-level="Moderate"]::before {
+  background: var(--watch);
+}
+
+.legend li[data-status="clear"]::before,
+.legend li[data-level="Low"]::before {
+  background: var(--healthy);
+}
+
+.legend li[data-level="High"]::before {
+  background: var(--risk);
+}
+
+/* Watch log: 14 days in a row. */
+.watch {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.watchDot {
+  width: 100%;
+  max-width: 22px;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: rgb(238 242 230 / 0.08);
+}
+
+.watch li[data-status="clear"] .watchDot {
+  background: var(--healthy);
+}
+
+.watch li[data-status="needs_look"] .watchDot {
+  background: var(--watch);
+}
+
+.watch li[data-today] .watchDot {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.watchDay {
+  color: var(--ink-3);
+  font: 500 11px/1 var(--data);
+}
+
+/* Weather risk strips. */
+.strips {
+  display: grid;
+  gap: 8px;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.stripName {
+  color: var(--ink-2);
+  font: 500 13px/1.2 var(--ui);
+}
+
+.cells,
+.cellDates {
+  display: grid;
+  grid-auto-columns: minmax(0, 34px);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cells li {
+  height: 18px;
+  border-radius: 5px;
+  background: var(--healthy);
+}
+
+.cells li[data-level="Moderate"] {
+  background: var(--watch);
+}
+
+.cells li[data-level="High"] {
+  background: var(--risk);
+}
+
+.cellDates li {
+  overflow: hidden;
+  color: var(--ink-3);
+  font: 500 10px/1.2 var(--data);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Soil score. */
+.bigNumber {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  font: 600 30px/1 var(--display);
+}
+
+.bigNumber span {
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
+.bigNumber small {
+  margin-inline-start: 8px;
+  color: var(--ink-3);
+  font: 500 13px/1 var(--ui);
+}
+
+.chart {
+  height: 150px;
+  min-width: 0;
+}
+
+/* Leaf tests. */
+.leafCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.leafCounts p {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-2);
+  font: 500 13px/1.2 var(--ui);
+}
+
+.leafCounts strong {
+  font: 600 26px/1 var(--display);
+}
+
+.leafCounts p[data-outcome="healthy"] strong {
+  color: var(--healthy);
+}
+
+.leafCounts p[data-outcome="disease_found"] strong {
+  color: var(--risk);
+}
+
+.leafDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leafDots li {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(238 242 230 / 0.2);
+}
+
+.leafDots li[data-outcome="healthy"] {
+  background: var(--healthy);
+}
+
+.leafDots li[data-outcome="disease_found"] {
+  background: var(--risk);
 }

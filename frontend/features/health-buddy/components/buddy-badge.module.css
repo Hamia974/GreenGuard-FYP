@@ -1,0 +1,97 @@
+/* The Health buddy badge in the top bar: a small guard on duty.
+   Green and gently pulsing while watching, spinning while it checks,
+   amber when a farm needs a look. */
+
+.badge {
+  --tone: var(--ng-low);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px 0 6px;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 10%, rgb(11 17 10 / 0.6));
+  color: #eef2e6;
+  font: 600 13px/1 var(--font-dm-sans), var(--font-urdu), sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.badge:hover {
+  background: color-mix(in srgb, var(--tone) 18%, rgb(11 17 10 / 0.6));
+}
+
+.badge[data-state="checking"] {
+  --tone: var(--ng-accent);
+}
+
+.badge[data-state="needs_look"] {
+  --tone: var(--ng-moderate);
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  color: var(--tone);
+}
+
+.icon svg {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+}
+
+/* A soft ring that keeps pulsing: it is on duty. */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--tone);
+  animation: watch 2.4s ease-out infinite;
+}
+
+.badge[data-state="checking"] .pulse {
+  animation-duration: 1s;
+}
+
+@keyframes watch {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Phones: just the icon. */
+@media (max-width: 640px) {
+  .badge {
+    padding: 0 5px;
+  }
+
+  .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -77,3 +77,26 @@ def summarize_tool_result(tool: str, output: str) -> str:
         return "Alert saved for the farmer." if data.get("sent") else "Alert decided (dry run, not saved)."
 
     return "Done."
+
+
+def weather_snapshot(tool: str, arguments: str | None, output: str) -> dict:
+    """For get_weather: the farm and today's three risk levels, kept in the run log so the
+    farmer's page can draw a risk trend from the daily checks (weather itself is not stored)."""
+    if tool != "get_weather":
+        return {}
+    try:
+        data = json.loads(output)
+        farm_id = json.loads(arguments or "{}").get("farm_id")
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(data, dict) or not data.get("available"):
+        return {}
+    risks = (data.get("today") or {}).get("risks") or {}
+    return {
+        "farm_id": str(farm_id or ""),
+        "risks": {
+            "fungal": (risks.get("fungal_disease") or {}).get("level"),
+            "heat": (risks.get("heat_stress") or {}).get("level"),
+            "drought": (risks.get("drought") or {}).get("level"),
+        },
+    }

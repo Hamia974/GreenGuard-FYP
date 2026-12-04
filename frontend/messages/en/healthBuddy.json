@@ -42,5 +42,42 @@
       "Moderate": "Moderate",
       "High": "High"
     }
+  },
+  "badge": {
+    "name": "Health buddy",
+    "watching": "Watching {count, plural, =1 {1 farm} other {# farms}}",
+    "checking": "Checking…",
+    "needsLook": "{count, plural, =1 {1 farm needs a look} other {# farms need a look}}"
+  },
+  "trends": {
+    "title": "What it has been watching",
+    "watch": {
+      "title": "Last 14 days",
+      "needs_look": "Alert sent",
+      "clear": "Checked, all fine",
+      "none": "No check",
+      "note": "{checked} of 14 days checked · {alerts, plural, =0 {no alerts} =1 {1 alert} other {# alerts}}"
+    },
+    "weather": {
+      "title": "Weather risk on each check",
+      "empty": "Fills in with each daily check.",
+      "note": "A new column every morning."
+    },
+    "soil": {
+      "title": "Soil health",
+      "latest": "latest test",
+      "score": "Soil health",
+      "empty": "No soil tests yet.",
+      "start": "Start a soil test"
+    },
+    "leaf": {
+      "title": "Leaf tests",
+      "healthy": "healthy",
+      "disease": "disease found",
+      "unclear": "unclear",
+      "empty": "No leaf tests yet.",
+      "start": "Start a leaf test",
+      "note": "Oldest to newest. Hover a dot for the date."
+    }
   }
 }
