@@ -1,0 +1,86 @@
+/* The weather check's picture, in the same line style as the soil sprout:
+   a sun with slowly turning rays, a cloud drifting in front, rain falling. */
+
+.sky {
+  width: 150px;
+  height: 150px;
+  margin-bottom: 6px;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(127, 200, 248, 0.25));
+}
+
+.sun circle {
+  fill: #ffd27a;
+}
+
+.rays {
+  stroke: #ffd27a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 44px 44px;
+  animation: turn 8s linear infinite;
+}
+
+.cloud path {
+  fill: #12211a;
+  stroke: #7fc8f8;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.cloud {
+  animation: drift 3s ease-in-out infinite alternate;
+}
+
+.rain line {
+  stroke: #7fc8f8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: fall 1.2s ease-in infinite;
+}
+
+.rain line:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.rain line:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .cloud,
+  .rain line {
+    animation: none;
+  }
+}

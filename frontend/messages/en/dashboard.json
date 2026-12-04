@@ -8,6 +8,7 @@
   },
   "nav": {
     "home": "Home",
+    "healthBuddy": "Health buddy",
     "leafCheck": "Leaf test",
     "soilHealth": "Soil test",
     "weather": "Weather",

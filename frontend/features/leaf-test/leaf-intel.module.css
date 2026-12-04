@@ -64,6 +64,10 @@
   --error-border: rgba(224, 103, 93, 0.45);
   --error-text: #f0a198;
   --error-icon: #e0675d;
+  --info-bg: rgba(127, 200, 248, 0.12);
+  --info-border: rgba(127, 200, 248, 0.4);
+  --info-text: #a9dbfb;
+  --info-icon: #7fc8f8;
 
   display: grid;
   align-content: start;

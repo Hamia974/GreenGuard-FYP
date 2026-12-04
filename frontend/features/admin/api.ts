@@ -162,6 +162,11 @@ export async function fetchAdminUserDetail(userId: string): Promise<AdminUserDet
   return mapUserDetail(data.data as RawUserDetail);
 }
 
+/** PUT /api/v1/admin/users/{user_id}/role/ -- make a user an admin or a farmer. */
+export async function updateAdminUserRole(userId: string, role: "Farmer" | "Admin"): Promise<void> {
+  await apiClient.put(`/admin/users/${userId}/role/`, { role });
+}
+
 /** PUT /api/v1/admin/users/{user_id}/status/ per REST_API_SPEC.md section 8. */
 export async function updateAdminUserStatus(userId: string, status: UserStatus): Promise<void> {
   await apiClient.put(`/admin/users/${userId}/status/`, { status });
@@ -209,4 +214,30 @@ export async function fetchSystemHealth(): Promise<SystemHealth> {
 export async function fetchPlatformStatistics(): Promise<PlatformStatistics> {
   const { data } = await apiClient.get<ApiEnvelope<RawPlatformStatistics>>("/admin/statistics/");
   return mapPlatformStatistics(data.data as RawPlatformStatistics);
+}
+
+/** The API returns at most 100 rows per page; the overview reads up to 2,000. */
+const ALL_PAGE_SIZE = 100;
+const ALL_MAX_PAGES = 20;
+
+/** Every leaf test, newest first, page by page (for the overview's charts). */
+export async function fetchAllAdminPredictions(): Promise<AdminPredictionListItem[]> {
+  const all: AdminPredictionListItem[] = [];
+  for (let page = 1; page <= ALL_MAX_PAGES; page++) {
+    const rows = await fetchAdminPredictions({ page, limit: ALL_PAGE_SIZE, sort: "newest" });
+    all.push(...rows);
+    if (rows.length < ALL_PAGE_SIZE) break;
+  }
+  return all;
+}
+
+/** Every user account, page by page (for the overview's counts). */
+export async function fetchAllAdminUsers(): Promise<AdminUserListItem[]> {
+  const all: AdminUserListItem[] = [];
+  for (let page = 1; page <= ALL_MAX_PAGES; page++) {
+    const rows = await fetchAdminUsers({ page, limit: ALL_PAGE_SIZE, sort: "newest" });
+    all.push(...rows);
+    if (rows.length < ALL_PAGE_SIZE) break;
+  }
+  return all;
 }

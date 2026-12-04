@@ -1141,6 +1141,10 @@
     --error-border: #ef9a9a;
     --error-text: #b3261e;
     --error-icon: #d32f2f;
+    --info-bg: #e3f2fd;
+    --info-border: #90caf9;
+    --info-text: #1565c0;
+    --info-icon: #1e88e5;
     --destructive: #b3261e;
   }
 

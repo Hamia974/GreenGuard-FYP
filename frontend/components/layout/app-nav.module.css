@@ -292,6 +292,20 @@
 
 .account {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* "Admin" beside the account picture when signed in as an admin. */
+.roleTag {
+  padding: 4px 10px;
+  border: 1px solid rgb(184 233 134 / 0.5);
+  border-radius: 999px;
+  color: var(--ng-accent, #b8e986);
+  font: 700 11px/1.2 var(--font-dm-sans), sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .avatar {

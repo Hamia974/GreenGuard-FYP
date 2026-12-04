@@ -13,7 +13,7 @@ interface StatCardProps {
 
 export function StatCard({ label, value, description, icon: Icon, iconClassName }: StatCardProps) {
   return (
-    <Card className="h-40 justify-center transition-all duration-250 hover:-translate-y-0.5 hover:shadow-[var(--shadow-color-hover)]">
+    <Card className="h-40 justify-center transition-all duration-250 hover:-translate-y-0.5 hover:shadow-(--shadow-color-hover)">
       <CardContent className="flex items-center gap-4">
         <div
           className={cn(

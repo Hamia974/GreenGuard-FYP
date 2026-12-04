@@ -1,0 +1,70 @@
+# Health Buddy — GreenGuard's farm-checking agent
+
+**Status:** working, first live alert sent 2026-12-04 · **Code:** `backend/health_buddy/` · **Run:** `python manage.py run_health_buddy`
+
+## What it does
+Health Buddy is an AI agent that checks each farmer's farms every morning and sends an alert (in the app and as a phone push notification) only when something needs attention. For every farm it reads three things GreenGuard already has: **today's and tomorrow's weather risk** (Module 3), the **latest soil test** (Module 2) and the **latest leaf tests** (Module 1). It then reasons across them together. For example, it can tell that dry soil on the last test plus high drought risk tomorrow means the farmer should check the crop. If nothing needs attention, it stays silent.
+
+**First live alert (BT Farm Multan):**
+> *Dry soil and high drought risk.* Your soil test from 19 days ago shows moisture at 30%, below the 50–75% your chickpea needs, and drought risk is high today and tomorrow. Dry soil can stress the crop. Look closely at the crop and do a new soil test.
+
+## How it works
+1. The command loads each active farmer who has farms.
+2. A language model (Groq API, `openai/gpt-oss-120b`) receives the agent's instructions and a set of tools. **The model decides which tools to call and in what order.**
+3. Tools read GreenGuard's own data; results go back to the model; the loop repeats (up to 12 steps).
+4. The model either calls `send_alert` (one notification per farm) or finishes without alerting, then writes a one-line summary per farm.
+
+| Tool | What it returns / does |
+|---|---|
+| `list_farms` | The farmer's farms (id and name only, with no address or coordinates) |
+| `get_weather` | Today's weather and fungal, heat and drought risk with reasons; tomorrow's forecast risk |
+| `get_latest_soil_test` | Date and age, soil score and label, nutrients needing attention, pH, moisture and light against the ideal range |
+| `get_latest_leaf_tests` | Last 3 tests: outcome (disease found, healthy or could not tell), disease, confidence, crop, photo warnings |
+| `get_recent_alerts` | Alerts already sent in the last 7 days, so it doesn't repeat itself |
+| `send_alert` | **The only action:** one alert in three parts (what it noticed, why it matters, a next step chosen from a fixed list). Saved in the farmer's bell and pushed to their devices |
+
+## Guardrails
+- **Enforced in code:** tools only see the farmer's own farms (and, in a one-farm check, only that farm's past alerts). At most one alert per farm per day. Alert length is capped. The next step must be one of: do a leaf test, take a new photo, do a soil test, look at the crop, or talk to the agriculture officer; anything else is rejected. No tool can change data or any AI module's result.
+- **Enforced in the instructions:** use only tool data; never diagnose or second-guess a module. No pesticide, fertiliser, dose or watering advice. Always say how old a test result is.
+- **Safety while testing:** `--dry-run` decides alerts but saves nothing.
+
+## How it was built
+- **A new Django app,** `health_buddy`, with `data.py` (reads stored results and the weather service), `tools.py` (tool definitions and guardrails), `agent.py` (the tool loop) and `management/commands/run_health_buddy.py`.
+- **Provider:** Groq's free API (`groq==1.7.0`). The tool-calling loop is written by hand. The key is read from `GROQ_API_KEY` in `backend/.env`, never committed. The model can be changed with `HEALTH_BUDDY_MODEL`.
+- **Database:** alerts reuse the existing `notifications` table. Phone alerts added one table, `push_subscriptions` (migration `notifications/0002`), which stores each device a farmer turned alerts on for.
+- **Hardened during testing:**
+  - It waits and retries on Groq's free-tier rate limit.
+  - It reconnects to the database after long waits.
+  - It prints UTF-8 output on Windows.
+  - Its instructions were tightened after an early run suggested irrigation.
+
+## Live monitor (Admin → Health buddy)
+**Admin Dashboard → Health buddy** shows:
+- every run: daily schedule, command line, or started from the screen
+- for the selected run, a live timeline that updates every 1.5 s: the model's reasoning, each tool call, a one-line summary of what it returned, every alert, and the outcome for each farmer
+- **Run now**, with **Dry run** (saves nothing) or **Live**
+
+Each run is logged to `backend/logs/health_buddy/<run_id>.json` (git-ignored, so the shared database stays untouched). The admin-only API is `GET/POST /api/v1/admin/health-buddy/runs/` and `GET /api/v1/admin/health-buddy/runs/<run_id>/`. **Example:** a dry run over 4 farmers made 37 tool calls and decided 5 alerts in about 4 minutes. The agent also skipped a farm on its own because it had already alerted that farmer earlier the same day.
+
+## Phone alerts (web push)
+A farmer turns alerts on per device in **Profile → Alerts on this phone**. Every alert the Health buddy saves is also pushed to those devices (free, using `pywebpush` and VAPID keys from `backend/.env`). Phones need the site on `https://`; Chrome does not allow push in incognito windows.
+
+## The farmer's page (Health buddy)
+One card for the farm chosen in the header: **Needs a look / All clear**, the alert in one line, one button for the next step, when it was checked and the next 7:00 am check, and **Check now** (a real check of that farm, at most every 10 minutes). While it checks, four plain steps tick off. Below it, today's three weather risks in one row. API: `GET /api/v1/health-buddy/?farm_id=`, `POST /api/v1/health-buddy/check/`.
+
+## Running it
+```
+python manage.py run_health_buddy --dry-run --farm <farm_id>   # test one farm, save nothing
+python manage.py run_health_buddy                               # all farmers, saves alerts
+python manage.py run_health_buddy --show-data --farm <farm_id> # print what the agent sees (no AI call)
+python manage.py run_health_buddy --list-models                # models the Groq key can use
+```
+The weather service (port 8001) must be running. **Daily:** Windows Task Scheduler runs `backend/scripts/run_health_buddy_daily.bat`. It starts the weather service if needed, runs the agent with `--scheduled`, and appends to `backend/logs/health_buddy_schedule.log`.
+
+## Limits and next steps
+- **Groq's free tier** limits tokens per minute; a full run over many farmers will be slow. Farm data (without names or addresses) is sent to Groq.
+- **Alerts are English only;** the modules' reason texts are English too (see `updations.md` rows 13 and 15).
+- **Next:**
+  1. Show a "Health buddy" badge on its notifications in the app.
+  2. Optional: Urdu alerts.
+  3. After deployment: a server cron job instead of Windows Task Scheduler, and run logs in a database table instead of files.

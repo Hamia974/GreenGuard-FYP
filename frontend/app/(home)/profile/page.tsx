@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, KeyRound, MapPin, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowRight, BellRing, KeyRound, MapPin, TriangleAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -10,6 +10,7 @@ import { AccountInformationCard } from "@/features/profile/components/account-in
 import { ChangePasswordForm } from "@/features/profile/components/change-password-form";
 import { DeleteAccountSection } from "@/features/profile/components/delete-account-section";
 import { EditProfileForm } from "@/features/profile/components/edit-profile-form";
+import { PhoneAlertsCard } from "@/features/profile/components/phone-alerts-card";
 import { ProfileHeader } from "@/features/profile/components/profile-header";
 import { ProfilePanel } from "@/features/profile/components/profile-panel";
 import { useChangePassword, useDeleteAccount, useUpdateUserProfile, useUserProfile } from "@/features/profile/hooks";
@@ -86,6 +87,9 @@ export default function ProfilePage() {
           <div className={p.main}>
             <ProfilePanel icon={UserRound} title={t("sections.profileInformation")}>
               <EditProfileForm profile={profile} onSubmit={handleUpdateProfile} />
+            </ProfilePanel>
+            <ProfilePanel icon={BellRing} title={t("pushAlerts.title")}>
+              <PhoneAlertsCard />
             </ProfilePanel>
             <ProfilePanel icon={KeyRound} title={t("sections.changePassword")}>
               <ChangePasswordForm onSubmit={handleChangePassword} />

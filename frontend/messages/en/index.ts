@@ -10,6 +10,7 @@ import disease from "./disease.json";
 import diseases from "./diseases.json";
 import errors from "./errors.json";
 import farms from "./farms.json";
+import healthBuddy from "./healthBuddy.json";
 import history from "./history.json";
 import home from "./home.json";
 import language from "./language.json";
@@ -38,6 +39,7 @@ const messages = {
   diseases,
   errors,
   farms,
+  healthBuddy,
   history,
   home,
   language,

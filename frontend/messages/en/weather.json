@@ -111,6 +111,11 @@
       "title": "Add a farm first",
       "text": "Weather is checked at your farm's location, so add a farm to see it.",
       "action": "Add a farm"
+    },
+    "loading": {
+      "title": "Checking the weather",
+      "text": "Getting today's weather and tomorrow's forecast for {farm}.",
+      "textNoFarm": "Getting today's weather and tomorrow's forecast for your farm."
     }
   },
   "outlook": {

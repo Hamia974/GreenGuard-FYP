@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   CloudSun,
+  HeartPulse,
   History,
   House,
   Leaf,
@@ -29,12 +30,15 @@ import s from "./app-nav.module.css";
 
 const ICON_STROKE = 1.75;
 
-type PlaceKey = "home" | "leafCheck" | "soilHealth" | "weather" | "farms" | "history";
+type PlaceKey = "home" | "healthBuddy" | "leafCheck" | "soilHealth" | "weather" | "farms" | "history";
 type NavItem = { href: string; key: PlaceKey | "admin"; icon: typeof House };
 
 /** Home, then the three tests, then the farm records; each group is set apart. */
 const NAV_GROUPS: NavItem[][] = [
-  [{ href: "/dashboard", key: "home", icon: House }],
+  [
+    { href: "/dashboard", key: "home", icon: House },
+    { href: "/health-buddy", key: "healthBuddy", icon: HeartPulse },
+  ],
   [
     { href: "/quick-scan", key: "leafCheck", icon: Leaf },
     { href: "/module2", key: "soilHealth", icon: Sprout },
@@ -215,6 +219,8 @@ function AccountMenu() {
   if (!user) return null;
   return (
     <div className={s.account} ref={ref}>
+      {/* So an admin always knows which side they are signed in to. */}
+      {user.role === "Admin" && <span className={s.roleTag}>{tNav("admin")}</span>}
       <button
         type="button"
         className={s.avatar}
@@ -229,6 +235,7 @@ function AccountMenu() {
         <div className={s.menu} role="menu">
           <div className={s.menuHead}>
             <b>{user.fullName}</b>
+            <span>{user.role === "Admin" ? tNav("adminAccount") : tNav("farmerAccount")}</span>
             {farms.data && <span>{t("farmCount", { count: farms.data.length })}</span>}
           </div>
           <Link href="/profile" role="menuitem" className={s.menuItem} onClick={() => setOpen(false)}>

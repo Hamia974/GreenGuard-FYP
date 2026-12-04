@@ -157,3 +157,51 @@
     transition: none;
   }
 }
+
+/* ---------- Alerts on this phone (web push) ---------- */
+.pushCard {
+  display: grid;
+  gap: 10px;
+}
+
+.pushState {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.pushState svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+}
+
+.pushState[data-state="on"] svg {
+  color: var(--accent);
+}
+
+.pushState[data-state="blocked"] svg {
+  color: var(--watch);
+}
+
+.pushHelp {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pushActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pushNote {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}

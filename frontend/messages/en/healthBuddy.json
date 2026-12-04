@@ -1,0 +1,46 @@
+{
+  "title": "Health buddy",
+  "subtitle": "Checks your farm every morning and tells you if something needs a look.",
+  "noFarms": "Add a farm first, then the Health buddy can check it.",
+  "addFarm": "Add a farm",
+  "health": {
+    "needs_look": "Needs a look",
+    "clear": "All clear",
+    "not_checked": "Not checked yet"
+  },
+  "clearText": "Nothing in the weather, soil or leaf tests needs your attention.",
+  "notCheckedText": "This farm hasn't been checked yet. Press Check now, or it will be checked tomorrow morning.",
+  "checked": "Checked {when}",
+  "notCheckedShort": "Not checked yet",
+  "next": "next check {when}",
+  "checkNow": "Check now",
+  "checking": "Checking…",
+  "failed": "The last check couldn't finish. Please try again later.",
+  "step": {
+    "leaf_test": "Start a leaf test",
+    "new_photo": "Take a new leaf photo",
+    "soil_test": "Start a soil test",
+    "inspect_crop": "Look closely at the crop",
+    "agri_officer": "Talk to your agriculture officer"
+  },
+  "progress": {
+    "title": "Checking your farm…",
+    "weather": "Looking at the weather",
+    "soil": "Reading your soil test",
+    "leaf": "Reading your leaf tests",
+    "deciding": "Deciding if anything needs a look"
+  },
+  "risks": {
+    "title": "Weather today",
+    "loading": "Loading…",
+    "more": "Weather details",
+    "fungal": "Fungal",
+    "heat": "Heat",
+    "drought": "Drought",
+    "level": {
+      "Low": "Low",
+      "Moderate": "Moderate",
+      "High": "High"
+    }
+  }
+}

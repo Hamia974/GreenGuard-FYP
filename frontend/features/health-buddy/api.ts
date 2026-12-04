@@ -1,0 +1,121 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { apiClient } from "@/lib/api-client";
+
+/**
+ * The farmer's Health buddy page, one farm at a time:
+ * GET  /api/v1/health-buddy/?farm_id=          the farm as the Health buddy sees it
+ * GET  /api/v1/health-buddy/runs/{id}/?farm_id= one past check of that farm
+ * POST /api/v1/health-buddy/check/ {farm_id}    a real agent run for that farm
+ * Every query is keyed by farm id, so one farm's data never shows under another.
+ */
+
+export type StepName = "triggered" | "farm" | "weather" | "soil" | "leaf" | "evaluate" | "assessment" | "validate" | "push";
+export type StepState = "pending" | "in_progress" | "completed" | "failed" | "skipped";
+
+export interface BuddyStep {
+  step: StepName;
+  state: StepState;
+  at: string | null;
+  /** The agent's own one-line summary of what it read, or a short code (validate/push). */
+  detail: string | null;
+}
+
+export interface BuddyRunTimeline {
+  run_id: string;
+  status: "running" | "completed" | "failed";
+  trigger: string | null;
+  started_at: string;
+  finished_at: string | null;
+  alert_sent: boolean;
+  error: string | null;
+  steps: BuddyStep[];
+}
+
+export type NextStep = "leaf_test" | "new_photo" | "soil_test" | "inspect_crop" | "agri_officer";
+
+export interface BuddyObservation {
+  title: string;
+  message: string;
+  /** Present on alerts written since the three-part format; older ones have only `message`. */
+  noticed: string | null;
+  why: string | null;
+  next_step: NextStep | null;
+  sent_at: string;
+  evidence: Partial<Record<"weather" | "soil" | "leaf", { at: string; summary: string | null }>>;
+}
+
+export interface BuddyFarmDetail {
+  farm_id: string;
+  farm_name: string;
+  address: string;
+  crop: string | null;
+  health: "needs_look" | "clear" | "not_checked";
+  last_check_at: string | null;
+  observation: BuddyObservation | null;
+  alerts: { title: string; message: string; sent_at: string }[];
+  soil: { tested_on: string; age_days: number; crop: string | null; score: number | null; label: string | null } | null;
+  leaf: {
+    tested_on: string;
+    age_days: number;
+    outcome: "disease_found" | "healthy" | "could_not_tell";
+    disease: string | null;
+    crop: string | null;
+  } | null;
+  suggest: ("soil" | "leaf")[];
+  latest_run: BuddyRunTimeline | null;
+  runs: { run_id: string; started_at: string; trigger: string | null; status: BuddyRunTimeline["status"] }[];
+}
+
+export interface BuddyOverview {
+  agent: { state: "operational" | "processing" | "unavailable"; reason: string | null };
+  next_check_at: string;
+  farms: { farm_id: string; farm_name: string }[];
+  farm: BuddyFarmDetail | null;
+}
+
+interface Envelope<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+export const buddyFarmKey = (farmId: string) => ["health-buddy", "farm", farmId] as const;
+
+export function useBuddyFarm(farmId: string | null) {
+  return useQuery({
+    queryKey: buddyFarmKey(farmId ?? ""),
+    queryFn: async () =>
+      (await apiClient.get<Envelope<BuddyOverview>>("/health-buddy/", { params: { farm_id: farmId } })).data.data,
+    enabled: !!farmId,
+    // Follow a check step by step while it runs (the run log is rewritten after every step).
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      return data?.farm?.latest_run?.status === "running" || data?.agent.state === "processing" ? 2000 : 60_000;
+    },
+  });
+}
+
+export function useBuddyRun(farmId: string | null, runId: string | null) {
+  return useQuery({
+    queryKey: ["health-buddy", "run", farmId ?? "", runId ?? ""],
+    queryFn: async () =>
+      (
+        await apiClient.get<Envelope<BuddyRunTimeline>>(`/health-buddy/runs/${runId}/`, {
+          params: { farm_id: farmId },
+        })
+      ).data.data,
+    enabled: !!farmId && !!runId,
+  });
+}
+
+export function useCheckFarm(farmId: string | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () =>
+      (await apiClient.post<Envelope<{ run_id: string }>>("/health-buddy/check/", { farm_id: farmId })).data.data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: buddyFarmKey(farmId ?? "") }),
+  });
+}

@@ -3,13 +3,14 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { PageIntro } from "@/components/layout/page-intro";
 import { PageTools } from "@/components/layout/page-tools";
 import { useFarms } from "@/features/farms/hooks";
 import l from "@/features/leaf-test/leaf-intel.module.css";
 import { CheckAgain, WeatherProblem, WeatherSkeleton, WeatherView } from "@/features/weather/components/weather-intel";
+import { WeatherLoading } from "@/features/weather/components/weather-loading";
 import { useCurrentWeather } from "@/features/weather/hooks";
 import { useActiveFarm } from "@/providers/active-farm-provider";
 
@@ -29,8 +30,19 @@ export default function WeatherPage() {
 
   const retry = () => weather.refetch();
 
+  // Opening the page shows the weather check full screen for at least 3.5 s
+  // (longer if the weather is still on its way), like the leaf and soil checks.
+  const [shownLongEnough, setShownLongEnough] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShownLongEnough(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const checking =
+    (farms.isLoading || !!activeFarm) && (!shownLongEnough || farms.isLoading || weather.isLoading);
+
   return (
     <div className={l.page} data-intel-page="" data-narrow="" data-center="">
+      {checking && <WeatherLoading farmName={activeFarm?.farmName} />}
       <PageIntro title={tPages("weather.title")} subtitle={tPages("weather.subtitle")} />
       {weather.data && (
         <PageTools>

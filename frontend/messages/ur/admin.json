@@ -4,7 +4,8 @@
   "tabs": {
     "overview": "جائزہ",
     "users": "صارفین",
-    "predictions": "تجزیے"
+    "predictions": "تجزیے",
+    "healthBuddy": "ہیلتھ بڈی"
   },
   "accessDenied": {
     "title": "رسائی کی اجازت نہیں",
@@ -35,19 +36,47 @@
     "weatherApi": "موسم کا ماڈیول (ماڈیول 3)"
   },
   "overview": {
-    "totalUsers": "کل صارفین",
-    "activeUsers": "{count} فعال",
-    "totalPredictions": "کل تجزیے",
-    "totalPredictionsDescription": "اب تک کیے گئے AI تجزیے",
-    "systemStatus": "نظام کی حالت",
-    "systemStatusDescription": "پلیٹ فارم کی مجموعی حالت",
-    "aiMonitoring": "AI کی نگرانی",
-    "systemHealth": "نظام کی صحت",
-    "platformStatistics": "پلیٹ فارم کے اعداد و شمار",
-    "mostDetectedDisease": "سب سے زیادہ پائی جانے والی بیماری",
-    "notEnoughData": "ابھی کافی ڈیٹا موجود نہیں",
-    "mostRecommendedCrop": "سب سے زیادہ تجویز کردہ فصل",
-    "notAvailableYet": "ابھی دستیاب نہیں"
+    "kpiUsers": "صارفین",
+    "kpiUsersNote": "{active} فعال · {admins} ایڈمن",
+    "kpiTests": "پتے کے ٹیسٹ",
+    "kpiTestsNote": "اب تک کے تمام ٹیسٹ",
+    "kpiWeek": "پچھلے 7 دن",
+    "weekUp": "پچھلے ہفتے سے {count} زیادہ",
+    "weekDown": "پچھلے ہفتے سے {count} کم",
+    "weekSame": "پچھلے ہفتے جتنے",
+    "kpiDisease": "بیماری ملی",
+    "kpiDiseaseNote": "{total} میں سے {found} ٹیسٹ میں",
+    "servicesTitle": "سروسز",
+    "servicesUp": "{total} میں سے {up} کام کر رہی ہیں · {time} پر جانچا گیا",
+    "servicesChecking": "ہر سروس جانچی جا رہی ہے…",
+    "checkAgain": "دوبارہ جانچیں",
+    "checking": "جانچا جا رہا ہے…",
+    "services": {
+      "disease": "بیماری کی شناخت",
+      "soil": "مٹی اور غذائی اجزاء",
+      "weather": "موسم",
+      "backend": "بیک اینڈ سرور",
+      "database": "ڈیٹا بیس",
+      "ai": "اے آئی سروسز"
+    },
+    "trendTitle": "ہر ہفتے پتے کے ٹیسٹ",
+    "trendText": "پچھلے 12 ہفتے، نتیجے کے لحاظ سے۔",
+    "week": "ہفتہ",
+    "weekOf": "{date} کا ہفتہ",
+    "total": "کل",
+    "splitTitle": "نتائج",
+    "splitText": "تمام ٹیسٹوں میں کیا ملا۔",
+    "tests": "ٹیسٹ",
+    "outcomes": {
+      "disease": "بیماری ملی",
+      "healthy": "صحت مند",
+      "unclear": "بتا نہیں سکا"
+    },
+    "topDiseasesTitle": "سب سے زیادہ ملنے والی بیماریاں",
+    "topFarmersTitle": "سب سے فعال کسان",
+    "testCount": "{count} ٹیسٹ",
+    "noDiseases": "ابھی تک کوئی بیماری نہیں ملی۔",
+    "noTests": "ابھی تک کوئی ٹیسٹ نہیں ہوا۔"
   },
   "usersPage": {
     "searchPlaceholder": "نام یا ای میل سے تلاش کریں...",
@@ -71,6 +100,8 @@
     "registrationDate": "رجسٹریشن کی تاریخ",
     "activateAccount": "اکاؤنٹ فعال کریں",
     "deactivateAccount": "اکاؤنٹ غیر فعال کریں",
+    "makeAdmin": "ایڈمن بنائیں",
+    "makeFarmer": "کسان بنائیں",
     "deleteAccount": "اکاؤنٹ حذف کریں",
     "confirmDelete": "حذف کرنے کی تصدیق کریں"
   },
@@ -92,6 +123,64 @@
       "confidence": "اعتماد کی سطح",
       "created": "تاریخ",
       "actions": "اقدامات"
+    }
+  },
+  "buddy": {
+    "title": "ہیلتھ بڈی",
+    "text": "ایک اے آئی ایجنٹ جو ہر فارم کا موسم، تازہ مٹی کا ٹیسٹ اور پتوں کے ٹیسٹ دیکھتا ہے، ان پر غور کرتا ہے، اور صرف ضرورت پڑنے پر کسان کو الرٹ بھیجتا ہے۔",
+    "idle": "فارغ",
+    "working": "کام جاری ہے…",
+    "mode": "چلانے کا طریقہ",
+    "dryRun": "آزمائشی",
+    "live": "اصل",
+    "dryRunNote": "الرٹ طے کرتا ہے مگر کچھ محفوظ نہیں کرتا۔ آزمانے کے لیے محفوظ۔",
+    "liveNote": "کسانوں کی اطلاعات میں اصل الرٹ محفوظ کرتا ہے۔",
+    "runDry": "ابھی چلائیں (آزمائشی)",
+    "runLive": "ابھی چلائیں اور الرٹ بھیجیں",
+    "runningNow": "چل رہا ہے…",
+    "runs": "رنز",
+    "noRuns": "ابھی کوئی رن نہیں۔ اوپر سے شروع کریں۔",
+    "pickRun": "قدم دیکھنے کے لیے کوئی رن چنیں۔",
+    "runTitle": "{time} کا رن",
+    "alertCount": "{count} الرٹ",
+    "showMore": "مزید دکھائیں",
+    "showLess": "کم دکھائیں",
+    "status": {
+      "running": "چل رہا ہے",
+      "done": "مکمل",
+      "error": "خرابی",
+      "stopped": "رک گیا"
+    },
+    "trigger": {
+      "admin": "یہاں سے شروع",
+      "command": "کمانڈ لائن سے",
+      "schedule": "روزانہ شیڈول",
+      "farmer": "کسان نے ابھی جانچ دبایا"
+    },
+    "stats": {
+      "farmers": "کسان",
+      "toolCalls": "ٹول کالز",
+      "alerts": "الرٹ",
+      "duration": "دورانیہ"
+    },
+    "tools": {
+      "list_farms": "فارموں کی فہرست",
+      "get_recent_alerts": "حالیہ الرٹ دیکھتا ہے",
+      "get_weather": "موسم دیکھتا ہے",
+      "get_latest_soil_test": "تازہ مٹی کا ٹیسٹ پڑھتا ہے",
+      "get_latest_leaf_tests": "تازہ پتوں کے ٹیسٹ پڑھتا ہے",
+      "send_alert": "الرٹ بھیجتا ہے"
+    },
+    "events": {
+      "runStart": "رن شروع: {count} کسان دیکھنے ہیں",
+      "farmerStart": "{farmer} کو دیکھ رہا ہے · {count} فارم",
+      "think": "سوچ رہا ہے",
+      "alertSaved": "الرٹ بھیج دیا",
+      "alertDry": "الرٹ طے ہوا (آزمائشی)",
+      "error": "کچھ غلط ہو گیا",
+      "done": "{steps} قدموں میں مکمل",
+      "pushed": "{devices} میں سے {sent} ڈیوائس پر بھیجا",
+      "noDevices": "اس کسان نے فون الرٹ آن نہیں کیے"
     }
   }
 }
