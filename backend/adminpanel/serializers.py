@@ -59,6 +59,12 @@ class UserStatusUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=["Active", "Inactive"])
 
 
+class UserRoleUpdateSerializer(serializers.Serializer):
+    """Validates PUT /api/v1/admin/users/{user_id}/role/ (make admin / make farmer)."""
+
+    role = serializers.ChoiceField(choices=["Farmer", "Admin"])
+
+
 class AdminUserListItemSerializer(serializers.Serializer):
     """Shapes one row of GET /api/v1/admin/users/'s `data` array per
     REST_API_SPEC.md section 8's documented example: user_id, full_name,

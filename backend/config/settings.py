@@ -128,6 +128,7 @@ LOCAL_APPS: list[str] = [
     "history",
     "notifications",
     "adminpanel",
+    "health_buddy",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -473,3 +474,14 @@ LOGGING = {
         },
     },
 }
+
+# Health buddy agent (health_buddy app). Uses Groq's API; the key is read by
+# the Groq SDK from GROQ_API_KEY in the environment (.env), never stored here.
+HEALTH_BUDDY_MODEL = os.environ.get("HEALTH_BUDDY_MODEL", "openai/gpt-oss-120b")
+
+# Web push (Health buddy alerts on farmers' phones). VAPID keys live in .env;
+# the private key is secret and is never sent to the frontend.
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
+VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "mailto:noreply@example.com")
+

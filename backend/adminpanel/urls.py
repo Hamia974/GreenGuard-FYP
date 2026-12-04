@@ -9,6 +9,7 @@ from .views import (
     AdminSystemHealthView,
     AdminUserDetailView,
     AdminUserListView,
+    AdminUserRoleView,
     AdminUserStatusView,
 )
 
@@ -21,6 +22,7 @@ urlpatterns = [
         AdminUserStatusView.as_view(),
         name="admin-user-status",
     ),
+    path("admin/users/<str:user_id>/role/", AdminUserRoleView.as_view(), name="admin-user-role"),
     path("admin/predictions/", AdminPredictionListView.as_view(), name="admin-prediction-list"),
     path(
         "admin/predictions/<str:prediction_id>/",
