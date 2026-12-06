@@ -1,0 +1,360 @@
+/* The Health buddy: the heart in the middle, its six tools round it. Quiet between checks;
+   during a check the tool being called turns mustard and its answer comes back in sage
+   green. Each tool's words have a fixed space of their own and are clipped to it, so no
+   text can ever cover another tool or its words. */
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 760 / 460;
+  margin: 0 auto;
+  container: stage / inline-size;
+  /* Working colours: mustard while a tool is called, sage green once it has answered. */
+  --accent: var(--buddy-done);
+  --tone: var(--buddy-done);
+}
+
+.stage[data-running] {
+  --tone: var(--buddy-call);
+}
+
+.stage[data-health="needs_look"]:not([data-running]) {
+  --tone: var(--watch);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.orbit {
+  fill: none;
+  stroke: rgb(238 242 230 / 0.07);
+  stroke-dasharray: 2 6;
+}
+
+.link {
+  stroke: rgb(238 242 230 / 0.1);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 0.4s ease;
+}
+
+.link[data-state="calling"] {
+  stroke: var(--buddy-call);
+  stroke-dasharray: 3 7;
+  animation: flow 0.8s linear infinite;
+}
+
+.link[data-state="arriving"],
+.link[data-state="done"] {
+  stroke: color-mix(in srgb, var(--buddy-done) 50%, transparent);
+}
+
+.link[data-state="past"] {
+  stroke: rgb(238 242 230 / 0.16);
+}
+
+.packet {
+  fill: var(--buddy-done);
+  filter: drop-shadow(0 0 6px var(--buddy-done));
+}
+
+/* The heart. */
+.core {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 14cqw;
+  max-width: 100px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tone) 26%, #182314), #10180d 72%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent),
+    0 0 40px color-mix(in srgb, var(--tone) 20%, transparent);
+  color: var(--tone);
+  transform: translate(-50%, -50%);
+  animation: breathe 4.8s ease-in-out infinite;
+}
+
+.core svg {
+  position: relative;
+  width: 40%;
+  height: 40%;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 4.8s ease-out infinite;
+}
+
+.ring + .ring {
+  animation-delay: 2.4s;
+}
+
+.stage[data-running] .ring {
+  animation-duration: 2s;
+}
+
+.stage[data-running] .ring + .ring {
+  animation-delay: 1s;
+}
+
+/* Thinking: a thin arc turning round the heart. */
+.stage[data-thinking] .core::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--buddy-call);
+  border-radius: 50%;
+  animation: spin 1.1s linear infinite;
+}
+
+/* What the agent is doing, at the bottom of the drawing. */
+.caption {
+  position: absolute;
+  width: 26%;
+  margin: 0;
+  color: var(--ink-2);
+  font: 500 14px/1.35 var(--ui);
+  text-align: center;
+  text-wrap: balance;
+  transform: translate(-50%, -50%);
+}
+
+.stage[data-running] .caption {
+  color: var(--buddy-call);
+}
+
+/* A tool: its dot on the ring, its words beside it. */
+.dot {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: #121a10;
+  color: var(--ink-3);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.dot svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dot:hover,
+.tool:has(.note:hover) .dot {
+  border-color: var(--edge-strong);
+  color: var(--ink);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--buddy-done);
+  outline-offset: 3px;
+}
+
+.tool[data-state="calling"] .dot {
+  border-color: var(--buddy-call);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--buddy-call) 18%, transparent);
+  color: var(--buddy-call);
+}
+
+.tool[data-state="arriving"] .dot,
+.tool[data-state="done"] .dot {
+  border-color: color-mix(in srgb, var(--buddy-done) 55%, transparent);
+  color: var(--buddy-done);
+}
+
+.tool[data-state="arriving"] .dot {
+  animation: land 0.9s ease-out;
+}
+
+.tool[data-state="past"] .dot {
+  color: var(--ink-2);
+}
+
+.note {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.note[data-side="left"] {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.note p {
+  margin: 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  color: var(--ink-2);
+  font: 600 14px/1.3 var(--ui);
+  white-space: nowrap;
+}
+
+.note[data-side="left"] .name {
+  flex-direction: row-reverse;
+}
+
+.name code {
+  overflow: hidden;
+  color: var(--ink-3);
+  font: 500 11px/1.3 var(--data);
+  text-overflow: ellipsis;
+}
+
+.name svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--buddy-done);
+}
+
+.reply {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink-3);
+  font: 400 13px/1.4 var(--ui);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tool[data-state="calling"] .name,
+.tool[data-state="calling"] .name svg,
+.tool[data-state="calling"] .reply {
+  color: var(--buddy-call);
+}
+
+.tool[data-state="done"] .name,
+.tool[data-state="arriving"] .name,
+.tool[data-state="done"] .reply,
+.tool[data-state="arriving"] .reply {
+  color: var(--ink);
+}
+
+.tool[data-state="arriving"] .reply {
+  animation: rise 0.6s ease-out;
+}
+
+.tool[data-state="past"] .reply {
+  color: var(--ink-2);
+}
+
+/* Smaller drawings: one line of answer, then a smaller dot, smaller words and no function name. */
+@container stage (max-width: 640px) {
+  .reply {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@container stage (max-width: 520px) {
+  .dot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dot svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .name {
+    font-size: 12px;
+  }
+
+  .name code {
+    display: none;
+  }
+
+  .reply,
+  .caption {
+    font-size: 11px;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes land {
+  from {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--buddy-done) 25%, transparent);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .core,
+  .ring,
+  .link[data-state="calling"],
+  .tool[data-state="arriving"] .dot,
+  .tool[data-state="arriving"] .reply,
+  .stage[data-thinking] .core::after {
+    animation: none;
+  }
+
+  .packet {
+    display: none;
+  }
+}

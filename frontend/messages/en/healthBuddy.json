@@ -31,9 +31,6 @@
     "deciding": "Deciding if anything needs a look"
   },
   "risks": {
-    "title": "Weather today",
-    "loading": "Loading…",
-    "more": "Weather details",
     "fungal": "Fungal",
     "heat": "Heat",
     "drought": "Drought",
@@ -49,35 +46,74 @@
     "checking": "Checking…",
     "needsLook": "{count, plural, =1 {1 farm needs a look} other {# farms need a look}}"
   },
-  "trends": {
-    "title": "What it has been watching",
-    "watch": {
-      "title": "Last 14 days",
-      "needs_look": "Alert sent",
-      "clear": "Checked, all fine",
-      "none": "No check",
-      "note": "{checked} of 14 days checked · {alerts, plural, =0 {no alerts} =1 {1 alert} other {# alerts}}"
+  "chart": {
+    "title": "What it has seen",
+    "tabs": {
+      "soil": "Soil",
+      "weather": "Weather",
+      "disease": "Disease"
     },
-    "weather": {
-      "title": "Weather risk on each check",
-      "empty": "Fills in with each daily check.",
-      "note": "A new column every morning."
+    "sub": {
+      "soil": "Soil health from each soil test, out of 100",
+      "weather": "Risk the weather module predicted at each check",
+      "disease": "Result of each leaf test"
     },
-    "soil": {
-      "title": "Soil health",
-      "latest": "latest test",
-      "score": "Soil health",
-      "empty": "No soil tests yet.",
-      "start": "Start a soil test"
+    "band": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "poor": "Poor"
     },
-    "leaf": {
-      "title": "Leaf tests",
-      "healthy": "healthy",
-      "disease": "disease found",
-      "unclear": "unclear",
-      "empty": "No leaf tests yet.",
-      "start": "Start a leaf test",
-      "note": "Oldest to newest. Hover a dot for the date."
+    "outcome": {
+      "healthy": "Healthy",
+      "could_not_tell": "Unclear",
+      "disease_found": "Disease found"
+    },
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "forecast": "Forecast",
+    "justRead": "Just read",
+    "one": {
+      "soil": "One soil test so far. Each new test adds a point.",
+      "weather": "One check so far. A new point is added after every morning check.",
+      "disease": "One leaf test so far. Each new test adds a point."
+    },
+    "empty": {
+      "soil": "No soil tests yet.",
+      "weather": "The graph fills in after the first check.",
+      "disease": "No leaf tests yet."
+    },
+    "start": {
+      "soil": "Start a soil test",
+      "disease": "Start a leaf test"
+    },
+    "table": "Chart data",
+    "risks": {
+      "fungal": "Fungal disease",
+      "heat": "Heat stress",
+      "drought": "Drought"
+    },
+    "level": {
+      "Low": "Low risk",
+      "Moderate": "Moderate",
+      "High": "High risk"
     }
-  }
+  },
+  "tools": {
+    "last": "Last check · {when}",
+    "calling": "Fetching…",
+    "names": {
+      "list_farms": "Your farms",
+      "get_recent_alerts": "Past alerts",
+      "get_weather": "Weather",
+      "get_latest_soil_test": "Soil test",
+      "get_latest_leaf_tests": "Leaf tests",
+      "send_alert": "Send alert"
+    }
+  },
+  "stage": {
+    "onDuty": "On duty",
+    "thinking": "Thinking…",
+    "calling": "Calling {tool}"
+  },
+  "cooldown": "This farm was checked a few minutes ago. You can check it again in {minutes, plural, =1 {1 minute} other {# minutes}}."
 }

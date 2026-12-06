@@ -1,16 +1,19 @@
 "use client";
 
-import { CheckCircle2, CircleDashed, Eye, FlaskConical, Leaf, Loader2, RefreshCw, UserRound } from "lucide-react";
+import { isAxiosError } from "axios";
+import { Eye, FlaskConical, Leaf, Loader2, RefreshCw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { PageIntro } from "@/components/layout/page-intro";
 import { useFarms } from "@/features/farms/hooks";
-import { type BuddyRunTimeline, type NextStep, useBuddyFarm, useCheckFarm } from "@/features/health-buddy/api";
-import { BuddyTrends } from "@/features/health-buddy/components/buddy-trends";
-import { RiskSignals } from "@/features/health-buddy/components/risk-signals";
+import { type NextStep, type ToolName, useBuddyFarm, useCheckFarm } from "@/features/health-buddy/api";
+import { AgentStage } from "@/features/health-buddy/components/agent-stage";
+import { BuddyAlerts } from "@/features/health-buddy/components/buddy-alerts";
+import { BuddyChart, type ChartTab } from "@/features/health-buddy/components/buddy-chart";
 import s from "@/features/health-buddy/health-buddy.module.css";
+import { useLiveCalls } from "@/features/health-buddy/use-live-calls";
 import l from "@/features/leaf-test/leaf-intel.module.css";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
 import { useActiveFarm } from "@/providers/active-farm-provider";
@@ -29,6 +32,14 @@ const STEP_ICON: Record<NextStep, typeof Leaf> = {
   new_photo: Leaf,
   inspect_crop: Eye,
   agri_officer: UserRound,
+};
+// Open the graph on what the latest suggestion was about.
+const STEP_TAB: Partial<Record<NextStep, ChartTab>> = { soil_test: "soil", leaf_test: "disease", new_photo: "disease" };
+// The graph follows the tool being called, and a click on a tool opens its graph.
+const TOOL_TAB: Partial<Record<ToolName, ChartTab>> = {
+  get_weather: "weather",
+  get_latest_soil_test: "soil",
+  get_latest_leaf_tests: "disease",
 };
 
 export default function HealthBuddyPage() {
@@ -52,27 +63,48 @@ export default function HealthBuddyPage() {
     return () => clearInterval(id);
   }, []);
   useEffect(() => setCheckError(null), [farmId]);
+  const [picked, setPicked] = useState<{ tab: ChartTab; at: number } | null>(null);
 
   // Only the selected farm's answer is ever shown.
   const data = buddy.data?.farm?.farm_id === farmId ? buddy.data : undefined;
   const farm = data?.farm ?? null;
   const running = farm?.latest_run?.status === "running";
   const obs = farm?.observation ?? null;
+  const live = useLiveCalls(farm?.live, running);
+  const busy = running || live.playing;
 
   const start = async () => {
     setCheckError(null);
     try {
       await checkFarm.mutateAsync();
     } catch (error) {
-      setCheckError(parseApiError(error).message);
+      // One manual check per farm every 10 minutes (it keeps the agent inside its free quota).
+      const wait =
+        isAxiosError(error) && error.response?.status === 429 ? error.response.data?.data?.retry_in_seconds : null;
+      setCheckError(
+        typeof wait === "number"
+          ? t("cooldown", { minutes: Math.max(1, Math.ceil(wait / 60)) })
+          : parseApiError(error).message,
+      );
     }
   };
 
   const ago = (iso: string) => format.relativeTime(new Date(iso), Math.max(now, Date.parse(iso)));
-  const nextCheck = data ? format.dateTime(new Date(data.next_check_at), { weekday: "long", hour: "numeric", minute: "2-digit" }) : "";
+  const nextCheck = data
+    ? format.dateTime(new Date(data.next_check_at), { weekday: "long", hour: "numeric", minute: "2-digit" })
+    : "";
+
+  const caption = !busy
+    ? t("stage.onDuty")
+    : live.active
+      ? t("stage.calling", { tool: t(`tools.names.${live.active.tool}`) })
+      : live.thinking
+        ? t("stage.thinking")
+        : t("progress.title");
+  const latestTab = live.latest ? TOOL_TAB[live.latest.tool] : undefined;
 
   return (
-    <div className={`${l.page} ${s.page}`} data-intel-page="">
+    <div className={`${l.page} ${s.page}`} data-intel-page="" data-fit="" data-wide="">
       <PageIntro title={t("title")} subtitle={t("subtitle")} />
 
       {farms.isSuccess && farmList.length === 0 && (
@@ -93,125 +125,105 @@ export default function HealthBuddyPage() {
       )}
 
       {farm && data && (
-        <div className={s.column}>
-          <section className={s.card} data-health={running ? "checking" : farm.health} aria-live="polite">
-            <p className={s.farm}>{farm.farm_name}</p>
+        <div className={s.grid}>
+          {/* The agent at work: each tool's lane shows what it is fetching and what it got. */}
+          <section className={s.agent} aria-label={t("title")}>
+            <div className={s.stageWrap}>
+              <AgentStage
+                calls={live.calls}
+                active={live.active}
+                thinking={live.thinking}
+                running={busy}
+                health={farm.health}
+                caption={caption}
+                onPick={(tool) => {
+                  const tab = TOOL_TAB[tool];
+                  if (tab) setPicked({ tab, at: Date.now() });
+                }}
+              />
+            </div>
+          </section>
 
-            {running && farm.latest_run ? (
-              <CheckingNow run={farm.latest_run} />
-            ) : (
-              <>
-                <h2 className={s.status}>
-                  <span className={s.dot} aria-hidden="true" />
-                  {t(`health.${farm.health}`)}
-                </h2>
+          {/* What it makes of the farm, then what it has seen. */}
+          <div className={s.side}>
+            <section className={s.verdict} data-health={busy ? "checking" : farm.health}>
+              <p className={s.farm}>{farm.farm_name}</p>
+              {busy ? (
+                <h2 className={s.status}>{t("progress.title")}</h2>
+              ) : (
+                <>
+                  <h2 className={s.status}>
+                    <span className={s.dot} aria-hidden="true" />
+                    {t(`health.${farm.health}`)}
+                  </h2>
+                  {obs ? (
+                    <div className={s.message}>
+                      <p className={s.headline}>{obs.title}</p>
+                      <p>{obs.noticed ?? obs.message}</p>
+                    </div>
+                  ) : (
+                    <p className={s.message}>{farm.health === "clear" ? t("clearText") : t("notCheckedText")}</p>
+                  )}
+                </>
+              )}
 
-                {obs ? (
-                  <div className={s.message}>
-                    <p className={s.headline}>{obs.title}</p>
-                    <p>{obs.noticed ?? obs.message}</p>
-                  </div>
-                ) : (
-                  <p className={s.message}>{farm.health === "clear" ? t("clearText") : t("notCheckedText")}</p>
-                )}
-
-                {obs?.next_step && (
-                  <div className={s.next}>
-                    {STEP_LINK[obs.next_step] ? (
-                      <Link href={STEP_LINK[obs.next_step] as string} className={l.btnPrimary}>
-                        {(() => {
-                          const Icon = STEP_ICON[obs.next_step];
-                          return <Icon strokeWidth={SW} aria-hidden="true" />;
-                        })()}
+              <div className={s.actions}>
+                {!busy &&
+                  obs?.next_step &&
+                  (() => {
+                    const Icon = STEP_ICON[obs.next_step];
+                    const href = STEP_LINK[obs.next_step];
+                    return href ? (
+                      <Link href={href} className={l.btnPrimary}>
+                        <Icon strokeWidth={SW} aria-hidden="true" />
                         {t(`step.${obs.next_step}`)}
                       </Link>
                     ) : (
                       <p className={s.nextText}>
-                        {(() => {
-                          const Icon = STEP_ICON[obs.next_step];
-                          return <Icon strokeWidth={SW} aria-hidden="true" />;
-                        })()}
+                        <Icon strokeWidth={SW} aria-hidden="true" />
                         {t(`step.${obs.next_step}`)}
                       </p>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
+                    );
+                  })()}
+                <button
+                  type="button"
+                  className={l.btnGlass}
+                  disabled={busy || checkFarm.isPending || data.agent.state !== "operational"}
+                  onClick={start}
+                >
+                  {busy || checkFarm.isPending ? (
+                    <Loader2 strokeWidth={2} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <RefreshCw strokeWidth={SW} aria-hidden="true" />
+                  )}
+                  {busy ? t("checking") : t("checkNow")}
+                </button>
+              </div>
 
-            <div className={s.foot}>
               <p className={s.when}>
                 {farm.last_check_at ? t("checked", { when: ago(farm.last_check_at) }) : t("notCheckedShort")}
                 {" · "}
                 {t("next", { when: nextCheck })}
               </p>
-              <button
-                type="button"
-                className={l.btnGlass}
-                disabled={running || checkFarm.isPending || data.agent.state !== "operational"}
-                onClick={start}
-              >
-                {running || checkFarm.isPending ? (
-                  <Loader2 strokeWidth={2} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <RefreshCw strokeWidth={SW} aria-hidden="true" />
-                )}
-                {running ? t("checking") : t("checkNow")}
-              </button>
-            </div>
-            {checkError && (
-              <p className={s.error} role="alert">
-                {checkError}
-              </p>
-            )}
-            {!running && farm.latest_run?.status === "failed" && <p className={s.error}>{t("failed")}</p>}
-          </section>
-
-          <RiskSignals farmId={farm.farm_id} />
-
-          <BuddyTrends farm={farm} />
+              <BuddyAlerts />
+              {checkError && (
+                <p className={s.error} role="alert">
+                  {checkError}
+                </p>
+              )}
+              {!busy && farm.latest_run?.status === "failed" && <p className={s.error}>{t("failed")}</p>}
+            </section>
+            <BuddyChart
+              key={farm.farm_id}
+              farm={farm}
+              initialTab={(obs?.next_step && STEP_TAB[obs.next_step]) || "weather"}
+              focus={busy ? (latestTab ?? null) : (picked?.tab ?? null)}
+              focusAt={busy ? 0 : (picked?.at ?? 0)}
+              fresh={busy && live.latest?.state === "done" ? (latestTab ?? null) : null}
+            />
+          </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/** While a check runs: four plain steps, ticked as the agent really does them. */
-function CheckingNow({ run }: { run: BuddyRunTimeline }) {
-  const t = useTranslations("healthBuddy.progress");
-  const state = (names: string[]) => {
-    const steps = run.steps.filter((step) => names.includes(step.step));
-    if (steps.some((step) => step.state === "completed")) return "done";
-    if (steps.some((step) => step.state === "in_progress")) return "now";
-    return "wait";
-  };
-  const items = [
-    { key: "weather", state: state(["weather"]) },
-    { key: "soil", state: state(["soil"]) },
-    { key: "leaf", state: state(["leaf"]) },
-    { key: "deciding", state: state(["assessment"]) === "done" ? "done" : state(["evaluate", "assessment", "validate", "push"]) === "wait" ? "wait" : "now" },
-  ] as const;
-
-  return (
-    <div className={s.checking}>
-      <h2 className={s.status}>
-        <Loader2 strokeWidth={2} className="animate-spin" aria-hidden="true" />
-        {t("title")}
-      </h2>
-      <ul className={s.ticks}>
-        {items.map((item) => (
-          <li key={item.key} data-state={item.state}>
-            {item.state === "done" ? (
-              <CheckCircle2 strokeWidth={SW} aria-hidden="true" />
-            ) : item.state === "now" ? (
-              <Loader2 strokeWidth={2} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <CircleDashed strokeWidth={SW} aria-hidden="true" />
-            )}
-            {t(item.key)}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
