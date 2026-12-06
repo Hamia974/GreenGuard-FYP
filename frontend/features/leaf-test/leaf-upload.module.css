@@ -1,24 +1,30 @@
-/* Leaf test · photo step (2026-11-16).
-   Sits inside leaf-intel's .page, so it reads the same tokens. One work card
-   (drop zone, crop question, the button to check) with the recent tests
-   beside it. */
+/* Leaf test · photo step (2026-11-16, crop panel 2026-12-07).
+   Sits inside leaf-intel's .page, so it reads the same tokens. The work card
+   (drop zone, the button to check) and, under it, the crop question as a
+   small bar with a dropdown. */
 
 .flow {
   --line: var(--ng-edge);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
   align-items: start;
-  gap: 24px;
-}
-
-.aside {
-  display: flex;
-  min-width: 0;
+  gap: 20px;
 }
 
 /* No side panel: the work card alone, in the page's centred column. */
 .flow[data-solo] {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  min-width: 0;
 }
 
 .aside > * {
@@ -241,24 +247,31 @@
   height: 14px;
 }
 
-/* ---------- The crop, as a row of chips ---------- */
+/* ---------- The crop, as a dropdown ---------- */
+/* A bar: the short question on one side, the dropdown on the other. */
 .cropCard {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-block: 14px;
+  padding-inline: 24px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--ng-glass);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
 }
 
 .cropHead {
-  display: grid;
-  gap: 4px;
-}
-
-.cropHead h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 600 17px/1.3 var(--display);
+  font: 600 16px/1.3 var(--display);
 }
 
 .optional {
@@ -267,52 +280,6 @@
   background: rgb(238 242 230 / 0.08);
   color: var(--ink-2);
   font: 600 11px/1.4 var(--ui);
-}
-
-.cropHead p {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.crops {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.crop {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 14px 4px 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgb(238 242 230 / 0.04);
-  color: var(--ink-2);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-:global(:root[dir="rtl"]) .crop {
-  padding: 4px 4px 4px 14px;
-}
-
-.crop:hover {
-  border-color: var(--edge-strong);
-  background: rgb(238 242 230 / 0.08);
-  color: var(--ink);
-}
-
-.crop[aria-checked="true"] {
-  border-color: var(--accent);
-  background: rgb(184 233 134 / 0.12);
-  color: var(--accent);
 }
 
 .cropPhoto {
@@ -347,30 +314,143 @@
   height: 17px;
 }
 
-.crop[aria-checked="true"] .cropUnsure {
-  border-color: transparent;
+.select {
+  position: relative;
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+.selectButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+  background: rgb(238 242 230 / 0.05);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+:global(:root[dir="rtl"]) .selectButton {
+  padding: 6px 6px 6px 12px;
+}
+
+.selectButton:hover,
+.selectButton[aria-expanded="true"] {
+  border-color: rgb(184 233 134 / 0.5);
+  background: rgb(238 242 230 / 0.08);
+}
+
+.selectButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.selectButton .cropPhoto {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.selectButton[data-empty] .cropPhoto {
+  background: rgb(184 233 134 / 0.1);
   color: var(--accent);
 }
 
-/* The check sits after the name, only on the chosen crop. */
-.cropTick {
-  order: 3;
-  display: none;
-  place-items: center;
+.selectButton[data-empty] .cropPhoto svg {
+  width: 19px;
+  height: 19px;
+}
+
+.selectValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 15px/1.3 var(--ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectButton[data-empty] .selectValue {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.selectChevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+  transition: transform 160ms ease;
+}
+
+.selectButton[aria-expanded="true"] .selectChevron {
+  transform: rotate(180deg);
+}
+
+.options {
+  position: absolute;
+  inset: auto 0 calc(100% + 6px);
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  max-height: min(360px, 60vh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+  background: #141c11;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  list-style: none;
+  outline: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+:global(:root[dir="rtl"]) .option {
+  padding: 4px 4px 4px 10px;
+}
+
+.option[data-active] {
+  background: rgb(238 242 230 / 0.08);
+  color: var(--ink);
+}
+
+.option[aria-selected="true"] {
+  color: var(--accent);
+}
+
+.option .cropPhoto {
+  border-radius: 8px;
+}
+
+.option .cropName {
+  flex: 1;
+}
+
+.optionTick {
+  flex: none;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.cropTick svg {
-  width: 10px;
-  height: 10px;
-}
-
-.crop[aria-checked="true"] .cropTick {
-  display: grid;
+  color: var(--accent);
 }
 
 .cropName {
@@ -438,6 +518,14 @@
 }
 
 @media (max-width: 560px) {
+  .cropCard {
+    padding: 14px 16px;
+  }
+
+  .select {
+    flex-basis: 100%;
+  }
+
   .work {
     gap: 20px;
     padding: 16px;
@@ -463,7 +551,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crop,
+  .selectButton,
+  .selectChevron,
   .drop,
   .smallButton {
     transition: none;

@@ -38,8 +38,8 @@ interface NutrientChartProps {
 
 /**
  * The nutrients as a risk graph a farmer can read at a glance: each nutrient
- * has a three-step meter (Low, Medium, High), filled and coloured by Module
- * 2's own risk level, with the level in words. When Module 2 sent its notes,
+ * has a thin Low / Medium / High track, filled to Module 2's own risk level in
+ * a quiet status colour, with the level in words beside a status dot. When Module 2 sent its notes,
  * the rows are grouped the way it grouped them: needs attention, looking fine.
  */
 export function NutrientChart({ module2a, notes }: NutrientChartProps) {
@@ -118,17 +118,8 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
             {group.rows.map((row) => (
               <li key={row.nutrient} title={t("sure", { value: row.pct })}>
                 <span className={s.meterName}>{name(row.nutrient)}</span>
-                <span
-                  className={s.meter}
-                  data-status={LEVEL_STATUS[row.level]}
-                  aria-hidden="true"
-                >
-                  {[1, 2, 3].map((step) => (
-                    <i
-                      key={step}
-                      data-on={step <= LEVEL_STEPS[row.level] ? "" : undefined}
-                    />
-                  ))}
+                <span className={s.meter} data-status={LEVEL_STATUS[row.level]} aria-hidden="true">
+                  <i style={{ width: `${(LEVEL_STEPS[row.level] / 3) * 100}%` }} />
                 </span>
                 <span
                   className={s.meterLevel}

@@ -731,43 +731,67 @@
   font-weight: 600;
 }
 
-/* Three steps, filled up to the level and coloured by it. */
+/* A thin track marked in thirds (Low, Medium, High), filled to the level. */
 .meter {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  height: 12px;
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(238, 242, 230, 0.08);
+  --level: var(--healthy);
+}
+
+/* The two thirds marks, as small gaps, over the fill too. */
+.meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(10 14 8 / 0.6), rgb(10 14 8 / 0.6)) calc(100% / 3) 0 / 2px 100% no-repeat,
+    linear-gradient(rgb(10 14 8 / 0.6), rgb(10 14 8 / 0.6)) calc(200% / 3) 0 / 2px 100% no-repeat;
 }
 
 .meter i {
-  border-radius: 4px;
-  background: rgba(238, 242, 230, 0.09);
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--level) 78%, #141c11);
 }
 
-.meter i[data-on] {
-  background: var(--healthy);
+.meter[data-status="watch"] {
+  --level: var(--watch);
 }
 
-.meter[data-status="watch"] i[data-on] {
-  background: var(--watch);
+.meter[data-status="risk"] {
+  --level: var(--risk);
 }
 
-.meter[data-status="risk"] i[data-on] {
-  background: var(--risk);
-}
-
+/* The level in words, in text colour, with a small status dot. */
 .meterLevel {
-  color: var(--healthy);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-2);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
+  --level: var(--healthy);
+}
+
+.meterLevel::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--level);
 }
 
 .meterLevel[data-status="watch"] {
-  color: var(--watch);
+  --level: var(--watch);
 }
 
 .meterLevel[data-status="risk"] {
-  color: var(--risk);
+  --level: var(--risk);
 }
 
 /* The reason Module 2 gives, once under its group (or per row when they differ). */
@@ -1065,7 +1089,7 @@
     content-visibility: visible;
   }
 
-  .meter i,
+  .meter,
   .groupTitle span {
     background: #e6ebe0;
   }

@@ -16,7 +16,9 @@
     "question": "Which crop is this leaf from?",
     "notSure": "Not sure",
     "hint": "Not sure? Skip this and Green Guard works out the crop from the photo.",
-    "optional": "Optional"
+    "optional": "Optional",
+    "choose": "Choose a crop",
+    "questionShort": "Which crop?"
   },
   "photo": {
     "dropText": "You can also drag a photo onto this card.",
