@@ -1,6 +1,5 @@
 {
   "title": "Health buddy",
-  "subtitle": "Checks your farm every morning and tells you if something needs a look.",
   "noFarms": "Add a farm first, then the Health buddy can check it.",
   "addFarm": "Add a farm",
   "health": {
@@ -115,5 +114,8 @@
     "thinking": "Thinking…",
     "calling": "Calling {tool}"
   },
-  "cooldown": "This farm was checked a few minutes ago. You can check it again in {minutes, plural, =1 {1 minute} other {# minutes}}."
+  "cooldown": "This farm was checked a few minutes ago. You can check it again in {minutes, plural, =1 {1 minute} other {# minutes}}.",
+  "schedule": "Checks your farm every day at {time} and alerts you if something needs a look.",
+  "showReport": "See what it found",
+  "showAgent": "Watch the agent"
 }

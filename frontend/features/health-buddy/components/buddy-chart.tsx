@@ -76,6 +76,7 @@ export function BuddyChart({
   focus = null,
   focusAt = 0,
   fresh = null,
+  bare = false,
 }: {
   farm: BuddyFarmDetail;
   initialTab?: ChartTab;
@@ -85,6 +86,8 @@ export function BuddyChart({
   focusAt?: number;
   /** The tab whose newest point the agent has just read. */
   fresh?: ChartTab | null;
+  /** Drawn inside another card: no box of its own. */
+  bare?: boolean;
 }) {
   const t = useTranslations("healthBuddy.chart");
   const format = useFormatter();
@@ -204,7 +207,7 @@ export function BuddyChart({
   const bands = tab === "soil" ? SOIL_BANDS : STEP_BANDS;
 
   return (
-    <section className={s.card} aria-labelledby="buddy-chart">
+    <section className={bare ? `${s.card} ${s.bare}` : s.card} aria-labelledby="buddy-chart">
       <header className={s.head}>
         <h2 id="buddy-chart" className={s.title}>
           {t("title")}

@@ -14,6 +14,16 @@
   backdrop-filter: var(--ng-blur);
 }
 
+/* Inside the Health buddy's answer card: the card around it is the box. */
+.bare {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;

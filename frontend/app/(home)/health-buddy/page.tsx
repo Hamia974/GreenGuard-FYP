@@ -1,10 +1,10 @@
 "use client";
 
 import { isAxiosError } from "axios";
-import { Eye, FlaskConical, Leaf, Loader2, RefreshCw, UserRound } from "lucide-react";
+import { Clock, Eye, FlaskConical, HeartPulse, Leaf, ListChecks, Loader2, RefreshCw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PageIntro } from "@/components/layout/page-intro";
 import { useFarms } from "@/features/farms/hooks";
@@ -64,6 +64,8 @@ export default function HealthBuddyPage() {
   }, []);
   useEffect(() => setCheckError(null), [farmId]);
   const [picked, setPicked] = useState<{ tab: ChartTab; at: number } | null>(null);
+  // The agent fills the screen; once a check finishes, what it said takes its place.
+  const [view, setView] = useState<"agent" | "report">("agent");
 
   // Only the selected farm's answer is ever shown.
   const data = buddy.data?.farm?.farm_id === farmId ? buddy.data : undefined;
@@ -72,6 +74,14 @@ export default function HealthBuddyPage() {
   const obs = farm?.observation ?? null;
   const live = useLiveCalls(farm?.live, running);
   const busy = running || live.playing;
+
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) setView("report");
+    wasBusy.current = busy;
+  }, [busy]);
+  useEffect(() => setView("agent"), [farmId]);
+  const shown = busy ? "agent" : view;
 
   const start = async () => {
     setCheckError(null);
@@ -90,6 +100,8 @@ export default function HealthBuddyPage() {
   };
 
   const ago = (iso: string) => format.relativeTime(new Date(iso), Math.max(now, Date.parse(iso)));
+  // The daily check's time of day, from the next scheduled check (7:00 AM).
+  const dailyTime = data ? format.dateTime(new Date(data.next_check_at), { hour: "numeric", minute: "2-digit" }) : "";
   const nextCheck = data
     ? format.dateTime(new Date(data.next_check_at), { weekday: "long", hour: "numeric", minute: "2-digit" })
     : "";
@@ -101,11 +113,11 @@ export default function HealthBuddyPage() {
       : live.thinking
         ? t("stage.thinking")
         : t("progress.title");
-  const latestTab = live.latest ? TOOL_TAB[live.latest.tool] : undefined;
 
   return (
-    <div className={`${l.page} ${s.page}`} data-intel-page="" data-fit="" data-wide="">
-      <PageIntro title={t("title")} subtitle={t("subtitle")} />
+    <div className={`${l.page} ${s.page}`} data-intel-page="" data-wide="">
+      {/* No subtitle: the schedule line under the agent says what it does. */}
+      <PageIntro title={t("title")} />
 
       {farms.isSuccess && farmList.length === 0 && (
         <section className={s.empty}>
@@ -125,69 +137,107 @@ export default function HealthBuddyPage() {
       )}
 
       {farm && data && (
-        <div className={s.grid}>
-          {/* The agent at work: each tool's lane shows what it is fetching and what it got. */}
-          <section className={s.agent} aria-label={t("title")}>
-            <div className={s.stageWrap}>
-              <AgentStage
-                calls={live.calls}
-                active={live.active}
-                thinking={live.thinking}
-                running={busy}
-                health={farm.health}
-                caption={caption}
-                onPick={(tool) => {
-                  const tab = TOOL_TAB[tool];
-                  if (tab) setPicked({ tab, at: Date.now() });
-                }}
-              />
-            </div>
-          </section>
-
-          {/* What it makes of the farm, then what it has seen. */}
-          <div className={s.side}>
-            <section className={s.verdict} data-health={busy ? "checking" : farm.health}>
-              <p className={s.farm}>{farm.farm_name}</p>
-              {busy ? (
-                <h2 className={s.status}>{t("progress.title")}</h2>
+        <>
+          {/* One screen: the agent; once a check finishes, one card with what it said and what it has seen. */}
+          <section className={s.hero} aria-label={t("title")}>
+            <div key={shown} className={s.screen}>
+              {shown === "agent" ? (
+                <div className={s.stageWrap}>
+                  <AgentStage
+                    calls={live.calls}
+                    active={live.active}
+                    thinking={live.thinking}
+                    running={busy}
+                    health={farm.health}
+                    caption={caption}
+                    onPick={(tool) => {
+                      const tab = TOOL_TAB[tool];
+                      if (tab && !busy) {
+                        setPicked({ tab, at: Date.now() });
+                        setView("report");
+                      }
+                    }}
+                  />
+                </div>
               ) : (
-                <>
-                  <h2 className={s.status}>
-                    <span className={s.dot} aria-hidden="true" />
-                    {t(`health.${farm.health}`)}
-                  </h2>
-                  {obs ? (
-                    <div className={s.message}>
-                      <p className={s.headline}>{obs.title}</p>
-                      <p>{obs.noticed ?? obs.message}</p>
-                    </div>
-                  ) : (
-                    <p className={s.message}>{farm.health === "clear" ? t("clearText") : t("notCheckedText")}</p>
-                  )}
-                </>
-              )}
-
-              <div className={s.actions}>
-                {!busy &&
-                  obs?.next_step &&
-                  (() => {
-                    const Icon = STEP_ICON[obs.next_step];
-                    const href = STEP_LINK[obs.next_step];
-                    return href ? (
-                      <Link href={href} className={l.btnPrimary}>
-                        <Icon strokeWidth={SW} aria-hidden="true" />
-                        {t(`step.${obs.next_step}`)}
-                      </Link>
+                <div className={s.report}>
+                  <section className={s.verdict} data-health={farm.health}>
+                    <p className={s.farm}>{farm.farm_name}</p>
+                    <h2 className={s.status}>
+                      <span className={s.dot} aria-hidden="true" />
+                      {t(`health.${farm.health}`)}
+                    </h2>
+                    {obs ? (
+                      <div className={s.message}>
+                        <p className={s.headline}>{obs.title}</p>
+                        <p>{obs.noticed ?? obs.message}</p>
+                      </div>
                     ) : (
-                      <p className={s.nextText}>
-                        <Icon strokeWidth={SW} aria-hidden="true" />
-                        {t(`step.${obs.next_step}`)}
-                      </p>
-                    );
-                  })()}
+                      <p className={s.message}>{farm.health === "clear" ? t("clearText") : t("notCheckedText")}</p>
+                    )}
+                    {obs?.next_step &&
+                      (() => {
+                        const Icon = STEP_ICON[obs.next_step];
+                        const href = STEP_LINK[obs.next_step];
+                        return (
+                          <div className={s.actions}>
+                            {href ? (
+                              <Link href={href} className={l.btnPrimary}>
+                                <Icon strokeWidth={SW} aria-hidden="true" />
+                                {t(`step.${obs.next_step}`)}
+                              </Link>
+                            ) : (
+                              <p className={s.nextText}>
+                                <Icon strokeWidth={SW} aria-hidden="true" />
+                                {t(`step.${obs.next_step}`)}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
+                  </section>
+                  <BuddyChart
+                    bare
+                    key={farm.farm_id}
+                    farm={farm}
+                    initialTab={(obs?.next_step && STEP_TAB[obs.next_step]) || "weather"}
+                    focus={picked?.tab ?? null}
+                    focusAt={picked?.at ?? 0}
+                    fresh={null}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className={s.heroFoot}>
+              <p className={s.schedule}>
+                <Clock strokeWidth={SW} aria-hidden="true" />
+                {t("schedule", { time: dailyTime })}
+              </p>
+              <p className={s.when}>
+                {farm.last_check_at ? t("checked", { when: ago(farm.last_check_at) }) : t("notCheckedShort")}
+                {" · "}
+                {t("next", { when: nextCheck })}
+              </p>
+
+              <div className={s.controls}>
+                {!busy && (shown === "report" || farm.last_check_at) && (
+                  <button
+                    type="button"
+                    className={s.toggle}
+                    onClick={() => setView(shown === "agent" ? "report" : "agent")}
+                  >
+                    {shown === "agent" ? (
+                      <ListChecks strokeWidth={SW} aria-hidden="true" />
+                    ) : (
+                      <HeartPulse strokeWidth={SW} aria-hidden="true" />
+                    )}
+                    {shown === "agent" ? t("showReport") : t("showAgent")}
+                  </button>
+                )}
                 <button
                   type="button"
-                  className={l.btnGlass}
+                  className={l.btnPrimary}
                   disabled={busy || checkFarm.isPending || data.agent.state !== "operational"}
                   onClick={start}
                 >
@@ -200,11 +250,6 @@ export default function HealthBuddyPage() {
                 </button>
               </div>
 
-              <p className={s.when}>
-                {farm.last_check_at ? t("checked", { when: ago(farm.last_check_at) }) : t("notCheckedShort")}
-                {" · "}
-                {t("next", { when: nextCheck })}
-              </p>
               <BuddyAlerts />
               {checkError && (
                 <p className={s.error} role="alert">
@@ -212,17 +257,9 @@ export default function HealthBuddyPage() {
                 </p>
               )}
               {!busy && farm.latest_run?.status === "failed" && <p className={s.error}>{t("failed")}</p>}
-            </section>
-            <BuddyChart
-              key={farm.farm_id}
-              farm={farm}
-              initialTab={(obs?.next_step && STEP_TAB[obs.next_step]) || "weather"}
-              focus={busy ? (latestTab ?? null) : (picked?.tab ?? null)}
-              focusAt={busy ? 0 : (picked?.at ?? 0)}
-              fresh={busy && live.latest?.state === "done" ? (latestTab ?? null) : null}
-            />
-          </div>
-        </div>
+            </div>
+          </section>
+        </>
       )}
     </div>
   );
