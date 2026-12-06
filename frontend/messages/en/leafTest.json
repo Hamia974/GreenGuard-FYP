@@ -157,9 +157,5 @@
   "scene": {
     "ready": "Ready",
     "tips": "Daylight · One leaf · Close, sharp"
-  },
-  "recent": {
-    "title": "Recent leaf tests",
-    "empty": "Your leaf tests will appear here after your first photo."
   }
 }

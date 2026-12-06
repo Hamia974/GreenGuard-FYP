@@ -172,11 +172,6 @@
       "zoomOut": "Zoom out",
       "reset": "Reset view"
     },
-    "recentFilters": {
-      "label": "Show checks",
-      "all": "All",
-      "none": "No checks in this group."
-    },
     "quick": {
       "label": "Start a test",
       "heading": "Quick actions",

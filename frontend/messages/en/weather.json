@@ -36,20 +36,6 @@
     "noFarmDescription": "Select or create a farm to see its live weather and crop risk.",
     "loadError": "Unable to load weather data. Please try again."
   },
-  "test": {
-    "title": "Weather Test",
-    "description": "Check today's weather and see if your crops are at risk.",
-    "noFarmDescription": "Select or create a farm to run a Weather Test.",
-    "readyTitle": "Ready to check the weather at {farm}",
-    "readyDescription": "We'll check today's weather at your farm and tell you if it puts your crops at risk.",
-    "start": "Check Weather",
-    "testingTitle": "Checking the weather at {farm}...",
-    "testingDescription": "This only takes a few seconds.",
-    "error": "We couldn't check the weather right now. Please try again.",
-    "complete": "Weather check complete",
-    "cropRisk": "Risk to Your Crops",
-    "testAgain": "Check Again"
-  },
   "page": {
     "title": "Weather",
     "todayAt": "Today at {farm}",
