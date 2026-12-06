@@ -47,10 +47,15 @@ Health Buddy is an AI agent that checks each farmer's farms every morning and se
 Each run is logged to `backend/logs/health_buddy/<run_id>.json` (git-ignored, so the shared database stays untouched). The admin-only API is `GET/POST /api/v1/admin/health-buddy/runs/` and `GET /api/v1/admin/health-buddy/runs/<run_id>/`. **Example:** a dry run over 4 farmers made 37 tool calls and decided 5 alerts in about 4 minutes. The agent also skipped a farm on its own because it had already alerted that farmer earlier the same day.
 
 ## Phone alerts (web push)
-A farmer turns alerts on per device in **Profile → Alerts on this phone**. Every alert the Health buddy saves is also pushed to those devices (free, using `pywebpush` and VAPID keys from `backend/.env`). Phones need the site on `https://`; Chrome does not allow push in incognito windows.
+A farmer turns alerts on per device in **Profile → Alerts on this phone** or on the Health buddy page. The device is re-linked to whoever is signed in each time the page checks, so a shared browser sends alerts to the current account. Every alert the Health buddy saves is also pushed to those devices (free, using `pywebpush` and VAPID keys from `backend/.env`). Phones need the site on `https://`; Chrome does not allow push in incognito windows.
 
 ## The farmer's page (Health buddy)
-One card for the farm chosen in the header: **Needs a look / All clear**, the alert in one line, one button for the next step, when it was checked and the next 7:00 am check, and **Check now** (a real check of that farm, at most every 10 minutes). While it checks, four plain steps tick off. Below it, today's three weather risks in one row. API: `GET /api/v1/health-buddy/?farm_id=`, `POST /api/v1/health-buddy/check/`.
+One screen for the farm chosen in the header, without scrolling:
+- **The agent** is shown first: a heart in the centre with its six tools around it (your farms, weather, soil test, leaf tests, past alerts, send alert). While a check runs, each tool lights up as it is called, and its answer appears beside it in one line.
+- **Once the check finishes,** that space changes to one card: on the left, **Needs a look / All clear** with what it noticed and one button for the next step; on the right, a graph of what it has seen. The graph has three tabs: soil score per soil test, weather risks per day with tomorrow's forecast dashed, and the leaf test result per test. Higher on the graph is always better. **Watch the agent / See what it found** switches between the two views. Clicking a tool opens its graph.
+- **Under both views:** "Checks your farm every day at 7:00 AM and alerts you if something needs a look", when it last checked and when it checks next, **Check now** (a real check of that farm, at most every 10 minutes, otherwise it says how long to wait), and the alerts switch for this device.
+
+API: `GET /api/v1/health-buddy/?farm_id=` (includes `trends` with past weather readings and tomorrow's forecast from the run logs), `POST /api/v1/health-buddy/check/`.
 
 ## Running it
 ```
