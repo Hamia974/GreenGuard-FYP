@@ -80,8 +80,9 @@ def summarize_tool_result(tool: str, output: str) -> str:
 
 
 def weather_snapshot(tool: str, arguments: str | None, output: str) -> dict:
-    """For get_weather: the farm and today's three risk levels, kept in the run log so the
-    farmer's page can draw a risk trend from the daily checks (weather itself is not stored)."""
+    """For get_weather: the farm, today's three risk levels, the measured weather and
+    tomorrow's forecast, kept in the run log so the farmer's page can draw the weather the
+    daily checks read (GreenGuard does not store weather anywhere else)."""
     if tool != "get_weather":
         return {}
     try:
@@ -91,7 +92,11 @@ def weather_snapshot(tool: str, arguments: str | None, output: str) -> dict:
         return {}
     if not isinstance(data, dict) or not data.get("available"):
         return {}
-    risks = (data.get("today") or {}).get("risks") or {}
+    today = data.get("today") or {}
+    risks = today.get("risks") or {}
+    weather = today.get("weather") or {}
+    forecast = (data.get("tomorrow") or {}).get("forecast") or {}
+    predicted = (data.get("tomorrow") or {}).get("risks") or {}
     return {
         "farm_id": str(farm_id or ""),
         "risks": {
@@ -99,4 +104,22 @@ def weather_snapshot(tool: str, arguments: str | None, output: str) -> dict:
             "heat": (risks.get("heat_stress") or {}).get("level"),
             "drought": (risks.get("drought") or {}).get("level"),
         },
+        # The measured weather, as the Weather Module returned it, for the farmer's graph.
+        "reading": {
+            "temperature": weather.get("temperature"),
+            "humidity": weather.get("humidity"),
+            "rain_7d": weather.get("rainfall_last_7_days_mm"),
+        },
+        "tomorrow": {
+            "temperature": forecast.get("temperature"),
+            "humidity": forecast.get("humidity"),
+            "rain_mm": forecast.get("rainfall_mm"),
+            "risks": {
+                "fungal": predicted.get("fungal_disease"),
+                "heat": predicted.get("heat_stress"),
+                "drought": predicted.get("drought"),
+            },
+        }
+        if forecast or predicted
+        else None,
     }

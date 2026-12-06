@@ -113,10 +113,18 @@ class MyHealthBuddyCheckView(APIView):
                 status=status.HTTP_409_CONFLICT,
             )
         own = runlog.latest_run_for_user(str(request.user.id), farm_id=str(farm.id))
-        if own and timezone.now() - timezone.datetime.fromisoformat(own["started_at"]) < FARMER_CHECK_EVERY:
+        since = timezone.now() - timezone.datetime.fromisoformat(own["started_at"]) if own else None
+        if since is not None and since < FARMER_CHECK_EVERY:
+            # Saves the free Groq quota: one manual check per farm every 10 minutes.
+            wait = int((FARMER_CHECK_EVERY - since).total_seconds())
             return Response(
-                {"success": False, "message": "This farm was just checked. You can check it again in a few minutes."},
+                {
+                    "success": False,
+                    "message": "This farm was just checked. You can check it again in a few minutes.",
+                    "data": {"retry_in_seconds": wait},
+                },
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
+                headers={"Retry-After": str(wait)},
             )
         run_id = start_farmer_check(request.user, str(farm.id))
         return Response(

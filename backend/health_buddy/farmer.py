@@ -205,6 +205,8 @@ def timeline(run: dict, user_id: str, farm_id: str) -> dict:
 TREND_DAYS = 14
 # Older run logs only have the one-line summary; their levels are read back from it.
 _SUMMARY_RISKS = re.compile(r"risks: fungal disease (\w+), heat stress (\w+), drought (\w+)")
+_SUMMARY_TOMORROW = re.compile(r"tomorrow: fungal disease (\w+), heat stress (\w+), drought (\w+)")
+_SUMMARY_READING = re.compile(r"Today: (-?[\d.]+)[^,]*, humidity (-?[\d.]+)%, rain 7d (-?[\d.]+) mm")
 
 
 def _local_day(moment) -> str:
@@ -222,17 +224,54 @@ def _risk_levels(event: dict) -> dict | None:
     return None
 
 
+def _reading(event: dict) -> dict | None:
+    """The measured weather of one get_weather call: temperature (C), humidity (%) and the
+    rain of the last 7 days (mm), as the Weather Module returned them."""
+    reading = event.get("reading")
+    if isinstance(reading, dict) and reading.get("temperature") is not None:
+        return {k: reading.get(k) for k in ("temperature", "humidity", "rain_7d")}
+    found = _SUMMARY_READING.search(str(event.get("summary") or ""))
+    if found:
+        return dict(zip(("temperature", "humidity", "rain_7d"), (float(v) for v in found.groups())))
+    return None
+
+
+def _forecast(event: dict) -> dict | None:
+    """What the Weather Module predicted for the day after this reading: its three risk
+    levels (and the forecast weather, on newer logs)."""
+    tomorrow = event.get("tomorrow") if isinstance(event.get("tomorrow"), dict) else {}
+    risks = tomorrow.get("risks") if isinstance(tomorrow.get("risks"), dict) else {}
+    if not all(risks.get(k) for k in ("fungal", "heat", "drought")):
+        found = _SUMMARY_TOMORROW.search(str(event.get("summary") or ""))
+        risks = dict(zip(("fungal", "heat", "drought"), found.groups())) if found else {}
+    if not risks and tomorrow.get("temperature") is None:
+        return None
+    next_day = _parse(event["at"]).astimezone(DAILY_CHECK_TZ).date() + timedelta(days=1)
+    return {
+        "for_day": next_day.isoformat(),
+        "temperature": tomorrow.get("temperature"),
+        "humidity": tomorrow.get("humidity"),
+        "rain_mm": tomorrow.get("rain_mm"),
+        "risks": risks or None,
+    }
+
+
 def trends(user, farm: Farm, runs: list[dict], alerts_since) -> dict:
     user_id, farm_id = str(user.id), str(farm.id)
 
-    # Weather risks on each day the Health buddy read them (latest reading of the day).
+    # The weather on each day the Health buddy read it (latest reading of the day), and
+    # tomorrow's forecast from the newest reading.
     by_day = {}
+    forecast = None
     for run in reversed(runs):  # oldest first, so a later reading replaces an earlier one
         for event in _farm_events(run, user_id, farm_id):
             if event["kind"] == "tool_result" and event.get("tool") == "get_weather":
                 levels = _risk_levels(event)
-                if levels:
-                    by_day[_local_day(event["at"])] = {"at": event["at"], **levels}
+                reading = _reading(event)
+                if levels or reading:
+                    by_day[_local_day(event["at"])] = {"at": event["at"], **(levels or {}), **(reading or {})}
+                if levels or reading:
+                    forecast = _forecast(event)
     weather = [by_day[day] for day in sorted(by_day)][-TREND_DAYS:]
 
     # The last 14 days: alert sent, checked with nothing to report, or not checked.
@@ -262,7 +301,47 @@ def trends(user, farm: Farm, runs: list[dict], alerts_since) -> dict:
         outcome = _leaf_outcome(prediction)
         leaf.append({"at": prediction.created_at.isoformat(), "outcome": outcome["outcome"], "disease": outcome["disease"]})
 
-    return {"watch": watch, "weather": weather, "soil": [p for p in soil if p["score"] is not None], "leaf": leaf}
+    # What it told the farmer, dated, so the charts can mark each suggestion.
+    suggestions = []
+    for alert in Notification.objects.filter(user=user, title__startswith=f"{ALERT_PREFIX} · {farm.farm_name}:").order_by(
+        "-created_at"
+    )[:20]:
+        parts = _alert_parts(user_id, farm_id, alert.title, runs)
+        step = parts["next_step"] if parts and parts["next_step"] in NEXT_STEPS else None
+        suggestions.append({"at": alert.created_at.isoformat(), "title": alert.title.split(":", 1)[-1].strip(), "next_step": step})
+
+    return {
+        "watch": watch,
+        "weather": weather,
+        "forecast": forecast,
+        "soil": [p for p in soil if p["score"] is not None],
+        "leaf": leaf,
+        "suggestions": list(reversed(suggestions)),
+    }
+
+
+def live_calls(run: dict | None, user_id: str, farm_id: str) -> dict:
+    """The tools the agent called in this run for this farm, in order, each with the answer it got."""
+    if not run:
+        return {"run_id": None, "thinking": False, "calls": []}
+    events = _farm_events(run, user_id, farm_id)
+    calls = []
+    for event in events:
+        if event["kind"] == "tool_call":
+            calls.append({"tool": event.get("tool"), "at": event["at"], "state": "calling", "answer": None})
+        elif event["kind"] == "tool_result":
+            call = next((c for c in reversed(calls) if c["tool"] == event.get("tool") and c["state"] == "calling"), None)
+            if call:
+                call.update(state="done", answer=event.get("summary"), done_at=event["at"])
+        elif event["kind"] == "alert" and calls and calls[-1]["tool"] == "send_alert":
+            calls[-1]["answer"] = event.get("title", "").split(":", 1)[-1].strip() or calls[-1]["answer"]
+    running = run.get("status") == "running"
+    last = next((e["kind"] for e in reversed(events) if e["kind"] not in ("alert",)), None)
+    # Between a tool's answer and its next move, the model is thinking.
+    thinking = running and last in ("run_start", "farmer_start", "tool_result", "think") and not any(
+        c["state"] == "calling" for c in calls
+    )
+    return {"run_id": run["run_id"], "thinking": thinking, "calls": calls}
 
 
 # ---------- the farm ----------
@@ -379,6 +458,7 @@ def farm_detail(user, farm: Farm) -> dict:
         "suggest": suggest,
         "trends": trends(user, farm, runs, recent_alerts),
         "latest_run": timeline(runs[0], user_id, farm_id) if runs else None,
+        "live": live_calls(runs[0] if runs else None, user_id, farm_id),
         "runs": [
             {
                 "run_id": r["run_id"],
