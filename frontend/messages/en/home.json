@@ -4,174 +4,167 @@
   "nav": {
     "label": "Main",
     "home": "Green Guard home",
-    "how": "How it works",
-    "capabilities": "Capabilities",
-    "map": "The map",
-    "faq": "FAQ"
+    "modules": "Modules",
+    "preview": "The app",
+    "research": "Results",
+    "team": "Team"
   },
   "hero": {
-    "title": "Grow Smarter. Protect Every Leaf.",
-    "description": "AI-powered plant health monitoring that helps farmers detect diseases, understand crop stress and make informed agricultural decisions.",
-    "start": "Get Started",
-    "how": "Explore How It Works",
-    "scroll": "Scroll to see how it works"
-  },
-  "story": {
-    "eyebrow": "How Green Guard works",
-    "title": "From one photo to a clear answer",
-    "step": "Step {current} of {total}",
-    "upload": {
-      "kicker": "Upload your plant image",
-      "title": "Start with a simple picture.",
-      "text": "Capture or upload an image of your plant or leaf.",
-      "next": "Your image is ready. Now let AI examine it."
-    },
-    "analysis": {
-      "kicker": "AI disease analysis",
-      "title": "AI examines every detail.",
-      "text": "Our deep learning models analyze visual symptoms to identify potential plant diseases.",
-      "next": "But plant health isn't just about what we see."
-    },
-    "environment": {
-      "kicker": "Environmental assessment",
-      "title": "We look beyond the leaf.",
-      "text": "Weather for your farm's location and your soil readings help assess crop stress and growing conditions.",
-      "next": "Your leaf result, with soil and weather beside it."
-    },
-    "insights": {
-      "kicker": "Health insights",
-      "title": "Get insights you can understand.",
-      "text": "See predictions, confidence, risk levels and simple guidance on one screen, each check kept separate and clear."
-    },
-    "uploading": "Uploading leaf photo",
-    "ready": "Photo ready",
-    "analysing": "Analysing leaf · wheat",
-    "example": "Example values",
-    "temperature": "Temperature",
-    "humidity": "Humidity",
-    "rain": "Rain · 7 days",
-    "wind": "Wind",
-    "moisture": "Soil moisture · from your meter",
-    "fungus": "Fungus",
-    "heat": "Heat",
-    "drought": "Drought",
-    "low": "Low",
-    "moderate": "Moderate",
-    "closingTitle": "From Field to Screen.",
-    "closingText": "Smarter Decisions for Healthier Crops.",
-    "closingCta": "Start Monitoring Your Crops"
-  },
-  "capabilities": {
-    "eyebrow": "Three plant health checks",
-    "title": "What Green Guard checks",
+    "title": "Know your crop's health, early.",
+    "description": "Check a leaf photo, your soil and the weather risk for your farm, in English or Urdu. A Health buddy watches your farms every morning.",
     "start": "Get started",
-    "disease": {
-      "title": "Disease detection",
-      "text": "Take a photo of one leaf. An image model trained on seven crops names the likely disease and shows how sure it is."
+    "how": "See how it works"
+  },
+  "modules": {
+    "eyebrow": "Three AI modules",
+    "title": "Three checks, shown side by side",
+    "text": "Each module does one job. Green Guard shows their answers together and never merges them into one made-up diagnosis.",
+    "leaf": {
+      "name": "Leaf test",
+      "text": "Upload one leaf photo. The model names the three most likely diseases, and says so when it is not sure.",
+      "fact": "38 diseases · 7 crops"
     },
-    "nutrient": {
-      "title": "Soil & nutrient check",
-      "text": "Answer simple questions and add three soil-meter readings to see your soil's nutrient health."
+    "soil": {
+      "name": "Soil test",
+      "text": "Answer simple questions and add three meter readings. Get the risk for 6 nutrients and a soil score out of 100.",
+      "fact": "6 nutrients · 15 crops"
     },
     "weather": {
-      "title": "Weather risk check",
-      "text": "Temperature, humidity, rainfall and wind for your farm become fungus, heat and drought risk."
+      "name": "Weather risk",
+      "text": "From your farm's location: fungal, heat and drought risk today, plus a forecast for tomorrow.",
+      "fact": "3 risks · next-day forecast"
+    },
+    "module": "Module {number}"
+  },
+  "preview": {
+    "eyebrow": "The real app",
+    "title": "Built for the farmer's phone, in Urdu too",
+    "text": "This is the home screen, with the three tests and the farm map. Every page works in English and in Urdu.",
+    "points": {
+      "rtl": "Full Urdu, right to left, in Nastaliq script",
+      "switch": "Switch language any time from the top bar",
+      "plain": "Plain words, no lab terms"
+    },
+    "en": "English",
+    "ur": "Urdu",
+    "altEn": "Green Guard home screen in English",
+    "altUr": "Green Guard home screen in Urdu"
+  },
+  "buddy": {
+    "eyebrow": "Health buddy",
+    "title": "A buddy that checks your farm every morning",
+    "text": "At 7:00 AM it reads each farm's latest leaf test, soil test and weather risk, and alerts you in the app and on your phone only when something needs a look.",
+    "steps": {
+      "read": "Reads your farm's latest results",
+      "think": "Weighs them together",
+      "alert": "Alerts you only if needed"
+    },
+    "rule": "It never gives spray, fertiliser or dose advice. It points you to the next test or to your agriculture officer."
+  },
+  "research": {
+    "eyebrow": "Research results",
+    "title": "Measured on data the models never saw",
+    "text": "Every number comes from the AI team's held-out tests, compared with a simple baseline.",
+    "leaf": {
+      "title": "Leaf test: right disease in the top 3",
+      "stat": "84%",
+      "statText": "of 508 real leaf photos had the right disease in the top 3",
+      "model": "Model",
+      "chance": "By chance",
+      "note": "Potato is left out: it has only 3 diseases, so the top 3 lists them all."
+    },
+    "soil": {
+      "title": "Soil test: accuracy per nutrient",
+      "stat": "54–66%",
+      "statText": "accuracy on about 7,500 unseen cases per nutrient, against 33% by chance",
+      "chance": "Chance",
+      "note": "Trained on a dataset built from published agronomy rules. Field data is the next step."
+    },
+    "weather": {
+      "title": "Weather: next-day forecast error",
+      "stat": "2,058",
+      "statText": "held-out days from 14 places in Pakistan",
+      "lower": "Lower is better",
+      "lstm": "Our model (LSTM)",
+      "persistence": "Tomorrow = today",
+      "climatology": "Seasonal average",
+      "humidity": "Humidity (%)",
+      "rain": "Rain (mm)",
+      "temperature": "Temperature (°C)",
+      "note": "It beats “tomorrow = today” on humidity and rain, but not yet on temperature."
+    },
+    "crops": {
+      "maize": "Maize",
+      "cotton": "Cotton",
+      "sugarcane": "Sugarcane",
+      "tomato": "Tomato",
+      "wheat": "Wheat",
+      "rice": "Rice"
+    },
+    "nutrients": {
+      "n": "Nitrogen",
+      "p": "Phosphorus",
+      "k": "Potassium",
+      "mg": "Magnesium",
+      "zn": "Zinc",
+      "b": "Boron"
     }
   },
-  "map": {
-    "eyebrow": "AI intelligence",
-    "title": "The intelligence behind every check",
-    "lead": "Real satellite imagery and elevation data put each farm on the map, with its latest result on the pin.",
-    "example": "Example farms",
-    "label": "Map of example farms",
-    "terrainLabel": "3D view of {farm}",
-    "loading": "Loading 3D view",
-    "hint": "Drag to turn · height exaggerated",
-    "views": {
-      "terrain": "3D",
-      "farm": "This farm",
-      "all": "All farms"
+  "method": {
+    "eyebrow": "Technology and methodology",
+    "title": "How a check works",
+    "steps": {
+      "farm": "Add your farm with a pin on the map",
+      "test": "Run a leaf, soil or weather check in the app",
+      "api": "Our server sends it to that AI module",
+      "store": "The module's answer is saved unchanged",
+      "show": "You see each result in plain words"
     },
-    "farms": {
-      "wheat": {
-        "name": "Wheat field",
-        "result": "Leaf test: Yellow Rust found, 91% sure"
-      },
-      "cotton": {
-        "name": "Cotton plot",
-        "result": "Weather test: fungus risk is moderate"
-      },
-      "rice": {
-        "name": "Rice field",
-        "result": "Leaf test: leaf looks healthy · Soil 82/100"
-      }
+    "rules": {
+      "heldOut": "Tested only on cases the model never saw in training",
+      "baseline": "Every model is compared with a simple baseline",
+      "honest": "Unsure answers are shown as unsure"
     },
-    "status": {
-      "healthy": "Healthy",
-      "watch": "Watch",
-      "risk": "At risk"
-    },
-    "deepTitle": "Deep learning disease analysis",
-    "deepText": "An image model trained on healthy and diseased leaves of seven crops names the most likely problem and shows how sure it is.",
-    "soilTitle": "Soil and nutrient scoring",
-    "soilText": "Seven short layers of answers and three meter readings become one soil health score out of 100, with the reasons behind it.",
-    "weatherTitle": "Weather-based risk evaluation",
-    "weatherText": "Live weather for your farm's location and a next-day forecast are turned into fungus, heat and drought risk.",
-    "sideTitle": "Three checks, side by side",
-    "sideText": "Each check keeps its own result. Green Guard never mixes them into one score, so you always know where an answer came from.",
-    "note": "AI can be wrong. For a serious problem, talk to your agriculture extension officer."
+    "stack": "Built with"
   },
-  "pakistan": {
-    "eyebrow": "Built for agriculture in Pakistan",
-    "title": "Made for the fields of Pakistan",
-    "lead": "For the crops grown across Punjab and Sindh, the weather they face, and the farmers who read Urdu.",
-    "line": "اپنی زبان میں، اپنے کھیت کے لیے",
-    "wheat": "Wheat · Peshawar",
-    "rice": "Rice · Mehmood Kot, Punjab",
-    "cotton": "Cotton",
-    "cropsTitle": "Seven crops for the leaf test",
-    "soilNote": "The soil test covers 15 crops, including chickpea, eggplant, cucumber and five kinds of gourd.",
-    "languageTitle": "Full Urdu, right to left",
-    "languageText": "Every screen, result and message switches with one tap.",
-    "alertsTitle": "Clear alerts",
-    "alertsText": "Green, amber and red, always with an icon and a word.",
-    "phoneTitle": "Made for a phone",
-    "phoneText": "Take the photo and read the result on the same phone.",
-    "compare": "Drag to compare English and Urdu",
-    "english": "Home screen in English",
-    "urdu": "Home screen in Urdu"
+  "validation": {
+    "eyebrow": "Validation",
+    "title": "Tested on real data",
+    "photos": {
+      "value": "508",
+      "label": "real leaf photos",
+      "text": "Real photographs from the web, with the crop given, as a farmer would."
+    },
+    "days": {
+      "value": "2,058",
+      "label": "real weather days",
+      "text": "Held-out days from Open-Meteo's archive across 14 Pakistani places, mostly in Punjab."
+    },
+    "live": {
+      "value": "Live",
+      "label": "on real farms",
+      "text": "The Health buddy sent its first real alert on 4 December 2026."
+    },
+    "quoteLabel": "First real alert, a farm in Multan",
+    "quoteTitle": "Dry soil and high drought risk.",
+    "quote": "Your soil test from 19 days ago shows moisture at 30%, below the 50–75% your chickpea needs, and drought risk is high today and tomorrow. Look closely at the crop and do a new soil test."
   },
-  "faq": {
-    "eyebrow": "FAQ",
-    "title": "Questions people ask",
-    "whatQ": "What is Green Guard?",
-    "whatA": "A web app that checks plant health in three ways: a leaf photo test, a soil and nutrient check, and a weather risk check for your farm. It works in English and Urdu.",
-    "howQ": "How does disease detection work?",
-    "howA": "You choose the crop and upload one clear photo of a leaf. A deep learning image model, trained on labelled photos of healthy and diseased leaves, returns the most likely disease and how sure it is. Unclear photos are marked unclear instead of guessed.",
-    "cropsQ": "Which crops are supported?",
-    "cropsA": "The leaf test supports wheat, rice, cotton, maize, sugarcane, tomato and potato. The soil test covers 15 crops, including chickpea, eggplant, cucumber and five kinds of gourd.",
-    "hardwareQ": "Does it require additional hardware?",
-    "hardwareA": "Not for the leaf and weather tests: a phone with a camera and internet is enough. The soil check asks for three readings (pH, moisture and light) from a basic soil meter.",
-    "urduQ": "Can farmers use it in Urdu?",
-    "urduA": "Yes. Choose اردو at the top of any page. The whole app switches to Urdu and reads right to left.",
-    "accuracyQ": "How accurate are its predictions?",
-    "accuracyA": "Every leaf result shows how sure Green Guard is, but no AI is always right. Treat results as an early warning, and talk to your agriculture extension officer before acting on a serious problem.",
-    "whoQ": "Who can use Green Guard?",
-    "whoA": "It is made first for farmers in Pakistan, and can also help agronomists, agricultural consultants and researchers who want a quick first check."
+  "team": {
+    "eyebrow": "Team",
+    "title": "Made by the Green Guard team",
+    "text": "A Final Year Project in Computer Science."
   },
   "cta": {
-    "title": "Your Crops Deserve Smarter Care.",
-    "text": "Take the first step towards smarter plant health monitoring.",
-    "button": "Get Started"
+    "title": "Start with one leaf photo.",
+    "text": "Add your farm and run your first check in a few minutes.",
+    "button": "Create your account"
   },
   "footer": {
     "about": "AI plant health checks for leaf, soil and weather, in English and Urdu.",
-    "explore": "Explore",
     "legal": "Legal",
-    "team": "Team project Green Guard",
     "privacy": "Privacy policy",
     "terms": "Terms",
     "rights": "© {year} Green Guard",
-    "credits": "Satellite imagery © Esri · Elevation: Terrain Tiles on AWS · Photos: Pexels"
+    "credits": "Video: Zlatin Georgiev on Pexels · Crop photos: Wikimedia Commons"
   }
 }
