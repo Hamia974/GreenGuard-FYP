@@ -205,30 +205,31 @@
   --ink-3: rgb(238 242 230 / 0.6);
   --edge-strong: rgb(214 226 190 / 0.26);
   --ui: var(--font-dm-sans), var(--font-urdu), sans-serif;
-  /* The top of the page itself: no bar, no edge, the aurora runs through it. */
-  position: relative;
+  /* Glass bar: one frosted strip across the top, the aurora blurred behind it. */
+  position: sticky;
+  top: 0;
   z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  min-height: var(--app-bar-h, 64px);
-  padding: 8px clamp(16px, 2.4vw, 32px);
-  background: transparent;
+  gap: 14px;
+  height: var(--app-bar-h, 64px);
+  padding: 0 clamp(16px, 2.4vw, 32px);
+  border-bottom: 1px solid rgb(238 242 230 / 0.1);
+  background: rgb(255 255 255 / 0.045);
   color: var(--ink);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
 }
 
-
-
-
-
-/* Home (or the date) and the Health buddy badge, side by side. */
+/* Home: today's date. Elsewhere: back to Home, then the page's name. */
 .lead {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
   min-width: 0;
+}
+
+.barBrand {
+  display: none;
 }
 
 .homeDate {
@@ -237,18 +238,26 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
 
 .crumb {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
-  width: fit-content;
   color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -261,32 +270,69 @@
   color: var(--accent);
 }
 
-
-.tools {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.crumbSep {
+  color: rgb(238 242 230 / 0.3);
 }
 
-.slot {
-  display: contents;
+.crumbHere {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
 }
 
+/* The farm picker: a compact pill sized to the farm's name. */
 .farm {
-  width: 260px;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-inline-start: 8px;
+}
+
+.farm > * {
+  width: 240px;
+  max-width: 100%;
+  height: 38px;
+}
+
+.farm select {
+  padding-inline-start: 44px;
+}
+
+@supports (field-sizing: content) {
+  .farm > * {
+    width: auto;
+  }
+
+  .farm select {
+    field-sizing: content;
+    max-width: 280px;
+  }
 }
 
 /* A page showing one farm's finished result hides the picker. */
-.top:has([data-hide-farm]) .farm {
+:global(body:has([data-hide-farm])) .farm {
   display: none;
 }
 
+/* The Health buddy, language, alerts and account, at the end. */
 .personal {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-inline-start: 12px;
-  border-inline-start: 1px solid var(--edge);
+  gap: 10px;
+  margin-inline-start: auto;
+}
+
+.wide {
+  display: contents;
+}
+
+/* A thin line between the Health buddy and the personal controls. */
+.lang::before {
+  content: "";
+  width: 1px;
+  height: 24px;
+  margin-inline: 2px;
+  background: rgb(238 242 230 / 0.14);
 }
 
 .personal > a:hover {
@@ -314,8 +360,8 @@
 .avatar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   background: var(--accent);
@@ -360,6 +406,11 @@
 .menuHead span {
   color: var(--ink-2);
   font-size: 13px;
+}
+
+/* Phones only: the Health buddy and language, moved here from the bar. */
+.menuPhone {
+  display: none;
 }
 
 .menuItem {
@@ -427,14 +478,11 @@
   }
 }
 
-/* Tablets: the page name and tools may share two lines. */
+/* Smaller laptops and tablets: the page's name gives way first. */
 @media (max-width: 1180px) {
-  .top {
-    flex-wrap: wrap;
-  }
-
-  .farm {
-    width: 220px;
+  .crumbSep,
+  .crumbHere {
+    display: none;
   }
 }
 
@@ -445,42 +493,66 @@
   }
 
   .top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-block: 10px;
+    gap: 8px;
+    padding-inline: 10px 12px;
   }
 
-  /* Page controls and the farm picker get their own row under the title. */
-  .tools {
-    display: contents;
+  /* Just the arrow back (or the logo on Home); the title is on the page. */
+  .crumbText,
+  .homeDate {
+    display: none;
+  }
+
+  .crumb {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+  }
+
+  .crumb svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .barBrand {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .barBrand img {
+    width: auto;
+    height: 30px;
+  }
+
+  .farm {
+    flex: 1 1 auto;
+    margin-inline-start: 0;
+  }
+
+  .farm > *,
+  .farm select {
+    width: 100%;
+    max-width: none;
   }
 
   .personal {
-    grid-column: 2;
-    grid-row: 1;
-    padding-inline-start: 0;
-    border: 0;
+    gap: 4px;
   }
 
-  .slot,
-  .farm {
-    grid-column: 1 / -1;
+  .wide {
+    display: none;
   }
 
-  .slot:not(:empty) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .farm {
-    width: 100%;
-  }
-
-  .farm > * {
-    width: 100%;
+  .menuPhone {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    padding: 4px 8px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--edge);
   }
 
   .tabbar {
@@ -525,8 +597,10 @@
 }
 
 @media (max-width: 420px) {
-  .personal {
-    gap: 4px;
+  .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
   }
 }
 

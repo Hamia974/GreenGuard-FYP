@@ -1110,3 +1110,13 @@
     animation: none;
   }
 }
+
+@media (max-width: 560px) {
+  .card {
+    padding: 14px;
+  }
+
+  .question {
+    font-size: 18px;
+  }
+}

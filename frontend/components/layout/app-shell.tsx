@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { AppNav } from "./app-nav";
-import { PageToolsSlot } from "./page-tools";
+import { PageIntroHost, PageToolsSlot } from "./page-tools";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -12,15 +12,19 @@ interface AppShellProps {
   theme?: string;
 }
 
-/** The signed-in frame: navigation rail, page header and the page itself. */
+/** The signed-in frame: navigation rail, top bar and the page itself. */
 export function AppShell({ children, className, mainClassName, theme }: AppShellProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [title, setTitle] = useState<string | null>(null);
+  const host = useMemo(() => ({ setSlot, setTitle }), []);
   return (
-    <PageToolsSlot.Provider value={slot}>
-      <div className={className} data-gg-theme={theme}>
-        <AppNav toolsSlotRef={setSlot} />
-        <main className={mainClassName}>{children}</main>
-      </div>
-    </PageToolsSlot.Provider>
+    <PageIntroHost.Provider value={host}>
+      <PageToolsSlot.Provider value={slot}>
+        <div className={className} data-gg-theme={theme}>
+          <AppNav pageTitle={title} />
+          <main className={mainClassName}>{children}</main>
+        </div>
+      </PageToolsSlot.Provider>
+    </PageIntroHost.Provider>
   );
 }

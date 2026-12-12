@@ -73,22 +73,6 @@
   }
 }
 
-/* Phones: just the icon. */
-@media (max-width: 640px) {
-  .badge {
-    padding: 0 5px;
-  }
-
-  .text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pulse {
     animation: none;

@@ -563,3 +563,9 @@
     animation: none;
   }
 }
+
+@media (max-width: 560px) {
+  .title {
+    font-size: 17px;
+  }
+}

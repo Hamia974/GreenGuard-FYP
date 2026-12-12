@@ -407,3 +407,9 @@
     transition: none;
   }
 }
+
+@media (max-width: 560px) {
+  .result {
+    font-size: 15px;
+  }
+}

@@ -87,6 +87,30 @@
   inset-inline-start: 16px;
 }
 
+.switcherIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The chosen farm's state, as the Health buddy last saw it. */
+.switcherDot {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0d150c;
+}
+
+.switcherDot[data-tone="watch"] {
+  background: #ffd27a;
+}
+
+.switcherDot[data-tone="healthy"] {
+  background: #9be38f;
+}
+
 .switcherChevron {
   inset-inline-end: 14px;
 }

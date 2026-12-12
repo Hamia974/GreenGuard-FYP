@@ -666,3 +666,38 @@
     animation: none;
   }
 }
+
+@media (max-width: 560px) {
+  .today {
+    padding: 96px 14px 12px;
+  }
+
+  .temp {
+    font-size: 44px;
+  }
+
+  .stats dd,
+  .tomorrowStats dd,
+  .verdictText h2 {
+    font-size: 17px;
+  }
+
+  .risk {
+    padding: 14px;
+  }
+
+  .tomorrow {
+    gap: 10px 24px;
+    padding: 14px 16px;
+  }
+}
+
+/* Phones: "Checked at" sits under the button, beside the page title. */
+@media (max-width: 640px) {
+  .check {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 12px;
+  }
+}

@@ -22,11 +22,11 @@
 
 @media (max-width: 640px) {
   .title {
-    font-size: 24px;
+    font-size: 21px;
   }
 
   .subtitle {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 
@@ -37,5 +37,54 @@
 
   .subtitle {
     color: #33402c;
+  }
+}
+
+/* Title and line on the start side, the page's own controls (PageTools) on the end. */
+.intro {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+}
+
+.title,
+.subtitle {
+  grid-column: 1;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+}
+
+.tools:empty {
+  display: none;
+}
+
+/* Phones: the controls beside the title, the line under both. */
+@media (max-width: 640px) {
+  .intro {
+    column-gap: 12px;
+  }
+
+  .tools {
+    grid-row: 1;
+    align-self: center;
+    gap: 8px;
+  }
+
+  .subtitle {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print {
+  .tools {
+    display: none;
   }
 }

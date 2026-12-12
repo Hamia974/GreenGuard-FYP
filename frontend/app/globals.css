@@ -1040,7 +1040,7 @@
 }
 
 /* Room the app's navigation takes (components/layout/app-nav): a rail down
-   the start edge on larger screens and the page header on top. Pages that
+   the start edge on larger screens and the glass top bar. Pages that
    fit the window subtract --app-bar-h; the shells pad by --app-rail-w. */
 :root {
   --app-rail-w: 96px;
@@ -1050,7 +1050,7 @@
 @media (max-width: 900px) {
   :root {
     --app-rail-w: 0px;
-    --app-bar-h: 64px;
+    --app-bar-h: 56px;
   }
 }
 
@@ -1179,3 +1179,10 @@
   }
 }
 
+
+/* Phones: 16px root so rem-based text is a step smaller. */
+@media (max-width: 560px) {
+  html {
+    font-size: 100%;
+  }
+}

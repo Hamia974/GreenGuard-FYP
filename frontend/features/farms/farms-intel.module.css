@@ -455,3 +455,18 @@
   width: 14px;
   height: 14px;
 }
+
+@media (max-width: 560px) {
+  .listHead h2 {
+    font-size: 17px;
+  }
+
+  .farmName h3 {
+    font-size: 16px;
+  }
+
+  .farm,
+  .addCard.addCard {
+    padding: 14px;
+  }
+}

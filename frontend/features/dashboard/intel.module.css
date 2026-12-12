@@ -972,3 +972,23 @@
     transform: none;
   }
 }
+
+/* Phones: smaller titles, tighter panels. */
+@media (max-width: 560px) {
+  .greetingTitle {
+    font-size: 20px;
+  }
+
+  .quickTitle {
+    font-size: 18px;
+  }
+
+  .cardTitle {
+    font-size: 15px;
+  }
+
+  .weather {
+    gap: 12px;
+    padding: 14px;
+  }
+}
