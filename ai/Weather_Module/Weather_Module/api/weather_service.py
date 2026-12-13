@@ -16,6 +16,7 @@ On top of the basic fetch, this adds:
     heat stress and drought too.
 """
 
+import logging
 import time
 from collections import defaultdict
 
@@ -24,6 +25,14 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+
+# uvicorn configures this logger at INFO, so these lines show up in the
+# host's logs (e.g. Render) without any extra logging setup.
+log = logging.getLogger("uvicorn.error")
+
+# (connect, read) seconds per attempt. With one retry the worst case stays
+# around 20 s, well under the backend's 45 s WEATHER_MODULE_REQUEST_TIMEOUT.
+HTTP_TIMEOUT = (4, 8)
 
 # ---------------------------------------------------------------------
 # CACHE
@@ -45,11 +54,14 @@ def _cache_key(latitude: float, longitude: float) -> tuple:
 # HTTP SESSION WITH RETRY + RATE-LIMIT HANDLING
 # ---------------------------------------------------------------------
 def _build_session() -> requests.Session:
+    # 429 is NOT retried: Open-Meteo's Retry-After can be minutes long and
+    # urllib3 sleeps for all of it, which made /predict hang with no log
+    # line. Failing fast lets the backend show "weather unavailable".
     retry_strategy = Retry(
-        total=3,
+        total=1,
         backoff_factor=0.5,
-        status_forcelist=[429, 500, 502, 503, 504],
-        respect_retry_after_header=True,
+        status_forcelist=[500, 502, 503, 504],
+        respect_retry_after_header=False,
         allowed_methods=["GET"],
     )
     session = requests.Session()
@@ -122,18 +134,32 @@ def _fetch_live(latitude: float, longitude: float) -> dict:
         "timezone": "auto",
     }
 
+    started = time.monotonic()
+    log.info("Open-Meteo: requesting weather for %.2f,%.2f", latitude, longitude)
     try:
-        response = session.get(OPEN_METEO_URL, params=params, timeout=15)
+        response = session.get(OPEN_METEO_URL, params=params, timeout=HTTP_TIMEOUT)
         response.raise_for_status()
     except requests.exceptions.HTTPError as exc:
         status = exc.response.status_code if exc.response is not None else None
+        body = exc.response.text[:200] if exc.response is not None else ""
+        log.error(
+            "Open-Meteo: HTTP %s after %.1fs: %s",
+            status, time.monotonic() - started, body,
+        )
         if status == 429:
             raise RuntimeError(
-                "Weather provider rate limit reached even after retries. Try again shortly."
+                "Weather provider rate limit reached. Try again shortly."
             ) from exc
+        raise
+    except requests.exceptions.RequestException as exc:
+        log.error(
+            "Open-Meteo: could not get a reply after %.1fs: %s: %s",
+            time.monotonic() - started, type(exc).__name__, exc,
+        )
         raise
     finally:
         session.close()
+    log.info("Open-Meteo: HTTP %s in %.1fs", response.status_code, time.monotonic() - started)
 
     data = response.json()
 

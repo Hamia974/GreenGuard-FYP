@@ -12,7 +12,9 @@ Once running, open http://localhost:<PORT>/docs in your browser to test
 it interactively.
 """
 
+import logging
 import os
+import time
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
@@ -25,6 +27,7 @@ from lstm_forecast import forecast_and_assess
 
 load_dotenv()
 PORT = int(os.getenv("PORT", 8001))
+log = logging.getLogger("uvicorn.error")
 
 app = FastAPI(
     title="GreenGuard - Weather Risk Module (Module 3)",
@@ -51,6 +54,7 @@ def predict_weather_risk(request: WeatherRequest):
     try:
         weather_raw = fetch_weather(request.latitude, request.longitude)
     except Exception as exc:
+        log.error("predict: weather fetch failed: %s: %s", type(exc).__name__, exc)
         # Per REST_API_SPEC.md error responses: weather service failure -> 500
         raise HTTPException(
             status_code=500,
@@ -77,10 +81,12 @@ def predict_weather_risk(request: WeatherRequest):
     # LSTM forecast is additive and best-effort: a missing/broken model
     # must never take down the core (rule-based) prediction above.
     forecast, predicted_risk = None, None
+    started = time.monotonic()
     try:
         forecast, predicted_risk = forecast_and_assess(daily_summary)
-    except Exception:
-        pass
+        log.info("predict: LSTM forecast in %.1fs", time.monotonic() - started)
+    except Exception as exc:
+        log.warning("predict: LSTM forecast skipped: %s: %s", type(exc).__name__, exc)
 
     response = WeatherRiskResponse(
         farm_id=request.farm_id,

@@ -18,6 +18,11 @@ import os
 
 import torch
 
+# The model is tiny; one thread is plenty. Small hosts (e.g. Render free,
+# a fraction of one CPU) report the machine's full core count, and torch's
+# default of one thread per core thrashes and can stall a request.
+torch.set_num_threads(1)
+
 from lstm_model import WeatherLSTM, SEQUENCE_LENGTH
 from weather_service import assess_risk, _consecutive_days, _is_fungal_conducive, _is_hot_day, _is_dry_day
 
