@@ -548,7 +548,7 @@ Trust
 
 Secondary Green
 
-Represents:
+Represent:
 
 Freshness
 
