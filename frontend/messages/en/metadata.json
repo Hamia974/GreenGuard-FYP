@@ -1,11 +1,11 @@
 {
-  "appTitle": "GreenGuard",
+  "appTitle": "Green Guard",
   "appDescription": "AI-powered plant health monitoring and agricultural decision support system.",
-  "loginTitle": "Sign In — GreenGuard",
-  "registerTitle": "Create Account — GreenGuard",
-  "forgotPasswordTitle": "Forgot Password — GreenGuard",
-  "resetPasswordTitle": "Reset Password — GreenGuard",
-  "privacyTitle": "Privacy Policy — GreenGuard",
-  "termsTitle": "Terms & Conditions — GreenGuard",
-  "verifyEmailTitle": "Verify Email — GreenGuard"
+  "loginTitle": "Sign In — Green Guard",
+  "registerTitle": "Create Account — Green Guard",
+  "forgotPasswordTitle": "Forgot Password — Green Guard",
+  "resetPasswordTitle": "Reset Password — Green Guard",
+  "privacyTitle": "Privacy Policy — Green Guard",
+  "termsTitle": "Terms & Conditions — Green Guard",
+  "verifyEmailTitle": "Verify Email — Green Guard"
 }

@@ -1,6 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
-
 import { ArrowRight, BellRing, Phone, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -79,15 +76,10 @@ const STACK = [
   { key: "hosting", items: ["Docker", "Render", "Vercel"] },
 ] as const;
 
-/**
- * Farm visit photos: drop visit-1.jpg … visit-3.jpg (portrait, 4:5) into
- * public/images/landing/research/ and they replace the empty frames.
- */
-const visitPhotos = () =>
-  [1, 2, 3].map((n) => {
-    const src = `/images/landing/research/visit-${n}.jpg`;
-    return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
-  });
+/** Farm visit photos from the team's own field trips (portrait, 4:5). */
+const VISIT_PHOTOS = [1, 2, 3].map(
+  (n) => `/images/landing/research/visit-${n}.jpg`,
+);
 
 const FAQ = ["need", "spray", "sure", "buddy"] as const;
 
@@ -371,19 +363,15 @@ export default async function Home() {
             aria-labelledby="research-title"
           >
             <div className={styles.frames}>
-              {visitPhotos().map((src, i) => (
+              {VISIT_PHOTOS.map((src, i) => (
                 <figure key={i} className={styles.frame}>
-                  {src ? (
-                    <Image
-                      src={src}
-                      alt={t("research.photo")}
-                      width={400}
-                      height={500}
-                      sizes="220px"
-                    />
-                  ) : (
-                    <span>{t("research.photo")}</span>
-                  )}
+                  <Image
+                    src={src}
+                    alt={t("research.photo")}
+                    width={400}
+                    height={500}
+                    sizes="220px"
+                  />
                 </figure>
               ))}
             </div>

@@ -1,0 +1,71 @@
+/*
+ * Night Glass for pages outside the signed-in shell (the 404 page, the error
+ * page, Privacy and Terms): the same aurora on the night ground, and the
+ * shared control colours remapped so cards, text and buttons read on it.
+ */
+.ground {
+  --ink: #eef2e6;
+  --ink-2: rgba(238, 242, 230, 0.78);
+  --accent: var(--ng-accent);
+  --on-accent: #10180b;
+
+  --background: var(--ng-ground);
+  --foreground: var(--ink);
+  --card: rgba(255, 255, 255, 0.05);
+  --card-foreground: var(--ink);
+  --popover: #141d10;
+  --popover-foreground: var(--ink);
+  --muted: rgba(238, 242, 230, 0.1);
+  --muted-foreground: var(--ink-2);
+  --border: var(--ng-edge);
+  --input: var(--ng-edge-strong);
+  --ring: var(--accent);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary: rgba(168, 214, 114, 0.16);
+  --secondary-foreground: var(--accent);
+  --destructive: #e0675d;
+  --destructive-foreground: #fff;
+  --warning-bg: rgba(240, 188, 69, 0.12);
+  --warning-border: rgba(240, 188, 69, 0.4);
+  --warning-text: #f4d27f;
+
+  /* The language switcher reads these. */
+  --gg-surface: rgba(238, 242, 230, 0.06);
+  --gg-raised: #1b2615;
+  --gg-ink: var(--ink);
+  --gg-ink-strong: var(--ink);
+  --gg-ink-muted: var(--ink-2);
+  --gg-control-border: var(--ng-edge-strong);
+  --gg-hairline: var(--ng-edge);
+  --gg-brand-2: var(--accent);
+  --gg-focus-ring: var(--accent);
+
+  min-height: 100dvh;
+  background: var(--ng-aurora), var(--ng-ground);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+/* The legal text sits on a frosted panel. */
+.panel {
+  border: 1px solid var(--ng-edge);
+  background: var(--ng-glass);
+  box-shadow: var(--ng-hi);
+  backdrop-filter: var(--ng-blur);
+}
+
+@media print {
+  .ground {
+    --foreground: #14200f;
+    --muted-foreground: #4a5643;
+    --border: #c9d3c0;
+    background: #fff;
+    color: #14200f;
+  }
+
+  .panel {
+    background: #fff;
+    box-shadow: none;
+  }
+}

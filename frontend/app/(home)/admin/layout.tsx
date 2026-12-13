@@ -24,8 +24,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isActive = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
 
   return (
-    <AdminRoute>
-      <div className={l.page} data-intel-page="" data-wide="">
+    <div className={l.page} data-intel-page="" data-wide="">
+      <AdminRoute>
         <PageIntro title={t("title")} subtitle={t("description")} />
 
         <nav aria-label={t("title")} className={a.tabs}>
@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         <div className={a.body}>{children}</div>
-      </div>
-    </AdminRoute>
+      </AdminRoute>
+    </div>
   );
 }

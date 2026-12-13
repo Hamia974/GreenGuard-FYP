@@ -1327,13 +1327,6 @@
   object-fit: cover;
 }
 
-.frame span {
-  display: grid;
-  place-items: center;
-  padding: 8px;
-  background: #2a3a2b;
-}
-
 .resultsHead {
   display: flex;
   flex-wrap: wrap;

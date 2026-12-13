@@ -7,7 +7,7 @@
     "sections": {
       "s1": {
         "title": "1. Information We Collect",
-        "body": "We collect information you provide directly, such as your name, email address, and password, as well as data generated through your use of GreenGuard, including uploaded crop images, soil inputs, and prediction history."
+        "body": "We collect information you provide directly, such as your name, email address, and password, as well as data generated through your use of Green Guard, including uploaded crop images, soil inputs, and prediction history."
       },
       "s2": {
         "title": "2. How We Use Your Information",
@@ -19,11 +19,11 @@
       },
       "s4": {
         "title": "4. Data Sharing",
-        "body": "GreenGuard does not sell your personal data. Information may be shared with the AI processing modules strictly to generate your requested diagnosis and recommendations."
+        "body": "Green Guard does not sell your personal data. Information may be shared with the AI processing modules strictly to generate your requested diagnosis and recommendations."
       },
       "s5": {
         "title": "5. Your Rights",
-        "body": "You may update your profile information at any time and may request account deletion by contacting the GreenGuard team."
+        "body": "You may update your profile information at any time and may request account deletion by contacting the Green Guard team."
       },
       "s6": {
         "title": "6. Changes to This Policy",
@@ -31,7 +31,7 @@
       },
       "s7": {
         "title": "7. Contact",
-        "body": "Questions about this Privacy Policy can be directed to the GreenGuard team through the support channels listed in the application."
+        "body": "Questions about this Privacy Policy can be directed to the Green Guard team through the support channels listed in the application."
       }
     }
   },
@@ -40,11 +40,11 @@
     "sections": {
       "s1": {
         "title": "1. Acceptance of Terms",
-        "body": "By creating an account or using GreenGuard, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use the platform."
+        "body": "By creating an account or using Green Guard, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use the platform."
       },
       "s2": {
         "title": "2. Description of Service",
-        "body": "GreenGuard is an AI-powered plant health monitoring and agricultural decision support system. It provides crop image analysis, soil and crop recommendations, weather risk assessment, and fused diagnostic reports to help farmers make informed decisions."
+        "body": "Green Guard is an AI-powered plant health monitoring and agricultural decision support system. It provides crop image analysis, soil and crop recommendations, weather risk assessment, and fused diagnostic reports to help farmers make informed decisions."
       },
       "s3": {
         "title": "3. User Accounts",
@@ -52,19 +52,19 @@
       },
       "s4": {
         "title": "4. Acceptable Use",
-        "body": "You agree not to misuse the platform, including attempting to disrupt the service, uploading unlawful content, or reverse-engineering the AI models that power GreenGuard."
+        "body": "You agree not to misuse the platform, including attempting to disrupt the service, uploading unlawful content, or reverse-engineering the AI models that power Green Guard."
       },
       "s5": {
         "title": "5. AI-Generated Recommendations",
-        "body": "Predictions, diagnoses, and recommendations produced by GreenGuard's AI modules are provided for informational purposes and do not replace professional agronomic advice. GreenGuard makes no guarantee of accuracy or crop outcomes."
+        "body": "Predictions, diagnoses, and recommendations produced by Green Guard's AI modules are provided for informational purposes and do not replace professional agronomic advice. Green Guard makes no guarantee of accuracy or crop outcomes."
       },
       "s6": {
         "title": "6. Changes to These Terms",
-        "body": "We may update these Terms & Conditions from time to time. Continued use of GreenGuard after changes are posted constitutes acceptance of the revised terms."
+        "body": "We may update these Terms & Conditions from time to time. Continued use of Green Guard after changes are posted constitutes acceptance of the revised terms."
       },
       "s7": {
         "title": "7. Contact",
-        "body": "Questions about these Terms & Conditions can be directed to the GreenGuard team through the support channels listed in the application."
+        "body": "Questions about these Terms & Conditions can be directed to the Green Guard team through the support channels listed in the application."
       }
     }
   }

@@ -1,6 +1,6 @@
 {
   "moduleLabel": "Module {number}",
-  "legacyNotice": "This report was created with an older version of GreenGuard, so some sections may be missing.",
+  "legacyNotice": "This report was created with an older version of Green Guard, so some sections may be missing.",
   "notFound": "This report could not be found, or you don't have access to it.",
   "newScan": "Run Another Quick Scan",
   "header": {

@@ -4,6 +4,7 @@ import { AlertTriangleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
+import night from "@/components/layout/night-ground.module.css";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -26,7 +27,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-6 text-center">
+    <main className={`${night.ground} flex flex-col items-center justify-center gap-3 px-6 text-center`}>
       <AlertTriangleIcon className="size-8 text-destructive" />
       <h1 className="font-heading text-2xl font-bold text-foreground">{t("title")}</h1>
       <p className="max-w-sm text-sm text-muted-foreground">{t("description")}</p>

@@ -157,7 +157,7 @@
       "why": "Why: {reason}"
     },
     "conditions": {
-      "description": "Your meter readings compared with the ideal range GreenGuard's soil module uses for this crop.",
+      "description": "Your meter readings compared with the ideal range Green Guard's soil module uses for this crop.",
       "idealBetween": "Ideal for this crop: <num>{low}</num> – <num>{high}</num>",
       "idealAtLeast": "Ideal for this crop: <num>{low}</num> or more",
       "rangeUnavailable": "Reference range unavailable",
