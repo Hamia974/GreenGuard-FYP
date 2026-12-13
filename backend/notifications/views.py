@@ -1,12 +1,14 @@
 import logging
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Notification
+from .models import Notification, PushSubscription
+from .push import push_enabled, send_push
 from .serializers import NotificationSerializer
 
 logger = logging.getLogger("greenguard")
@@ -90,3 +92,69 @@ class NotificationDetailView(APIView):
         )
 
         return Response({"success": True, "message": "Notification deleted successfully."})
+
+
+class PushPublicKeyView(APIView):
+    """GET: the VAPID public key the browser needs to subscribe (not a secret)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(
+            {
+                "success": True,
+                "message": "Push settings retrieved successfully.",
+                "data": {
+                    "enabled": push_enabled(),
+                    "public_key": settings.VAPID_PUBLIC_KEY,
+                    "devices": PushSubscription.objects.filter(user=request.user).count(),
+                },
+            }
+        )
+
+
+class PushSubscriptionView(APIView):
+    """POST: save this browser's subscription. DELETE: remove it ({"endpoint": ...})."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        endpoint = (request.data.get("endpoint") or "").strip()
+        keys = request.data.get("keys") or {}
+        p256dh = (keys.get("p256dh") or "").strip()
+        auth = (keys.get("auth") or "").strip()
+        if not endpoint.startswith("https://") or not p256dh or not auth or len(endpoint) > 2000:
+            return Response(
+                {"success": False, "message": "This push subscription is not valid."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        PushSubscription.objects.update_or_create(
+            endpoint=endpoint,
+            defaults={
+                "user": request.user,
+                "p256dh": p256dh[:255],
+                "auth": auth[:255],
+                "user_agent": (request.headers.get("User-Agent") or "")[:255],
+            },
+        )
+        return Response({"success": True, "message": "Push notifications turned on."}, status=status.HTTP_201_CREATED)
+
+    def delete(self, request):
+        endpoint = (request.data.get("endpoint") or "").strip()
+        PushSubscription.objects.filter(user=request.user, endpoint=endpoint).delete()
+        return Response({"success": True, "message": "Push notifications turned off."})
+
+
+class PushTestView(APIView):
+    """POST: send a test notification to the current user's own devices."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        result = send_push(
+            request.user,
+            title="Green Guard",
+            body="Alerts are on. You will get Health buddy alerts on this device.",
+            url="/notifications",
+        )
+        return Response({"success": True, "message": "Test notification sent.", "data": result})

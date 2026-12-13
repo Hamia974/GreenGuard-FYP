@@ -16,7 +16,8 @@ export interface Module2AResult {
   zincRisk: NutrientRisk;
   boronRisk: NutrientRisk;
   overallNutrientHealth: "good" | "moderate" | "poor";
-  inputTypicality: InputTypicality;
+  /** Null for soil results saved before Module 2 reported it. */
+  inputTypicality: InputTypicality | null;
   modelVersion: string;
 }
 

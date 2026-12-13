@@ -20,6 +20,7 @@ from .serializers import (
     AdminUserListItemSerializer,
     PredictionListQuerySerializer,
     UserListQuerySerializer,
+    UserRoleUpdateSerializer,
     UserStatusUpdateSerializer,
 )
 
@@ -218,6 +219,45 @@ class AdminUserStatusView(APIView):
         )
 
         return Response({"success": True, "message": "User status updated successfully."})
+
+
+class AdminUserRoleView(APIView):
+    """PUT /api/v1/admin/users/{user_id}/role/ -- an admin makes another user an
+    admin or a farmer. Sign-up always creates farmers; this is the only way to
+    add admins from the app (besides `manage.py createsuperuser`).
+    """
+
+    permission_classes = [IsAuthenticated, IsAdminRole]
+
+    def put(self, request, user_id):
+        user = _get_user(user_id)
+        if user is None:
+            return _user_not_found()
+
+        serializer = UserRoleUpdateSerializer(data=request.data)
+        if not serializer.is_valid():
+            return _validation_failed(serializer.errors)
+
+        new_role = User.Role.ADMIN if serializer.validated_data["role"] == "Admin" else User.Role.FARMER
+
+        # Same self-lockout guard as the status view: an admin can't remove
+        # their own admin role (another admin has to do it).
+        if user.id == request.user.id and new_role != User.Role.ADMIN:
+            return Response(
+                {"success": False, "message": "You cannot remove your own admin role."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user.role = new_role
+        user.save(update_fields=["role", "updated_at"])
+        logger.info(
+            "User %s role set to %s via admin panel by %s",
+            user.email,
+            new_role,
+            request.user.email,
+        )
+
+        return Response({"success": True, "message": "User role updated successfully."})
 
 
 class AdminPredictionListView(APIView):

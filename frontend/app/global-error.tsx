@@ -56,12 +56,12 @@ export default function GlobalError({
           padding: "1.5rem",
           textAlign: "center",
           fontFamily: "system-ui, sans-serif",
-          background: "#E3E5D8",
-          color: "#101916",
+          background: "#070d08",
+          color: "#eef2e6",
         }}
       >
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>{messages.title}</h1>
-        <p style={{ maxWidth: "24rem", fontSize: "0.875rem", color: "#355245" }}>
+        <p style={{ maxWidth: "24rem", fontSize: "0.875rem", color: "rgba(238, 242, 230, 0.72)" }}>
           {messages.description}
         </p>
         <button
@@ -70,11 +70,11 @@ export default function GlobalError({
           style={{
             marginTop: "0.5rem",
             height: "2.75rem",
-            borderRadius: "1rem",
+            borderRadius: "999px",
             padding: "0 1.25rem",
             border: "none",
-            background: "#101916",
-            color: "#E3E5D8",
+            background: "#b8e986",
+            color: "#0d1a08",
             fontWeight: 500,
             cursor: "pointer",
           }}

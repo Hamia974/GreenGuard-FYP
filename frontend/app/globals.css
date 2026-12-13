@@ -279,6 +279,744 @@
   letter-spacing: normal;
 }
 
+/*
+ * Landing page. Its colors stay fixed in both themes, because the text always
+ * sits on the sunset video. Brand values are from the approved design system.
+ */
+.landing {
+  --landing-bone: #e5d7c4;
+  --landing-kombu: #354024;
+  --landing-moss: #889063;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 96px clamp(16px, 6vw, 88px) clamp(40px, 7vh, 72px);
+  background: #10150c;
+  color: #ffffff;
+  font-family: var(--font-hanken-grotesk), var(--font-inter), sans-serif;
+}
+
+.landing-background,
+.landing-background > *,
+.landing-stage video {
+  position: absolute;
+  inset: 0;
+}
+
+.landing-background {
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.landing-stage {
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.1);
+  filter: saturate(1.12) contrast(1.08) brightness(0.8) sepia(0.18);
+}
+
+.landing-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 900ms linear;
+}
+
+.landing-sky {
+  mix-blend-mode: multiply;
+  background: linear-gradient(180deg, #2e2a3c 0%, #a24c34 12%, #ff9a4c 24%, #e9a46a 27%, #8d7a5a 45%, #4b4a3a 100%);
+}
+
+.landing-sun {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 7% 13% at 50% 23%, #fff4d6 0%, #ffe0a0 34%, rgb(255 190 90 / 0.55) 60%, rgb(255 130 50 / 0) 100%),
+    radial-gradient(ellipse 48% 26% at 50% 23%, rgb(255 150 60 / 0.5) 0%, rgb(255 110 40 / 0.14) 55%, rgb(255 90 30 / 0) 100%);
+  /* Fades the glow out at the horizon, so no circle spills onto the field. */
+  mask-image: linear-gradient(180deg, #000 0%, #000 22%, transparent 30%);
+}
+
+.landing-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.landing-veil {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.18) 52%, rgb(0 0 0 / 0) 72%);
+}
+
+:root:lang(ur) .landing-veil {
+  transform: scaleX(-1);
+}
+
+.landing-logo {
+  flex: none;
+  width: auto;
+  height: 0.95em;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.45));
+}
+
+.landing-language {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 1;
+}
+
+.landing-content {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.landing-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.28);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.landing-kicker svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.landing-title {
+  display: flex;
+  align-items: center;
+  gap: 0.18em;
+  max-width: 100%;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(2.5rem, 13vw, 7.5rem);
+  white-space: nowrap;
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.45);
+}
+
+.landing-tagline {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  line-height: 1.3;
+}
+
+.landing-description {
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.landing-button {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  margin-bottom: 4px;
+  padding-inline: 32px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 120ms, box-shadow 120ms, transform 120ms;
+}
+
+.landing-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.landing-button--primary {
+  background: var(--landing-bone);
+  color: var(--landing-kombu);
+  box-shadow: 0 4px 0 var(--landing-moss);
+}
+
+.landing-button--primary:hover {
+  background: #ffffff;
+  box-shadow: 0 5px 0 var(--landing-moss);
+  transform: translateY(-1px);
+}
+
+.landing-button--secondary {
+  border-color: #ffffff;
+  background: rgb(0 0 0 / 0.3);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #ffffff;
+}
+
+.landing-button--secondary:hover {
+  background: rgb(0 0 0 / 0.5);
+  box-shadow: 0 5px 0 #ffffff;
+  transform: translateY(-1px);
+}
+
+.landing-button:active {
+  box-shadow: 0 0 0 transparent;
+  transform: translateY(4px);
+}
+
+/* The Latin title is wider than the column at desktop size. In Urdu the column
+   is right-aligned, so let the title keep its own width and grow inward instead
+   of spilling past the screen's right edge. */
+:root:lang(ur) .landing-title {
+  width: max-content;
+  max-width: none;
+}
+
+:root:lang(ur) .landing-kicker,
+:root:lang(ur) .landing-tagline,
+:root:lang(ur) .landing-description,
+:root:lang(ur) .landing-button {
+  font-family: var(--font-urdu), var(--font-hanken-grotesk), sans-serif;
+  font-weight: 400;
+  line-height: 2;
+}
+
+@media (max-width: 760px) {
+  .landing {
+    align-items: end;
+    padding-block: 72px 40px;
+  }
+
+  .landing-veil {
+    background: rgb(0 0 0 / 0.42);
+  }
+
+  .landing-sun {
+    background:
+      radial-gradient(circle 44px at 50% 23%, #fff4d6 0%, #ffe0a0 34%, rgb(255 190 90 / 0.55) 60%, rgb(255 130 50 / 0) 100%),
+      radial-gradient(ellipse 90% 22% at 50% 23%, rgb(255 150 60 / 0.5) 0%, rgb(255 110 40 / 0.14) 55%, rgb(255 90 30 / 0) 100%);
+  }
+
+  .landing-actions {
+    width: 100%;
+  }
+
+  .landing-button {
+    flex: 1 1 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-button,
+  .landing-stage video {
+    transition: none;
+  }
+}
+
+/*
+ * Sign-in pages: real crop photos beside a form on the night ground
+ * (AgriTech Intelligence). The form's tokens are set here so the shared
+ * components take these colors without any changes.
+ */
+.auth-page {
+  --auth-ground: #0b110a;
+  --auth-ink: #eef2e6;
+  --auth-accent: #a8d672;
+  --auth-edge: rgb(214 226 190 / 0.26);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100svh;
+  background: var(--auth-ground);
+  font-family: var(--font-dm-sans), var(--font-hanken-grotesk), sans-serif;
+}
+
+.auth-panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #0b0d09;
+  color: #ffffff;
+}
+
+.auth-photos,
+.auth-light,
+.auth-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.auth-photos img {
+  object-fit: cover;
+  opacity: 0;
+  animation: auth-photo-fade 19.5s infinite, auth-photo-drift 19.5s infinite ease-in-out;
+}
+
+.auth-photos img:nth-child(2) {
+  animation-delay: 6.5s;
+}
+
+.auth-photos img:nth-child(3) {
+  animation-delay: 13s;
+}
+
+@keyframes auth-photo-fade {
+  0%, 100% { opacity: 0; }
+  7%, 33% { opacity: 1; }
+  40% { opacity: 0; }
+}
+
+@keyframes auth-photo-drift {
+  from { transform: scale(1.06); }
+  45% { transform: scale(1.16) translateY(-2%); }
+  to { transform: scale(1.16) translateY(-2%); }
+}
+
+.auth-light {
+  width: 100%;
+  height: 100%;
+}
+
+.auth-shade {
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.72) 0, rgb(0 0 0 / 0.5) 260px, rgb(0 0 0 / 0) 360px);
+}
+
+.auth-tear {
+  position: absolute;
+  z-index: 1;
+}
+
+.auth-tear path {
+  fill: var(--auth-ground);
+  stroke: rgb(168 214 114 / 0.55);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.auth-tear--side {
+  top: 0;
+  inset-inline-end: -1px;
+  width: 30px;
+  height: 100%;
+}
+
+:root:lang(ur) .auth-tear--side {
+  transform: scaleX(-1);
+}
+
+.auth-tear--bottom {
+  display: none;
+  inset-inline: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 26px;
+}
+
+.auth-brand {
+  position: absolute;
+  top: 24px;
+  inset-inline-start: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand img {
+  width: 34px;
+  height: auto;
+}
+
+.auth-headline {
+  position: absolute;
+  top: 96px;
+  inset-inline: 24px 72px;
+  z-index: 2;
+  font-family: var(--font-sora), sans-serif;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.auth-main {
+  --background: var(--auth-ground);
+  --foreground: var(--auth-ink);
+  --card: #141d10;
+  --card-foreground: var(--auth-ink);
+  --muted: rgb(238 242 230 / 0.08);
+  --muted-foreground: rgb(238 242 230 / 0.72);
+  --primary: var(--auth-accent);
+  --primary-foreground: #10180b;
+  --border: var(--auth-edge);
+  --input: var(--auth-edge);
+  --ring: var(--auth-accent);
+  --success-text: #7cc36b;
+  --error-text: #ffb3a8;
+  --destructive: #e0675d;
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  padding: 72px 24px 48px;
+  background: radial-gradient(90% 60% at 60% 0%, #1b2714 0%, var(--auth-ground) 65%);
+  color: var(--auth-ink);
+}
+
+.auth-language {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+}
+
+.auth-inner {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-heading {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+.auth-heading h1 {
+  color: var(--auth-ink);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.auth-heading p {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* Field labels sit in a notch in the input's border. */
+.auth-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field > label {
+  position: absolute;
+  top: -9px;
+  inset-inline-start: 10px;
+  z-index: 1;
+  padding-inline: 6px;
+  border-radius: 4px;
+  background: var(--auth-ground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.auth-field input {
+  height: 48px;
+  border-color: var(--input);
+  border-radius: 12px;
+  background: rgb(238 242 230 / 0.04);
+  font-size: 1rem;
+}
+
+.auth-field input:focus-visible {
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 3px rgb(168 214 114 / 0.25);
+}
+
+.auth-main a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-submit {
+  height: 52px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -12px rgb(168 214 114 / 0.7);
+  transition: background-color 150ms, box-shadow 200ms, transform 150ms;
+}
+
+.auth-submit:not(:disabled):hover {
+  background: var(--auth-accent);
+  box-shadow:
+    0 0 0 4px rgb(168 214 114 / 0.22),
+    0 14px 34px -12px rgb(168 214 114 / 0.9);
+  transform: translateY(-1px);
+}
+
+.auth-submit:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+:root:lang(ur) .auth-headline,
+:root:lang(ur) .auth-heading h1,
+:root:lang(ur) .auth-main {
+  font-family: var(--font-urdu), var(--font-hanken-grotesk), sans-serif;
+}
+
+:root:lang(ur) .auth-headline {
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  line-height: 1.9;
+}
+
+:root:lang(ur) .auth-heading h1 {
+  font-size: 1.75rem;
+  line-height: 1.9;
+}
+
+:root:lang(ur) .auth-field > label {
+  top: -14px;
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .auth-panel {
+    position: relative;
+    height: 240px;
+  }
+
+  .auth-tear--side {
+    display: none;
+  }
+
+  .auth-tear--bottom {
+    display: block;
+  }
+
+  .auth-brand {
+    top: 16px;
+    inset-inline-start: 16px;
+  }
+
+  .auth-headline {
+    top: 64px;
+    inset-inline: 16px;
+    max-width: 12ch;
+    font-size: 1.875rem;
+  }
+
+  :root:lang(ur) .auth-headline {
+    max-width: 16ch;
+    font-size: 1.375rem;
+  }
+
+  .auth-main {
+    align-content: start;
+    padding: 56px 16px 40px;
+  }
+
+  .auth-language {
+    top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-photos img {
+    animation: none;
+  }
+
+  .auth-photos img:first-child {
+    opacity: 1;
+  }
+
+  .auth-submit {
+    transition: none;
+  }
+}
+
+/* ---------- Green Guard design system tokens (tokens.json) ---------- */
+
+:root {
+  /* Brand palette, exact values */
+  --gg-cafe-noir: #4c3d19;
+  --gg-kombu-green: #354024;
+  --gg-moss-green: #889063;
+  --gg-tan: #cfbb99;
+  --gg-bone: #e5d7c4;
+
+  /* Golden Hour accents (approved direction B, 2026-11-05) */
+  --gg-sunset-amber: #f2a65a;
+  --gg-dusk-mauve: #8e6e8c;
+  --gg-night-soil: #1e1a12;
+  --gg-fresh-leaf: #a8d672;
+
+  /* Roles */
+  --gg-surface: var(--gg-bone);
+  --gg-surface-sunken: var(--gg-tan);
+  --gg-ink: var(--gg-kombu-green);
+  --gg-ink-strong: var(--gg-cafe-noir);
+  --gg-ink-muted: rgba(53, 64, 36, 0.82);
+  --gg-accent: var(--gg-kombu-green);
+  --gg-on-accent: var(--gg-bone);
+  --gg-mark: var(--gg-moss-green);
+  --gg-mark-outline: var(--gg-kombu-green);
+  --gg-hairline: rgba(53, 64, 36, 0.28);
+  --gg-control-border: rgba(53, 64, 36, 0.7);
+  --gg-focus-ring: var(--gg-cafe-noir);
+  /* Raised panels on the page ground. */
+  --gg-panel: var(--gg-surface-sunken);
+
+  /* Status: report status only */
+  --gg-status-healthy: #2f6b3a;
+  --gg-on-status-healthy: #ffffff;
+  --gg-status-watch: #e5a823;
+  --gg-on-status-watch: #2a1e05;
+  --gg-status-risk: #8f1716;                    /* maroon, by the user's choice (was #e8742a) */
+  --gg-on-status-risk: #ffffff;
+  --gg-status-critical: #b3201f;
+  --gg-on-status-critical: #ffffff;
+
+  /* Spacing */
+  --gg-space-1: 4px;
+  --gg-space-2: 8px;
+  --gg-space-3: 12px;
+  --gg-space-4: 16px;
+  --gg-space-5: 24px;
+  --gg-space-6: 32px;
+  --gg-space-7: 48px;
+  --gg-space-8: 64px;
+
+  /* Radii */
+  --gg-radius-md: 4px;
+  --gg-radius-lg: 8px;
+  --gg-radius-card: 20px;
+  --gg-radius-button: 999px;
+  --gg-radius-full: 999px;
+
+  /* Shadows: overlays only; raised edges for buttons and clickable cards */
+  --gg-shadow-overlay: 0 8px 24px rgba(53, 64, 36, 0.22);
+  --gg-raised-edge: 0 3px 0 var(--gg-cafe-noir);
+  --gg-card-edge: 0 4px 0 var(--gg-hairline);
+
+  /* Type */
+  --gg-font-serif: var(--font-newsreader), Georgia, serif;
+  --gg-font-sans: var(--font-hanken-grotesk), "Segoe UI", sans-serif;
+  --gg-font-mono: var(--font-ibm-plex-mono), Consolas, monospace;
+  --gg-font-urdu: var(--font-urdu), var(--font-hanken-grotesk), serif;
+
+  /* Motion */
+  --gg-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --gg-duration-quick: 120ms;
+  --gg-duration-state: 200ms;
+  --gg-duration-enter: 320ms;
+}
+
+/* Dark theme: the design system's dark role values (tokens.json). */
+[data-gg-theme="dark"] {
+  --gg-surface: var(--gg-kombu-green);
+  --gg-surface-sunken: var(--gg-cafe-noir);
+  --gg-ink: var(--gg-bone);
+  --gg-ink-strong: var(--gg-bone);
+  --gg-ink-muted: var(--gg-tan);
+  --gg-accent: var(--gg-bone);
+  --gg-on-accent: var(--gg-kombu-green);
+  --gg-mark-outline: var(--gg-bone);
+  --gg-hairline: rgba(207, 187, 153, 0.34);
+  --gg-control-border: var(--gg-tan);
+  --gg-focus-ring: var(--gg-bone);
+  /* A deep layer over Kombu: Cafe Noir panels on Kombu read muddy at large sizes. */
+  --gg-panel: rgba(13, 17, 8, 0.32);
+
+  --gg-status-healthy: #7cc36b;
+  --gg-on-status-healthy: #17210f;
+  --gg-status-watch: #f0bc45;
+  --gg-on-status-watch: #2a1e05;
+  --gg-status-risk: #b3201f;                    /* maroon family, brighter for dark grounds */
+  --gg-on-status-risk: #ffffff;
+  --gg-status-critical: #f0695a;
+  --gg-on-status-critical: #2a0b07;
+
+  /* Café Noir and Kombu read as one color, so raised edges use Moss. */
+  --gg-raised-edge: 0 3px 0 var(--gg-moss-green);
+  --gg-card-edge: 0 4px 0 rgba(13, 17, 8, 0.45);
+  --gg-shadow-overlay: 0 8px 24px rgba(13, 17, 8, 0.5);
+}
+
+/*
+ * Field Desk theme (approved 2026-11-05): Organic Minimal + Modern Editorial.
+ * Every colour has one role; status colours report status only.
+ */
+[data-gg-theme="field"] {
+  /* Every value is a Green Guard Design System token (Bone theme); no other colours. */
+  /* Brand */
+  --gg-brand: var(--gg-kombu-green);
+  --gg-brand-2: var(--gg-cafe-noir);
+  /* Grounds: content sits on Bone; containers have no fill of their own */
+  --gg-surface: var(--gg-bone);                 /* surface */
+  --gg-surface-sunken: var(--gg-tan);           /* surface-sunken */
+  --gg-raised: var(--gg-bone);                  /* menus and bars that need an opaque ground */
+  --gg-map-ground: var(--gg-cafe-noir);         /* the map: a warm sunset brown */
+  /* Soft card fills: alphas of brand colours over Bone (an exception the user asked for) */
+  --gg-tint-leaf: rgba(136, 144, 99, 0.45);      /* Moss */
+  --gg-tint-soil: var(--gg-tan);                /* surface-sunken */
+  --gg-tint-weather: rgba(53, 64, 36, 0.07);     /* Kombu */
+  /* Text */
+  --gg-ink: var(--gg-kombu-green);              /* ink, 7.77:1 on Bone */
+  --gg-ink-strong: var(--gg-cafe-noir);         /* ink-strong */
+  --gg-ink-muted: rgba(53, 64, 36, 0.82);       /* ink-muted, on surface only */
+  /* Lines */
+  --gg-hairline: rgba(53, 64, 36, 0.28);
+  --gg-control-border: rgba(53, 64, 36, 0.7);
+  --gg-focus-ring: var(--gg-cafe-noir);
+  /* Action and marks */
+  --gg-accent: var(--gg-kombu-green);
+  --gg-accent-edge: var(--gg-moss-green);       /* the primary action's raised edge */
+  --gg-on-accent: var(--gg-bone);
+  --gg-mark: var(--gg-moss-green);
+  --gg-mark-outline: var(--gg-kombu-green);
+  --gg-highlight: var(--gg-moss-green);         /* marks only, never text */
+  --gg-botanic: var(--gg-moss-green);
+  --gg-info: var(--gg-kombu-green);
+  /* Status, functional only */
+  --gg-status-healthy: #2f6b3a;
+  --gg-on-status-healthy: #ffffff;
+  --gg-status-watch: #e5a823;
+  --gg-on-status-watch: #2a1e05;
+  --gg-status-risk: #8f1716;                    /* maroon, by the user's choice (was #e8742a) */
+  --gg-on-status-risk: #ffffff;
+  --gg-status-critical: #b3201f;
+  --gg-on-status-critical: #ffffff;
+  /* Depth: raised edges on cards; only overlays cast a shadow */
+  --gg-card-edge: 0 4px 0 var(--gg-control-border);
+  --gg-shadow-raised: var(--gg-card-edge);
+  --gg-shadow-overlay: 0 8px 24px rgba(53, 64, 36, 0.22);
+  --gg-radius-panel: 20px;                      /* radius-card */
+  --gg-radius-tile: 8px;                        /* radius-lg */
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -288,6 +1026,8 @@
   }
   html {
     @apply font-sans;
+    /* 17px at the browser default; a percentage keeps the visitor's own setting. */
+    font-size: 106.25%;
   }
   h1,
   h2,
@@ -296,5 +1036,153 @@
   h5,
   h6 {
     @apply font-heading font-bold;
+  }
+}
+
+/* Room the app's navigation takes (components/layout/app-nav): a rail down
+   the start edge on larger screens and the glass top bar. Pages that
+   fit the window subtract --app-bar-h; the shells pad by --app-rail-w. */
+:root {
+  --app-rail-w: 96px;
+  --app-bar-h: 64px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --app-rail-w: 0px;
+    --app-bar-h: 56px;
+  }
+}
+
+
+/* Night Glass (signed-in app, chosen 2026-11-16): one soft aurora behind every
+   page, frosted glass panels on it, and one colour per place in the app. */
+:root {
+  --ng-ground: #070d08;
+  --ng-aurora:
+    radial-gradient(42% 38% at 14% 4%, rgba(150, 210, 90, 0.26), transparent 70%),
+    radial-gradient(40% 36% at 94% 62%, rgba(40, 150, 110, 0.22), transparent 70%),
+    radial-gradient(34% 32% at 46% 108%, rgba(184, 233, 134, 0.14), transparent 70%);
+  --ng-glass: rgba(255, 255, 255, 0.065);
+  --ng-glass-2: rgba(255, 255, 255, 0.1);
+  --ng-edge: rgba(255, 255, 255, 0.15);
+  --ng-edge-strong: rgba(255, 255, 255, 0.24);
+  --ng-hi: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  --ng-blur: blur(18px) saturate(1.5);
+  --ng-accent: #b8e986;
+  --ng-high: #ff8f86;
+  --ng-moderate: #ffd27a;
+  --ng-low: #9be38f;
+
+  /* One hue per place: its icon, its active state, its quick action. */
+  --mod-home: #f1f5e9;
+  --mod-leaf: #b8e986;
+  --mod-soil: #f0b762;
+  --mod-weather: #7fc8f8;
+  --mod-farms: #8fe0c0;
+  --mod-history: #c9b6ff;
+  --mod-admin: #f1f5e9;
+}
+
+/* Phones: the glass stays, without the blur (it costs battery on low-end phones). */
+@media (max-width: 640px) {
+  :root {
+    --ng-blur: none;
+  }
+}
+
+/* Printing or saving a page as PDF (the report's "Download as PDF"): no app
+   navigation, a light page, dark text, every token on paper colours. */
+@media print {
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  [data-intel-page],
+  [data-intel-page] * {
+    --ink: #14200f;
+    --ink-2: #33402c;
+    --ink-3: #56624f;
+    --edge: #c9d3c0;
+    --edge-strong: #aab6a0;
+    --panel: #fff;
+    --ng-glass: #fff;
+    --ng-glass-2: #f4f7f0;
+    --ng-edge: #c9d3c0;
+    --ng-hi: none;
+    --ng-blur: none;
+    --background: #fff;
+    --foreground: #14200f;
+    --card: #fff;
+    --card-foreground: #14200f;
+    --muted: #f1f5ec;
+    --muted-foreground: #4a5643;
+    --border: #c9d3c0;
+    /* Darker result colours so they read on white paper. */
+    --accent: #2f6b1f;
+    --healthy: #2f7a2a;
+    --watch: #8a5a00;
+    --risk: #b3261e;
+    --critical: #b3261e;
+    --success-bg: #e8f5e9;
+    --success-border: #a5d6a7;
+    --success-text: #2e7d32;
+    --success-icon: #43a047;
+    --warning-bg: #fff8e1;
+    --warning-border: #e0b23c;
+    --warning-text: #8a5a00;
+    --warning-icon: #b98300;
+    --error-bg: #ffebee;
+    --error-border: #ef9a9a;
+    --error-text: #b3261e;
+    --error-icon: #d32f2f;
+    --info-bg: #e3f2fd;
+    --info-border: #90caf9;
+    --info-text: #1565c0;
+    --info-icon: #1e88e5;
+    --destructive: #b3261e;
+  }
+
+  [data-gg-theme] {
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  /* No room kept for the phone tab bar on paper. */
+  [data-gg-theme] > main {
+    padding: 0 !important;
+  }
+
+  [data-intel-page] {
+    /* Paper is as long as the report, not one screen tall. */
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #14200f !important;
+  }
+
+  :root {
+    --app-rail-w: 0px;
+    --app-bar-h: 0px;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}
+
+
+/* Phones: 16px root so rem-based text is a step smaller. */
+@media (max-width: 560px) {
+  html {
+    font-size: 100%;
   }
 }

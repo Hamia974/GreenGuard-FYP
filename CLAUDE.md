@@ -23,6 +23,8 @@ The system consists of three independent AI modules plus an application-level re
 • Module 3 – Weather Risk Assessment (local service, Open-Meteo)
 • Module 4 – Integrated Analysis Report (application layer — NOT an AI model)
 
+Plus the Health buddy: a backend agent (Groq) that checks each farm daily from the stored module results and sends alerts (docs/HEALTH_BUDDY.md). It reads module outputs; it never changes them.
+
 Each AI module performs a single responsibility and returns a standardized JSON response.
 
 The backend is responsible for orchestrating these modules and storing their outputs side by side as one analysis report. There is no Fusion model: the backend never combines results into a final diagnosis, combined confidence or recommendations.
@@ -191,29 +193,13 @@ The interface should feel premium.
 
 # Color Palette
 
-Primary
+The approved redesign (November 2026) uses the dark "Night Glass" look. Tokens live in `frontend/app/globals.css` (`--ng-*`) and `frontend/features/leaf-test/leaf-intel.module.css`:
 
-#101916
+Ground #070d08 · Text #eef2e6 · Accent #b8e986 · Glass panels rgba(255,255,255,0.065)
 
-Secondary
+Status: Low/healthy #9be38f · Moderate/watch #ffd27a · High/risk #ff8f86
 
-#355245
-
-Accent
-
-#648374
-
-Surface
-
-#AFC1B6
-
-Background
-
-#E3E5D8
-
-Follow this palette consistently.
-
-Never invent new primary colors.
+Use these tokens. Never invent new primary colors.
 
 ---
 
@@ -495,7 +481,6 @@ It must never attempt to recreate AI predictions.
 ---
 
 # AI Contract
-# AI Contract
 
 The AI team owns all machine learning models.
 
@@ -539,33 +524,17 @@ Handle errors gracefully.
 
 # Dashboard
 
-Dashboard must include
+The farmer's home page shows
 
-• Welcome Banner
+• Greeting and quick actions (Leaf test, Soil test, Weather)
 
-• Quick Scan
+• Farm map with each farm's status
 
-• Recent Predictions
+• Today's weather and risks for the selected farm
 
-• Weather Summary
+The Health buddy badge and notifications sit in the top bar on every page.
 
-• Recommendation Summary
-
-• Prediction History
-
-• Alerts
-
-• Notifications
-
-• Profile
-
-• Recent Activity
-
-• Soil Summary
-
-• Crop Recommendation Summary
-
-• Disease Statistics
+There are no cross-module recommendations (no Fusion).
 
 ---
 # AI Communication Flow

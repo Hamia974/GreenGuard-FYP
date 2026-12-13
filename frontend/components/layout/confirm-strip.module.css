@@ -1,0 +1,44 @@
+/* Delete confirmation inside a list row, on the night ground. */
+.strip {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(224 103 93 / 0.12);
+  color: #f0a198;
+  font-size: 14px;
+}
+
+.strip span {
+  flex: 1 1 160px;
+}
+
+.danger,
+.ghost {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: 600 14px/1 var(--font-dm-sans), var(--font-urdu), sans-serif;
+  cursor: pointer;
+}
+
+.danger {
+  border: 0;
+  background: #e0675d;
+  color: #fff;
+}
+
+.ghost {
+  border: 1px solid rgb(214 226 190 / 0.26);
+  background: none;
+  color: #eef2e6;
+}
+
+.danger:disabled,
+.ghost:disabled {
+  opacity: 0.6;
+}

@@ -10,15 +10,22 @@
     "to": "تاریخ تک"
   },
   "card": {
-    "moduleLabel": "بیماری کی تشخیص (ماڈیول 1)",
-    "confidenceBadge": "{value}٪ · {level}",
-    "confidenceLevels": {
-      "veryHigh": "بہت زیادہ",
-      "high": "زیادہ",
-      "medium": "درمیانہ",
-      "low": "کم"
+    "confirmDelete": "کیا یہ تجزیہ حذف کرنا ہے؟"
+  },
+  "page": {
+    "status": {
+      "healthy": "صحت مند",
+      "diseased": "بیماری ملی",
+      "uncertain": "تصویر واضح نہیں"
     },
-    "confirmDelete": "کیا یہ تجزیہ حذف کرنا ہے؟",
-    "viewReport": "رپورٹ دیکھیں"
+    "sure": "{value}% یقین",
+    "open": "رپورٹ کھولیں",
+    "delete": "یہ ٹیسٹ حذف کریں",
+    "listLabel": "آپ کے پتے کے ٹیسٹ",
+    "pages": "صفحات",
+    "loadErrorTitle": "تاریخ نہیں کھل سکی",
+    "tryAgain": "دوبارہ کوشش کریں",
+    "noMatchTitle": "کوئی ٹیسٹ نہیں ملا",
+    "noMatchText": "دوسرے الفاظ یا تاریخیں آزمائیں۔"
   }
 }

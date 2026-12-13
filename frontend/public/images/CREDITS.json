@@ -301,5 +301,13 @@
     "license": "CC0 1.0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "author": "Plant pests and diseases"
+  },
+  {
+    "category": "landing",
+    "slug": "hero_video",
+    "filename": "../videos/farm-drone-1080.mp4",
+    "source_url": "https://www.pexels.com/video/6967152/",
+    "license": "Pexels License",
+    "author": "Zlatin Georgiev"
   }
 ]

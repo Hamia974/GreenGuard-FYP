@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Mail } from "lucide-react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,7 +17,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { PasswordInput } from "@/features/auth/components/password-input";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
-import { useAuth } from "@/providers/auth-provider";
+import { REDIRECT_PARAM } from "@/features/auth/lib/safe-redirect";
+import { NotAdminError, useAuth } from "@/providers/auth-provider";
 
 export function LoginForm() {
   const t = useTranslations("auth");
@@ -25,6 +26,20 @@ export function LoginForm() {
   const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
+  // "Sign in as admin": ticked when the page was opened for the admin side (?next=/admin).
+  const [asAdmin, setAsAdmin] = useState(false);
+  useEffect(() => {
+    setAsAdmin(new URLSearchParams(window.location.search).get(REDIRECT_PARAM) === "/admin");
+  }, []);
+
+  /** Where to go after signing in follows the box: the Admin Dashboard, or the farmer home. */
+  const chooseAdmin = (checked: boolean) => {
+    setAsAdmin(checked);
+    const url = new URL(window.location.href);
+    if (checked) url.searchParams.set(REDIRECT_PARAM, "/admin");
+    else if (url.searchParams.get(REDIRECT_PARAM) === "/admin") url.searchParams.delete(REDIRECT_PARAM);
+    window.history.replaceState(null, "", url);
+  };
 
   const {
     register,
@@ -41,15 +56,18 @@ export function LoginForm() {
   const onSubmit = async (values: LoginFormValues) => {
     setFormError(null);
     try {
-      await login({
-        email: values.email,
-        password: values.password,
-        rememberMe: values.rememberMe,
-      });
+      await login(
+        {
+          email: values.email,
+          password: values.password,
+          rememberMe: values.rememberMe,
+        },
+        { asAdmin }
+      );
       // (auth)/layout.tsx redirects to the validated ?next= destination.
       setIsRedirecting(true);
     } catch (error) {
-      setFormError(parseApiError(error).message);
+      setFormError(error instanceof NotAdminError ? t("login.notAdmin") : parseApiError(error).message);
     }
   };
 
@@ -62,27 +80,25 @@ export function LoginForm() {
         </Alert>
       )}
 
-      <div className="flex flex-col gap-1.5">
+      <div className="auth-field">
         <Label htmlFor="email">{t("fields.email")}</Label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute top-1/2 start-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder={t("fields.emailPlaceholder")}
-            aria-invalid={!!errors.email}
-            className="h-11 rounded-[var(--radius-input)] ps-8.5"
-            disabled={isSubmitting}
-            {...register("email")}
-          />
-        </div>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder={t("fields.emailPlaceholder")}
+          aria-invalid={!!errors.email}
+          className="h-11 rounded-[var(--radius-input)]"
+          disabled={isSubmitting}
+          {...register("email")}
+        />
         <FieldError message={errors.email?.message} />
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="auth-field">
         <Label htmlFor="password">{t("fields.password")}</Label>
         <PasswordInput
+          showIcon={false}
           id="password"
           autoComplete="current-password"
           placeholder={t("fields.passwordPlaceholder")}
@@ -117,10 +133,21 @@ export function LoginForm() {
         </Link>
       </div>
 
+      <Label htmlFor="asAdmin" className="auth-admin font-normal">
+        <Checkbox
+          id="asAdmin"
+          disabled={isSubmitting}
+          checked={asAdmin}
+          onCheckedChange={(value) => chooseAdmin(value === true)}
+        />
+        <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+        {t("login.asAdmin")}
+      </Label>
+
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="h-[52px] rounded-2xl text-base font-semibold shadow-[var(--shadow-color-sm)] transition-transform hover:-translate-y-0.5 hover:shadow-[var(--shadow-color-hover)]"
+        className="auth-submit"
       >
         {isSubmitting ? (
           <>

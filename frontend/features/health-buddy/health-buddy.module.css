@@ -1,0 +1,387 @@
+/* Health buddy · the farmer's page, on one screen. The agent at work (no box behind it)
+   while it checks; once done, what it said and the graph take its place. Under both: when
+   it runs, Check now and alerts. Sits inside the leaf test's .page and uses its tokens. */
+
+.page {
+  grid-template-columns: minmax(0, 1fr);
+  /* The agent's working colours: mustard while calling, sage green when answered. */
+  --buddy-call: #d9a440;
+  --buddy-done: #9cc26e;
+}
+
+/* ---------- first screen ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  /* The rest of the first screen under the header and title. */
+  height: clamp(540px, calc(100dvh - 150px), 920px);
+}
+
+/* The agent or its answer takes whatever height is left. */
+.screen {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  animation: swapIn 0.35s ease-out;
+}
+
+/* The drawing keeps its shape. */
+.stageWrap {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 1100px;
+  min-height: 0;
+  container-type: size;
+}
+
+.stageWrap > * {
+  width: min(100cqw, 100cqh * 760 / 460);
+}
+
+.heroFoot {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 760px);
+  text-align: center;
+}
+
+/* When it runs, in plain words. */
+.schedule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font: 600 16px/1.4 var(--ui);
+  text-wrap: balance;
+}
+
+.schedule svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--buddy-done);
+}
+
+/* Swap between the agent and its answer, and Check now. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  margin-top: 4px;
+}
+
+.controls > button {
+  min-height: 44px;
+}
+
+.controls > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 14px/1.4 var(--ui);
+  text-decoration: underline;
+  text-decoration-color: var(--buddy-done);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.toggle svg {
+  width: 18px;
+  height: 18px;
+  color: var(--buddy-done);
+}
+
+/* ---------- once checked: one card, the verdict beside the graph ---------- */
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: stretch;
+  min-height: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--ng-hi);
+  -webkit-backdrop-filter: var(--ng-blur);
+  backdrop-filter: var(--ng-blur);
+}
+
+.report > section {
+  padding: 24px 26px;
+}
+
+/* A hairline between the two halves. */
+.report > section:last-child {
+  border-inline-start: 1px solid var(--edge);
+}
+
+/* What it makes of the farm; the status dot carries the colour. */
+.verdict {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: 0;
+  --tone: var(--ink-3);
+}
+
+.verdict[data-health="needs_look"] {
+  --tone: var(--watch);
+}
+
+.verdict[data-health="clear"] {
+  --tone: var(--healthy);
+}
+
+.farm {
+  margin: 0;
+  color: var(--ink-3);
+  font: 600 13px/1.3 var(--ui);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--tone);
+  font: 600 clamp(24px, 2.2vw, 30px)/1.1 var(--display);
+}
+
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 18%, transparent);
+}
+
+.message {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 15px/1.5 var(--ui);
+}
+
+.message p {
+  margin: 0;
+}
+
+.headline {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.actions a,
+.actions button {
+  min-height: 44px;
+}
+
+.actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.nextText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font: 600 15px/1.4 var(--ui);
+}
+
+.nextText svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.when {
+  margin: 0;
+  color: var(--ink-3);
+  font: 500 13px/1.45 var(--ui);
+}
+
+/* Whether alerts reach this device, with the switch. */
+.alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--ink-3);
+  font: 500 13px/1.45 var(--ui);
+}
+
+.alerts p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.alerts svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.alerts[data-state="on"] p {
+  color: var(--buddy-done);
+}
+
+.alerts[data-state="blocked"] p {
+  color: var(--watch);
+}
+
+.alerts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 13px/1.4 var(--ui);
+  text-decoration: underline;
+  text-decoration-color: var(--buddy-done);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.alerts button:disabled {
+  opacity: 0.6;
+}
+
+.alerts span {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+
+/* ---------- states ---------- */
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(224 103 93 / 0.45);
+  border-radius: var(--r-inner);
+  background: rgb(224 103 93 / 0.12);
+  color: #f0a198;
+  font: 500 13px/1.45 var(--ui);
+}
+
+.skeleton {
+  width: 100%;
+  min-height: 420px;
+  border-radius: var(--r-card);
+  background: linear-gradient(90deg, rgba(238, 242, 230, 0.05), rgba(238, 242, 230, 0.12), rgba(238, 242, 230, 0.05));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 760px;
+  padding: 24px;
+  border: 1px dashed var(--edge-strong);
+  border-radius: var(--r-card);
+  color: var(--ink-2);
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* Smaller screens: the drawing a fixed size, the report in one column. */
+@media (max-width: 1099px) {
+  .hero {
+    height: auto;
+  }
+
+  .screen {
+    flex: none;
+  }
+
+  .stageWrap {
+    height: min(420px, 62vw);
+  }
+
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report > section:last-child {
+    min-height: 340px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--edge);
+  }
+}
+
+@media (max-width: 560px) {
+  .report > section {
+    padding: 18px 16px;
+  }
+
+  /* Keep the clock beside the first word when the line wraps. */
+  .schedule {
+    display: block;
+    font-size: 15px;
+  }
+
+  .schedule svg {
+    display: inline;
+    margin-inline-end: 6px;
+    vertical-align: -3px;
+  }
+
+  .controls > .toggle + button {
+    width: 100%;
+  }
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .screen {
+    animation: none;
+  }
+}

@@ -10,8 +10,11 @@ import {
   fetchAdminUserDetail,
   fetchAdminUsers,
   fetchAiMonitoring,
+  fetchAllAdminPredictions,
+  fetchAllAdminUsers,
   fetchPlatformStatistics,
   fetchSystemHealth,
+  updateAdminUserRole,
   updateAdminUserStatus,
 } from "./api";
 import type {
@@ -62,6 +65,18 @@ export function useUpdateAdminUserStatus() {
   });
 }
 
+export function useUpdateAdminUserRole() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, role }: { userId: string; role: "Farmer" | "Admin" }) =>
+      updateAdminUserRole(userId, role),
+    onSuccess: (_data, { userId }) => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: adminUserDetailQueryKey(userId) });
+    },
+  });
+}
+
 export function useDeleteAdminUser() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -103,4 +118,14 @@ export function useSystemHealth() {
 
 export function usePlatformStatistics() {
   return useQuery({ queryKey: adminStatisticsQueryKey, queryFn: fetchPlatformStatistics });
+}
+
+/** Every leaf test, for the overview's trends (under the "predictions" key, so deletes refresh it). */
+export function useAllAdminPredictions() {
+  return useQuery({ queryKey: ["admin", "predictions", "all"], queryFn: fetchAllAdminPredictions });
+}
+
+/** Every user account, for the overview's counts (under the "users" key, so changes refresh it). */
+export function useAllAdminUsers() {
+  return useQuery({ queryKey: ["admin", "users", "all"], queryFn: fetchAllAdminUsers });
 }

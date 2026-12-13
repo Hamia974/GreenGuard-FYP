@@ -1,0 +1,121 @@
+{
+  "title": "Health buddy",
+  "noFarms": "Add a farm first, then the Health buddy can check it.",
+  "addFarm": "Add a farm",
+  "health": {
+    "needs_look": "Needs a look",
+    "clear": "All clear",
+    "not_checked": "Not checked yet"
+  },
+  "clearText": "Nothing in the weather, soil or leaf tests needs your attention.",
+  "notCheckedText": "This farm hasn't been checked yet. Press Check now, or it will be checked tomorrow morning.",
+  "checked": "Checked {when}",
+  "notCheckedShort": "Not checked yet",
+  "next": "next check {when}",
+  "checkNow": "Check now",
+  "checking": "Checking…",
+  "failed": "The last check couldn't finish. Please try again later.",
+  "step": {
+    "leaf_test": "Start a leaf test",
+    "new_photo": "Take a new leaf photo",
+    "soil_test": "Start a soil test",
+    "inspect_crop": "Look closely at the crop",
+    "agri_officer": "Talk to your agriculture officer"
+  },
+  "progress": {
+    "title": "Checking your farm…",
+    "weather": "Looking at the weather",
+    "soil": "Reading your soil test",
+    "leaf": "Reading your leaf tests",
+    "deciding": "Deciding if anything needs a look"
+  },
+  "risks": {
+    "fungal": "Fungal",
+    "heat": "Heat",
+    "drought": "Drought",
+    "level": {
+      "Low": "Low",
+      "Moderate": "Moderate",
+      "High": "High"
+    }
+  },
+  "badge": {
+    "name": "Health buddy",
+    "watching": "Watching {count, plural, =1 {1 farm} other {# farms}}",
+    "checking": "Checking…",
+    "needsLook": "{count, plural, =1 {1 farm needs a look} other {# farms need a look}}"
+  },
+  "chart": {
+    "title": "What it has seen",
+    "tabs": {
+      "soil": "Soil",
+      "weather": "Weather",
+      "disease": "Disease"
+    },
+    "sub": {
+      "soil": "Soil health from each soil test, out of 100",
+      "weather": "Risk the weather module predicted at each check",
+      "disease": "Result of each leaf test"
+    },
+    "band": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "poor": "Poor"
+    },
+    "outcome": {
+      "healthy": "Healthy",
+      "could_not_tell": "Unclear",
+      "disease_found": "Disease found"
+    },
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "forecast": "Forecast",
+    "justRead": "Just read",
+    "one": {
+      "soil": "One soil test so far. Each new test adds a point.",
+      "weather": "One check so far. A new point is added after every morning check.",
+      "disease": "One leaf test so far. Each new test adds a point."
+    },
+    "empty": {
+      "soil": "No soil tests yet.",
+      "weather": "The graph fills in after the first check.",
+      "disease": "No leaf tests yet."
+    },
+    "start": {
+      "soil": "Start a soil test",
+      "disease": "Start a leaf test"
+    },
+    "table": "Chart data",
+    "risks": {
+      "fungal": "Fungal disease",
+      "heat": "Heat stress",
+      "drought": "Drought"
+    },
+    "level": {
+      "Low": "Low risk",
+      "Moderate": "Moderate",
+      "High": "High risk"
+    }
+  },
+  "tools": {
+    "last": "Last check · {when}",
+    "calling": "Fetching…",
+    "names": {
+      "list_farms": "Your farms",
+      "get_recent_alerts": "Past alerts",
+      "get_weather": "Weather",
+      "get_latest_soil_test": "Soil test",
+      "get_latest_leaf_tests": "Leaf tests",
+      "send_alert": "Send alert"
+    }
+  },
+  "stage": {
+    "onDuty": "On duty",
+    "thinking": "Thinking…",
+    "calling": "Calling {tool}"
+  },
+  "cooldown": "This farm was checked a few minutes ago. You can check it again in {minutes, plural, =1 {1 minute} other {# minutes}}.",
+  "schedule": "Checks your farm every day at {time} and alerts you if something needs a look.",
+  "showReport": "See what it found",
+  "showAgent": "Watch the agent"
+}

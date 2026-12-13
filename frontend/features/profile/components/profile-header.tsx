@@ -21,7 +21,7 @@ export function ProfileHeader({ profile }: { profile: UserProfile }) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-start">
-        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-2xl font-semibold text-primary">
+        <div className="flex size-16 sm:size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xl font-semibold sm:text-2xl text-primary">
           {profile.profileImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -35,9 +35,9 @@ export function ProfileHeader({ profile }: { profile: UserProfile }) {
         </div>
 
         <div className="flex flex-1 flex-col gap-1.5">
-          <h1 className="font-heading text-2xl font-bold text-foreground">
+          <h2 className="font-heading text-xl font-bold sm:text-2xl text-foreground">
             {profile.fullName}
-          </h1>
+          </h2>
           <p className="text-sm text-muted-foreground">{profile.email}</p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">

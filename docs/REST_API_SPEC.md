@@ -4530,6 +4530,50 @@ The backend should maintain logs for:
 
 ---
 
+# 17A. Health Buddy and Phone Alerts
+
+Added December 2026. Details: `docs/HEALTH_BUDDY.md`. All endpoints need a signed-in user; the `admin/` ones need the Admin role. Responses use the usual `{success, message, data}` envelope.
+
+## Farmer
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/v1/health-buddy/?farm_id=` | Status for one of the user's farms (the first farm if `farm_id` is left out) |
+| `GET /api/v1/health-buddy/summary/` | Top-bar badge: `farms`, `needs_look`, `checking`, `last_check_at`, `next_check_at` |
+| `POST /api/v1/health-buddy/check/` | Body `{"farm_id"}`. Starts a live check of that farm and returns `202 {run_id}` |
+| `GET /api/v1/health-buddy/runs/{run_id}/?farm_id=` | Step-by-step timeline of one check |
+
+`GET /health-buddy/` returns `data`:
+- `agent`: `{state: "operational" | "processing" | "unavailable", reason}`
+- `next_check_at`: the next daily 7:00 AM check
+- `farms`: `[{farm_id, farm_name}]`
+- `farm`: `farm_id`, `farm_name`, `health` (`clear` / `needs_look` / `not_checked`), `last_check_at`, `observation` (`title`, `message`, `noticed`, `why`, `next_step`, `sent_at`), `alerts`, `soil`, `leaf`, `latest_run`, `live` (`{run_id, thinking, calls: [{tool, at, state, answer}]}`) and `trends` (`weather`, `forecast`, `soil`, `leaf`, `suggestions`, `watch`)
+
+`POST /health-buddy/check/` errors:
+- `400`: not one of the user's farms
+- `409`: a run is already in progress
+- `429`: the farm was checked in the last 10 minutes. `data.retry_in_seconds` and a `Retry-After` header say how long to wait.
+
+## Phone alerts (web push)
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/v1/notifications/push/key/` | `{enabled, public_key, devices}`: the VAPID public key the browser subscribes with |
+| `POST /api/v1/notifications/push/subscribe/` | Body: the browser's `PushSubscription` JSON (`endpoint`, `keys.p256dh`, `keys.auth`). Saves it for the current user; an existing endpoint moves to this user. `201` |
+| `DELETE /api/v1/notifications/push/subscribe/` | Body `{"endpoint"}`. Removes that device |
+| `POST /api/v1/notifications/push/test/` | Sends a test alert to the user's own devices |
+
+## Admin
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/v1/admin/health-buddy/runs/` | Recent runs (`runs`) and whether one is `running` |
+| `POST /api/v1/admin/health-buddy/runs/` | Body `{"dry_run": true, "farm_id": optional}`. Starts a run, `202 {run_id}`; `409` if one is running |
+| `GET /api/v1/admin/health-buddy/runs/{run_id}/` | Full event log of a run |
+| `PUT /api/v1/admin/users/{user_id}/role/` | Body `{"role": "Admin" | "Farmer"}`. An admin cannot remove their own admin role |
+
+---
+
 # 18. API Best Practices
 
 • Keep endpoints RESTful.
@@ -4994,6 +5038,26 @@ PUT /api/v1/notifications/{notification_id}/read/
 
 DELETE /api/v1/notifications/{notification_id}/
 
+GET /api/v1/notifications/push/key/
+
+POST /api/v1/notifications/push/subscribe/
+
+DELETE /api/v1/notifications/push/subscribe/
+
+POST /api/v1/notifications/push/test/
+
+---
+
+## Health Buddy
+
+GET /api/v1/health-buddy/
+
+GET /api/v1/health-buddy/summary/
+
+POST /api/v1/health-buddy/check/
+
+GET /api/v1/health-buddy/runs/{run_id}/
+
 ---
 
 ## Admin
@@ -5017,6 +5081,14 @@ GET /api/v1/admin/ai-monitoring/
 GET /api/v1/admin/system-health/
 
 GET /api/v1/admin/statistics/
+
+PUT /api/v1/admin/users/{user_id}/role/
+
+GET /api/v1/admin/health-buddy/runs/
+
+POST /api/v1/admin/health-buddy/runs/
+
+GET /api/v1/admin/health-buddy/runs/{run_id}/
 
 ---
 

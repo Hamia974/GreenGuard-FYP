@@ -12,7 +12,10 @@ import {
 export const dashboardOverviewQueryKey = ["dashboard", "overview"] as const;
 export const dashboardWeatherQueryKey = (farmId?: string) =>
   ["dashboard", "weather", farmId ?? null] as const;
-export const dashboardRecommendationsQueryKey = ["dashboard", "recommendations"] as const;
+export const dashboardRecommendationsQueryKey = [
+  "dashboard",
+  "recommendations",
+] as const;
 export const dashboardRecentPredictionsQueryKey = (limit: number) =>
   ["dashboard", "recent-predictions", limit] as const;
 

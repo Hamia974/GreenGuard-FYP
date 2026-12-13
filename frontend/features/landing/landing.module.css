@@ -1,0 +1,2093 @@
+/*
+ * Landing page on the app's Night Glass ground: the sunset video hero, the
+ * four questions, three steps, Health buddy at work, crops, screens, research,
+ * results, questions, a last call and the team. Sections share one column (.wrap).
+ */
+.root {
+  --bg: #070d08;
+  --panel: rgb(255 255 255 / 0.05);
+  --edge: rgb(255 255 255 / 0.12);
+  --edge-2: rgb(255 255 255 / 0.22);
+  --ink: #eef2e6;
+  --ink-2: rgb(238 242 230 / 0.74);
+  --ink-3: rgb(238 242 230 / 0.56);
+  --accent: #b8e986;
+  --on-accent: #0d1a08;
+  --leaf: #b8e986;
+  --soil: #f0b762;
+  --weather: #7fc8f8;
+  --heart: #ff8f86;
+  --base: rgb(238 242 230 / 0.34);
+  --far: rgb(238 242 230 / 0.16);
+  --display: var(--font-sora), var(--font-urdu), sans-serif;
+  --text: var(--font-dm-sans), var(--font-urdu), sans-serif;
+  --mono: var(--font-jetbrains-mono), monospace;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--text);
+}
+
+:global(html):has(.root) {
+  scroll-padding-top: 84px;
+}
+
+.root svg {
+  flex: none;
+  stroke-width: 1.75;
+}
+
+.wrap {
+  /* Same side gutter as the nav, so content lines up with the logo. */
+  width: min(1400px, 100% - clamp(32px, 6vw, 80px));
+  margin-inline: auto;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font: 500 12px/16px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.h2 {
+  margin: 0;
+  font: 600 clamp(24px, 2.8vw, 34px) / 1.15 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.small {
+  margin: 14px 0 0;
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 30px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 15px/1 var(--text);
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btnGlass {
+  border-color: var(--edge-2);
+  background: rgb(10 14 8 / 0.45);
+  color: var(--ink);
+  backdrop-filter: blur(12px);
+}
+
+.btnSmall {
+  min-height: 34px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+
+.btn:focus-visible,
+.login:focus-visible,
+.navLinks a:focus-visible,
+.footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- top bar ---------- */
+.navWrap {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: linear-gradient(rgb(7 13 8 / 0.7), rgb(7 13 8 / 0));
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 72px;
+  padding-left: max(clamp(16px, 3vw, 40px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 3vw, 40px), env(safe-area-inset-right, 0px));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font: 600 18px/1 var(--display);
+  text-decoration: none;
+}
+
+.brand img {
+  width: 30px;
+  height: auto;
+}
+
+.login {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.login:hover {
+  color: var(--ink);
+}
+
+.navLinks {
+  display: flex;
+  gap: 22px;
+  margin-inline-start: auto;
+}
+
+.navLinks a {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Six links need room; below that the page scrolls on its own. */
+@media (max-width: 1180px) {
+  .navLinks {
+    display: none;
+  }
+
+  .tools {
+    margin-inline-start: auto;
+  }
+}
+
+.navLinks a:hover {
+  color: var(--ink);
+}
+
+.tools {
+  /* The language switch: see-through over the video, light text. */
+  --background: transparent;
+  --border: rgb(255 255 255 / 0.24);
+  --muted: rgb(255 255 255 / 0.1);
+  --muted-foreground: var(--ink-2);
+  --foreground: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- 1. hero ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 100svh;
+  padding: 120px 0 clamp(56px, 10vh, 110px);
+  isolation: isolate;
+}
+
+.heroMedia {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroMedia > div {
+  position: absolute;
+  inset: 0;
+}
+
+/* The video itself, warmed and slightly dimmed. */
+.stage {
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.06);
+  filter: saturate(1.12) contrast(1.08) brightness(0.8) sepia(0.18);
+}
+
+.stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 900ms linear;
+}
+
+/* Sunset sky: dusk at the top, orange at the horizon, earth below. */
+.sky {
+  background: linear-gradient(180deg, #2e2a3c 0%, #a24c34 12%, #ff9a4c 24%, #e9a46a 27%, #8d7a5a 45%, #4b4a3a 100%);
+  mix-blend-mode: multiply;
+}
+
+/* The sun half sunk behind the treeline, its glow spread wide along the sky. */
+.sun {
+  background:
+    radial-gradient(circle clamp(54px, 6vw, 96px) at 50% 26%, #fff7e0 0%, #ffe6a8 46%, #ffc472 62%, rgb(255 150 60 / 0.55) 76%, rgb(255 120 40 / 0) 100%),
+    radial-gradient(ellipse 34% 30% at 50% 26%, rgb(255 175 85 / 0.6) 0%, rgb(255 125 50 / 0.2) 55%, rgb(255 90 30 / 0) 100%),
+    radial-gradient(ellipse 90% 22% at 50% 26%, rgb(255 140 60 / 0.38) 0%, rgb(255 100 40 / 0) 100%);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(180deg, #000 0%, #000 24.6%, transparent 26.2%);
+}
+
+/* The last light: a bright line on the horizon and warmth on the nearest fields. */
+.glare {
+  background:
+    radial-gradient(ellipse 58% 2.4% at 50% 25.6%, rgb(255 228 165 / 0.85) 0%, rgb(255 170 90 / 0.3) 50%, rgb(255 140 60 / 0) 100%),
+    radial-gradient(ellipse 46% 18% at 50% 27%, rgb(255 150 70 / 0.3) 0%, rgb(255 120 50 / 0.1) 50%, rgb(255 100 40 / 0) 100%);
+  mix-blend-mode: screen;
+}
+
+/* Keeps the words readable and blends into the page below. */
+.veil {
+  background:
+    linear-gradient(to top, var(--bg) 0%, rgb(7 13 8 / 0.6) 30%, rgb(7 13 8 / 0) 62%),
+    linear-gradient(to right, rgb(7 13 8 / 0.5), transparent 60%);
+}
+
+.veil:dir(rtl) {
+  background:
+    linear-gradient(to top, var(--bg) 0%, rgb(7 13 8 / 0.6) 30%, rgb(7 13 8 / 0) 62%),
+    linear-gradient(to left, rgb(7 13 8 / 0.5), transparent 60%);
+}
+
+/* Logo and name above the punchline. */
+.heroBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+  color: var(--ink);
+  font: 600 clamp(24px, 2.6vw, 32px) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.heroBrand img {
+  width: clamp(44px, 4.4vw, 58px);
+  height: auto;
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.5));
+}
+
+.heroCopy {
+  max-width: 1160px;
+}
+
+.title {
+  max-width: 14ch;
+  margin: 0;
+  font: 600 clamp(34px, 5.2vw, 62px) / 1.05 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  color: var(--ink-2);
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* ---------- one ground under every section ---------- */
+.root {
+  --dir: 1;
+}
+
+.root:dir(rtl) {
+  --dir: -1;
+}
+
+/* Soft glows that drift as the page scrolls, so sections melt together. */
+.root::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(28% 24% at 22% 34%, rgb(150 210 90 / 0.09), transparent 70%),
+    radial-gradient(26% 22% at 78% 62%, rgb(127 200 248 / 0.06), transparent 70%),
+    radial-gradient(22% 20% at 64% 28%, rgb(255 143 134 / 0.05), transparent 70%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero {
+  overflow: clip;
+}
+
+/* ---------- shared section parts ---------- */
+/* Every section fills the screen. */
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding-block: clamp(64px, 8vw, 128px);
+}
+
+/* A faint rule between sections, so the end of one never reads as the start of the next. */
+.section + .section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(238 242 230 / 0.1) 20%, rgb(238 242 230 / 0.1) 80%, transparent);
+}
+
+
+
+.center {
+  text-align: center;
+}
+
+.h3 {
+  margin: 0;
+  font: 600 clamp(22px, 2.4vw, 28px) / 1.2 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.h3 em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.card {
+  margin-block: 20px;
+  padding: clamp(20px, 3.2vw, 36px);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.01) 65%);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- what can it do for you ---------- */
+/* Four tall photo cards set at different heights; each carries a big word
+   across its lower edge, with the question and answer beneath. */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 3.4vw, 48px);
+  align-items: start;
+  width: min(100%, 1240px);
+  margin: 56px auto 0;
+  padding: 0 0 40px;
+  list-style: none;
+}
+
+.qCard[data-i="2"] {
+  margin-top: -32px;
+}
+
+.qCard[data-i="3"] {
+  margin-top: 40px;
+}
+
+.question {
+  --c: var(--leaf);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.question[data-tone="soil"] {
+  --c: var(--soil);
+}
+
+.question[data-tone="weather"] {
+  --c: var(--weather);
+}
+
+.question[data-tone="buddy"] {
+  --c: var(--heart);
+}
+
+.qPhoto {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.qFrame {
+  display: block;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #121a13;
+  box-shadow: 0 40px 60px -36px rgb(0 0 0 / 0.9);
+}
+
+.qFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.55) brightness(0.72);
+  transition:
+    filter 600ms ease,
+    transform 900ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.question:hover .qFrame img,
+.question:focus-visible .qFrame img {
+  filter: saturate(1.05) brightness(0.95);
+  transform: scale(1.06);
+}
+
+/* A small index and the service's colour in the corner. */
+.qNo {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(238 242 230 / 0.86);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.qNo::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+}
+
+/* Buddy's card: the morning alert, as it lands on a phone. */
+.qAlert {
+  position: absolute;
+  top: 32px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 9px 10px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 12px;
+  background: rgb(10 18 11 / 0.72);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.7);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: start;
+  transition: translate 500ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.qAlert > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.qAlert > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.qAlert small {
+  color: var(--ink-3);
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.02em;
+}
+
+.question:hover .qAlert,
+.question:focus-visible .qAlert {
+  translate: 0 -3px;
+}
+
+.qWord {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  color: rgb(238 242 230 / 0.82);
+  font: 600 clamp(26px, 3.2vw, 42px) / 1 var(--display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-shadow: 0 8px 30px rgb(0 0 0 / 0.6);
+  transform: translate(-50%, 45%);
+  transition: color 400ms ease;
+}
+
+/* Urdu letters join; spacing would break them apart. */
+.qWord:dir(rtl) {
+  letter-spacing: normal;
+}
+
+.question:hover .qWord,
+.question:focus-visible .qWord {
+  color: var(--c);
+}
+
+.question b {
+  margin-top: 34px;
+  font: 600 16px/1.3 var(--display);
+  text-wrap: balance;
+}
+
+.qText {
+  margin-top: 6px;
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: color 400ms ease;
+}
+
+.question:hover .qText,
+.question:focus-visible .qText {
+  color: var(--ink-2);
+}
+
+.question:focus-visible,
+.faq summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* The vision under the cards: a small label, then the statement in a serif
+   whose words light up as it scrolls in. */
+.vision {
+  text-align: center;
+}
+
+.vision .eyebrow {
+  margin-bottom: 18px;
+}
+
+.about {
+  max-width: 1040px;
+  margin: 0 auto;
+  color: var(--ink);
+  font: 400 clamp(24px, 3vw, 44px) / 1.3 var(--font-instrument-serif), var(--font-urdu), serif;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+  view-timeline: --about block;
+}
+
+.about:dir(rtl) {
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 2.1;
+  letter-spacing: normal;
+}
+
+.aboutStrong {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.aboutStrong:dir(rtl) {
+  font-style: normal;
+}
+
+/* ---------- how it works: a hub and the steps along a curve ---------- */
+.orbit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 820px);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.orbitHub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(420px, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.orbitRings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbitRings circle,
+.orbitRings rect {
+  fill: none;
+  stroke: rgb(238 242 230 / 0.28);
+  stroke-width: 1;
+}
+
+.orbitRings .ringFaint {
+  stroke: rgb(238 242 230 / 0.1);
+}
+
+.orbitRings .ringDot {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.orbitRings .ringDotSoft {
+  fill: rgb(238 242 230 / 0.3);
+  stroke: none;
+}
+
+.ringSlow,
+.ringFast {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+/* A dot on the ring that turns to face the lit step. */
+.orbitArm {
+  position: absolute;
+  inset: 0;
+  rotate: var(--ang);
+  transition: rotate 700ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.orbitArm:dir(rtl) {
+  rotate: calc(var(--ang) * -1);
+  scale: -1 1;
+}
+
+.orbitArm i {
+  position: absolute;
+  top: 50%;
+  right: calc(50% - 41.2%);
+  width: 12px;
+  height: 12px;
+  margin: -6px -6px 0 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 16px var(--accent);
+}
+
+.orbitCore {
+  display: grid;
+  place-items: center;
+  width: 64%;
+  aspect-ratio: 1;
+  padding: 18px;
+  border: 1px solid rgb(184 233 134 / 0.3);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 35%, rgb(184 233 134 / 0.16), transparent 70%),
+    #0c160d;
+  box-shadow: 0 30px 80px -30px rgb(150 210 90 / 0.35);
+  text-align: center;
+}
+
+.orbitCore h2 {
+  margin: 0;
+  font: 600 clamp(20px, 2.1vw, 26px) / 1.2 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* The steps: each icon sits on the curve, label outside, words inside. */
+.orbitList {
+  position: relative;
+  height: 480px;
+}
+
+.orbitCurve {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 110px;
+  overflow: visible;
+}
+
+.orbitCurve:dir(rtl) {
+  scale: -1 1;
+}
+
+.orbitCurve path {
+  fill: none;
+  stroke: rgb(238 242 230 / 0.3);
+  stroke-width: 1;
+}
+
+.orbitCurve circle {
+  fill: rgb(238 242 230 / 0.5);
+}
+
+.orbitList ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orbitStep {
+  position: absolute;
+  top: var(--y);
+  inset-inline-start: var(--x);
+  inset-inline-end: 0;
+  translate: 0 -20px;
+}
+
+.orbitStep button {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.orbitStep button:focus-visible {
+  border-radius: 12px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.orbitLabel {
+  flex: none;
+  width: 76px;
+  padding-top: 12px;
+  color: var(--ink-3);
+  font: 500 12px/16px var(--mono);
+  letter-spacing: 0.08em;
+  text-align: end;
+  text-transform: uppercase;
+  transition: color 400ms ease;
+}
+
+.orbitLabel:dir(rtl) {
+  font-family: var(--text);
+  letter-spacing: normal;
+}
+
+.orbitNode {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--edge-2);
+  border-radius: 50%;
+  background: #0d150e;
+  color: var(--ink-2);
+  transition:
+    background-color 400ms ease,
+    border-color 400ms ease,
+    color 400ms ease,
+    box-shadow 400ms ease,
+    scale 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Each step's colour from the app: leaf green, soil amber, weather blue. */
+.orbitStep button,
+.orbitScreen {
+  --c: var(--accent);
+}
+
+.orbitStep [data-tone="soil"],
+.orbitScreen[data-tone="soil"] {
+  --c: var(--soil);
+}
+
+.orbitStep [data-tone="weather"],
+.orbitScreen[data-tone="weather"] {
+  --c: var(--weather);
+}
+
+.orbitNode svg {
+  width: 18px;
+  height: 18px;
+}
+
+.orbitText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  max-width: 40ch;
+  padding-top: 8px;
+}
+
+.orbitText b {
+  color: var(--ink-2);
+  font: 600 18px/1.3 var(--display);
+  transition: color 400ms ease;
+}
+
+.orbitText span {
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: color 400ms ease;
+}
+
+.orbitStep [data-active] .orbitNode {
+  border-color: var(--c);
+  background: var(--c);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent), 0 0 28px -4px var(--c);
+  color: var(--on-accent);
+  scale: 1.08;
+}
+
+.orbitStep [data-active] .orbitLabel {
+  color: var(--c);
+}
+
+.orbitStep [data-active] .orbitText b {
+  color: var(--ink);
+}
+
+.orbitStep [data-active] .orbitText span {
+  color: var(--ink-2);
+}
+
+/* The little screen by the lit step: what you give, what you get. */
+.orbitScreens {
+  position: absolute;
+  top: var(--top);
+  inset-inline-start: min(560px, 100% - 248px);
+  display: grid;
+  width: 248px;
+  transition: top 600ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.orbitScreen {
+  grid-area: 1 / 1;
+  align-self: start;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--edge-2);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #132014, #0b140c);
+  box-shadow:
+    0 24px 60px -24px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(0 0 0 / 0.2),
+    0 0 50px -30px var(--c);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 10px;
+  scale: 0.92;
+  transition:
+    opacity 300ms ease,
+    translate 300ms ease,
+    scale 300ms ease,
+    visibility 0s 300ms;
+}
+
+.orbitScreen[data-active] {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  scale: 1;
+  transition:
+    opacity 350ms ease 150ms,
+    translate 500ms cubic-bezier(0.34, 1.5, 0.64, 1) 150ms,
+    scale 500ms cubic-bezier(0.34, 1.5, 0.64, 1) 150ms;
+}
+
+.orbitScreen figcaption {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+  font: 600 13px/1.3 var(--display);
+}
+
+.orbitScreen figcaption svg {
+  width: 16px;
+  height: 16px;
+  color: var(--c);
+}
+
+.scPart {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.scPart small {
+  color: var(--ink-3);
+  font: 500 10px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scPart small:dir(rtl) {
+  font: 500 12px/1.4 var(--text);
+  letter-spacing: normal;
+}
+
+.scGive {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.scGive img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.scGive svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--c);
+}
+
+.scChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.scChips span {
+  padding: 3px 10px;
+  border: 1px solid var(--edge-2);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.scAnswer {
+  display: grid;
+  gap: 2px;
+}
+
+.scAnswer b {
+  color: var(--ink);
+  font: 600 17px/1.3 var(--display);
+}
+
+.scAnswer span {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.scAnswer i {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--c) 85%, var(--edge-2) 85%);
+}
+
+.scAnswer i:dir(rtl) {
+  background: linear-gradient(to left, var(--c) 85%, var(--edge-2) 85%);
+}
+
+.scRisks,
+.scTodo {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.scRisks li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scRisks em {
+  --l: var(--accent);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--l) 14%, transparent);
+  color: var(--l);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.scRisks [data-level="high"] {
+  --l: var(--heart);
+}
+
+.scRisks [data-level="medium"] {
+  --l: var(--soil);
+}
+
+.scTodo li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.scTodo svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes curveDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ringSlow {
+    animation: spin 60s linear infinite;
+  }
+
+  .ringFast {
+    animation: spin 38s linear infinite reverse;
+  }
+}
+
+/* ---------- computer or phone ---------- */
+.screens {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  margin-top: 40px;
+}
+
+.stats {
+  display: grid;
+  margin: 0;
+}
+
+.stats div {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgb(184 233 134 / 0.2);
+}
+
+.stats div:last-child {
+  border-bottom: 0;
+}
+
+.stats dt {
+  color: var(--accent);
+  font: 700 clamp(32px, 3.4vw, 42px) / 1 var(--display);
+}
+
+.stats dd {
+  margin: 0;
+  font: 500 12px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.devices {
+  position: relative;
+  padding-bottom: 32px;
+  perspective: 1600px;
+}
+
+.monitor {
+  margin: 0;
+  margin-inline-end: 12%;
+  transform-origin: 50% 100%;
+}
+
+.monitorScreen {
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 16px;
+  background: #141c14;
+  box-shadow: 0 50px 100px -40px rgb(0 0 0 / 0.9);
+}
+
+.monitorScreen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.monitorNeck {
+  width: 18%;
+  height: 28px;
+  margin: 0 auto;
+  background: linear-gradient(#1a231b, #0d150e);
+}
+
+.monitorFoot {
+  width: 34%;
+  height: 7px;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #1a231b;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 5px 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.phone {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 25%;
+  margin: 0;
+}
+
+.urBadge {
+  position: absolute;
+  top: -16px;
+  inset-inline-end: -8px;
+  z-index: 1;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 14px/2 var(--font-urdu), serif;
+}
+
+.phoneScreen {
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 26px;
+  background: #141c14;
+  box-shadow: 0 40px 80px -24px rgb(0 0 0 / 0.95);
+}
+
+.phoneScreen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 21px;
+}
+
+/* ---------- research and results ---------- */
+.research {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+/* Three snapshots dropped on the table, slightly turned. */
+.frames {
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 10 / 7;
+  view-timeline: --frames block;
+}
+
+/* Snapshots in dark glass mounts: a thin lit edge, a soft contact shadow
+   and a long drop shadow onto the card. */
+.frame {
+  position: absolute;
+  display: grid;
+  width: 42%;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid rgb(238 242 230 / 0.16);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 60%), #0d160e;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 2px 4px rgb(0 0 0 / 0.4),
+    0 14px 28px -8px rgb(0 0 0 / 0.55),
+    0 36px 70px -20px rgb(0 0 0 / 0.8);
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: center;
+}
+
+.frame > * {
+  overflow: hidden;
+  border-radius: 11px;
+}
+
+.frame:nth-child(1) {
+  top: 12%;
+  left: 0;
+  rotate: -6deg;
+}
+
+.frame:nth-child(2) {
+  top: 0;
+  left: 28%;
+  z-index: 1;
+  rotate: 2deg;
+}
+
+.frame:nth-child(3) {
+  top: 14%;
+  right: 0;
+  z-index: 2;
+  width: 38%;
+  rotate: 7deg;
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.resultsHead .text {
+  margin-top: 6px;
+}
+
+.nutrients {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nutrients > b {
+  color: var(--soil);
+  font: 700 40px/1 var(--display);
+}
+
+.nutrients > span {
+  max-width: 9ch;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.nutrients ul {
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  font: 500 12px/30px var(--mono);
+  text-align: center;
+  list-style: none;
+}
+
+.nutrients li {
+  border: 1px solid rgb(240 183 98 / 0.5);
+  border-radius: 7px;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.03);
+}
+
+.results b {
+  display: block;
+  font: 700 26px/1 var(--display);
+}
+
+.results li > span {
+  display: block;
+  margin: 6px 0 10px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* The score counts up as it scrolls in; the real number is read out above it. */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count {
+  --n: var(--v);
+  counter-reset: n var(--n);
+}
+
+.count::after {
+  content: counter(n) "%";
+}
+
+.track {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* ---------- questions ---------- */
+/* Questions on one side, what it is built with on the other. */
+.faqSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+
+.faq {
+  margin-top: 24px;
+}
+
+.faq details {
+  border-top: 1px solid rgb(255 255 255 / 0.09);
+}
+
+.faq details:last-child {
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 4px;
+  font: 600 17px/1.35 var(--display);
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  stroke-width: 2;
+  transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.faq details[open] summary svg {
+  transform: rotate(45deg);
+}
+
+.faq details p {
+  margin: 0 4px 18px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* The answer slides open where the browser can animate to auto height. */
+.faq details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 350ms cubic-bezier(0.2, 0, 0, 1),
+    content-visibility 350ms allow-discrete;
+}
+
+.faq details[open]::details-content {
+  height: auto;
+}
+
+/* ---------- last call ---------- */
+.root {
+  interpolate-size: allow-keywords;
+}
+
+/* The last call: a full-width band over the drone shot that fades into the
+   page above and below instead of starting at a hard edge. */
+.ctaBand {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(24px, 4vw, 48px);
+  padding: clamp(72px, 10vw, 120px) 20px;
+  background-position: center 50%;
+  background-size: cover;
+  box-shadow: inset 0 0 0 100vmax rgb(7 13 8 / 0.62);
+  text-align: center;
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+.ctaTitle {
+  font-size: clamp(28px, 3.6vw, 42px);
+}
+
+.ctaBand .actions {
+  justify-content: center;
+  margin-top: 26px;
+}
+
+/* ---------- footer ---------- */
+.footer {
+  padding: 40px 0 24px;
+  font-size: 14px;
+}
+
+.footGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 28px;
+}
+
+.sdgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.sdgs img {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+}
+
+.member {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin: 0;
+}
+
+.member b {
+  color: var(--ink);
+}
+
+/* LinkedIn and phone, under each email. */
+.memberLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+
+.iconLink {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--ink-2);
+  transition: color 200ms ease;
+}
+
+.iconLink svg {
+  width: 17px;
+  height: 17px;
+}
+
+.member a.iconLink:hover {
+  color: var(--accent);
+}
+
+.member a,
+.footBase a {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.member a:hover,
+.footBase a:hover {
+  color: var(--accent);
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.stack {
+  margin-block: 0;
+}
+
+.stack h3 {
+  margin-bottom: 18px;
+}
+
+.stack dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin: 0;
+}
+
+.stack dt {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stack dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.footBase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 28px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.footBase a {
+  color: inherit;
+}
+
+/* ---------- scroll motion ---------- */
+@keyframes drift {
+  to {
+    translate: 0 -12%;
+  }
+}
+
+@keyframes navGlass {
+  to {
+    background-color: rgb(7 13 8 / 0.88);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+}
+
+@keyframes heroOut {
+  to {
+    opacity: 0;
+    translate: 0 -48px;
+  }
+}
+
+@keyframes heroSink {
+  to {
+    translate: 0 22%;
+    scale: 1.08;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.96;
+  }
+}
+
+@keyframes float {
+  from {
+    opacity: 0;
+    translate: 0 var(--lift, 100px);
+  }
+}
+
+@keyframes wordUp {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+  }
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir) * 40px) -20px;
+  }
+}
+
+@keyframes lit {
+  from {
+    opacity: 0.16;
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0.3;
+    scale: 0.9;
+  }
+}
+
+@keyframes tilt {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+    rotate: x 32deg;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir) * 90px) 120px;
+    rotate: calc(var(--dir) * 12deg);
+  }
+}
+
+@keyframes fan1 {
+  from {
+    translate: 66% 6%;
+    rotate: 0deg;
+  }
+}
+
+@keyframes fan2 {
+  from {
+    translate: 0 8%;
+    rotate: 0deg;
+  }
+}
+
+@keyframes fan3 {
+  from {
+    translate: -74% 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes count {
+  from {
+    --n: 0;
+  }
+}
+
+@keyframes barGrow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes pan {
+  from {
+    background-position: center 20%;
+  }
+
+  to {
+    background-position: center 80%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .root::before {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .navWrap {
+      animation: navGlass linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 240px;
+    }
+
+    .heroCopy {
+      animation: heroOut linear both;
+      animation-timeline: scroll(root);
+      animation-range: 20vh 90vh;
+    }
+
+    .heroMedia {
+      animation: heroSink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    .rise[data-late="1"] {
+      animation-range: entry 10% entry 90%;
+    }
+
+    .rise[data-late="2"] {
+      animation-range: entry 20% entry 100%;
+    }
+
+    .rise[data-late="3"] {
+      animation-range: entry 30% cover 30%;
+    }
+
+    /* Each card floats up at its own pace and settles into the stagger. */
+    .qCard {
+      animation: float linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    .qCard[data-i="2"] {
+      --lift: 140px;
+    }
+
+    .qCard[data-i="3"] {
+      --lift: 60px;
+    }
+
+    .qCard[data-i="4"] {
+      --lift: 180px;
+    }
+
+    .qWord {
+      animation: wordUp linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+
+    .orbitHub {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+
+    .orbitCurve path {
+      stroke-dasharray: 1;
+      animation: curveDraw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+
+    .orbitStep {
+      animation: stepIn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+
+    .orbitStep[data-step="2"] {
+      animation-range: entry 10% cover 30%;
+    }
+
+    .orbitStep[data-step="3"] {
+      animation-range: entry 20% cover 35%;
+    }
+
+    .orbitStep[data-step="4"] {
+      animation-range: entry 30% cover 40%;
+    }
+
+    .about span {
+      animation: lit linear both;
+      animation-timeline: --about;
+      animation-range: cover var(--a) cover var(--b);
+    }
+
+    .monitor {
+      animation: tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    .phone {
+      animation: slideIn linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+
+    .frame:nth-child(1) {
+      animation: fan1 linear both;
+      animation-timeline: --frames;
+      animation-range: entry 30% cover 50%;
+    }
+
+    .frame:nth-child(2) {
+      animation: fan2 linear both;
+      animation-timeline: --frames;
+      animation-range: entry 30% cover 50%;
+    }
+
+    .frame:nth-child(3) {
+      animation: fan3 linear both;
+      animation-timeline: --frames;
+      animation-range: entry 30% cover 50%;
+    }
+
+    .count {
+      animation: count linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+    }
+
+    .track i {
+      animation: barGrow linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+    }
+
+    .ctaBand {
+      animation: pan linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* ---------- smaller screens ---------- */
+/* Narrower: the curve straightens into a line, the screen sits beside it. */
+@media (max-width: 1200px) {
+  .orbit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .orbitHub {
+    width: min(280px, 80%);
+  }
+
+  .orbitList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 32px;
+    align-items: center;
+    width: min(100%, 680px);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .orbitCurve,
+  .orbitLabel {
+    display: none;
+  }
+
+  .orbitList ol {
+    position: relative;
+    display: grid;
+    gap: 26px;
+  }
+
+  .orbitList ol::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    inset-inline-start: 19.5px;
+    width: 1px;
+    background: rgb(238 242 230 / 0.2);
+  }
+
+  /* Two classes so these beat the compiled logical-inset rules above. */
+  .orbitList .orbitStep {
+    position: relative;
+    top: auto;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    translate: none;
+  }
+
+  .orbitList .orbitScreens {
+    position: static;
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .orbitList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .orbitList .orbitScreens {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .screens,
+  .research {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 48px;
+    width: min(100%, 520px);
+  }
+
+  .qCard[data-i="2"],
+  .qCard[data-i="4"] {
+    margin-top: 36px;
+  }
+
+  .qCard[data-i="3"] {
+    margin-top: 0;
+  }
+
+  .faqSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results,
+  .stack dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .frames {
+    width: min(100%, 400px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .stack dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+
+  .login {
+    display: none;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .footer .brand span {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.root) {
+    scroll-behavior: auto;
+  }
+
+  .btn,
+  .orbitArm,
+  .orbitNode,
+  .orbitScreens,
+  .orbitScreen,
+  .qFrame img,
+  .qWord,
+  .qText,
+  .faq summary svg,
+  .faq details::details-content,
+  .stage video {
+    transition: none;
+  }
+}

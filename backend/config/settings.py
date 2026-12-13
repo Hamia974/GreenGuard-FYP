@@ -128,6 +128,7 @@ LOCAL_APPS: list[str] = [
     "history",
     "notifications",
     "adminpanel",
+    "health_buddy",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -167,6 +168,8 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database (PostgreSQL only, per DATABASE_SPECIFICATION.md)
 # ---------------------------------------------------------------------------
 
+DATABASE_PORT = os.getenv("DATABASE_PORT", "5432")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -174,12 +177,20 @@ DATABASES = {
         "USER": os.getenv("DATABASE_USER", "postgres"),
         "PASSWORD": os.getenv("DATABASE_PASSWORD", ""),
         "HOST": os.getenv("DATABASE_HOST", "localhost"),
-        "PORT": os.getenv("DATABASE_PORT", "5432"),
+        "PORT": DATABASE_PORT,
         # "prefer" keeps local PostgreSQL working without SSL; hosted
         # databases such as the shared Supabase project need "require".
         "OPTIONS": {
             "sslmode": os.getenv("DATABASE_SSLMODE", "prefer"),
         },
+        # Supabase's transaction pooler (port 6543) hands each query to any
+        # free connection, so server-side cursors cannot survive between
+        # queries. Some networks block the session pooler's port 5432; 6543
+        # then works as long as these cursors are off (Django docs,
+        # "Transaction pooling and server-side cursors").
+        "DISABLE_SERVER_SIDE_CURSORS": env_bool(
+            "DATABASE_DISABLE_SERVER_SIDE_CURSORS", DATABASE_PORT == "6543"
+        ),
     }
 }
 
@@ -473,3 +484,14 @@ LOGGING = {
         },
     },
 }
+
+# Health buddy agent (health_buddy app). Uses Groq's API; the key is read by
+# the Groq SDK from GROQ_API_KEY in the environment (.env), never stored here.
+HEALTH_BUDDY_MODEL = os.environ.get("HEALTH_BUDDY_MODEL", "openai/gpt-oss-120b")
+
+# Web push (Health buddy alerts on farmers' phones). VAPID keys live in .env;
+# the private key is secret and is never sent to the frontend.
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
+VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "mailto:noreply@example.com")
+

@@ -20,7 +20,7 @@ const REFERENCE = "en";
 const strict = process.argv.includes("--strict");
 
 // Values that are legitimately the same in every language.
-const SAME_AS_ENGLISH_ALLOWED = new Set(["GreenGuard", "pH", "DAP", "MOP / SOP"]);
+const SAME_AS_ENGLISH_ALLOWED = new Set(["Green Guard", "pH", "DAP", "MOP / SOP"]);
 
 const errors = [];
 const warnings = [];

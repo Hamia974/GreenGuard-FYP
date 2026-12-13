@@ -143,8 +143,8 @@
       "low": "Low risk"
     },
     "nutrientOverview": {
-      "title": "Nutrient Overview",
-      "description": "Each bar shows how confident the soil analysis is about that nutrient's risk level. It is not the amount of the nutrient in your soil.",
+      "title": "Nutrient risk in your soil",
+      "description": "More filled boxes and a redder colour mean a bigger risk for that nutrient.",
       "confidenceValue": "Confidence: <num>{value}</num>",
       "tableCaption": "Confidence of the soil analysis for each nutrient's risk level",
       "nutrientColumn": "Nutrient",
@@ -152,10 +152,12 @@
       "riskColumn": "Risk level",
       "notReported": "Not reported",
       "missing": "Not reported in this result: {nutrients}",
-      "empty": "No nutrient results are available to chart for this analysis."
+      "empty": "No nutrient results are available to chart for this analysis.",
+      "sure": "{value}% sure",
+      "why": "Why: {reason}"
     },
     "conditions": {
-      "description": "Your meter readings compared with the ideal range GreenGuard's soil module uses for this crop.",
+      "description": "Your meter readings compared with the ideal range Green Guard's soil module uses for this crop.",
       "idealBetween": "Ideal for this crop: <num>{low}</num> – <num>{high}</num>",
       "idealAtLeast": "Ideal for this crop: <num>{low}</num> or more",
       "rangeUnavailable": "Reference range unavailable",
@@ -167,6 +169,36 @@
       "invalidReading": "This reading is outside the possible scale, so it isn't plotted.",
       "legendIdeal": "Ideal range for this crop",
       "legendReading": "Your reading"
+    },
+    "nutrientRisks": "Nutrient risks",
+    "plain": {
+      "title": "Your soil meter readings",
+      "ph": {
+        "name": "Soil pH",
+        "help": "How sour or sweet your soil is",
+        "low": "Too sour",
+        "good": "Good",
+        "high": "Too alkaline"
+      },
+      "soilMoisture": {
+        "name": "Soil moisture",
+        "help": "How wet your soil is",
+        "low": "Too dry",
+        "good": "Good",
+        "high": "Too wet"
+      },
+      "light": {
+        "name": "Sunlight",
+        "help": "How much light reaches your crop",
+        "low": "Too little sun",
+        "good": "Good",
+        "high": "Too much sun"
+      },
+      "orMore": "{value} or more",
+      "bestShort": "Best:",
+      "whatThisMeans": "What this means",
+      "important": "Important:",
+      "serious": "Serious"
     }
   }
 }

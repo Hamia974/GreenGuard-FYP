@@ -54,5 +54,21 @@
     "title": "Edit Farm",
     "description": "Update your farm details and location.",
     "notFound": "This farm could not be found. It may have been deleted."
+  },
+  "page": {
+    "yourFarms": "Your farms",
+    "count": "{count, plural, one {# farm} other {# farms}}",
+    "hint": "The farm marked “In use” is the one every page shows. Pick another with “Use this farm”.",
+    "editFarm": "Edit {farm}",
+    "deleteFarm": "Delete {farm}",
+    "loadErrorTitle": "Farms didn't load",
+    "tryAgain": "Try again",
+    "outsidePakistan": "Outside Pakistan, edit to fix",
+    "inUse": "In use",
+    "useFarm": "Use this farm",
+    "lastLeaf": "Last leaf test",
+    "noLeaf": "No recent leaf test",
+    "added": "Added",
+    "addText": "Save another farm by its address or your phone's location."
   }
 }

@@ -1,6 +1,167 @@
 {
-  "badge": "Authentication — Phase 2",
-  "description": "AI-powered plant health monitoring and agricultural decision support system. Sign in or create an account to continue.",
-  "signIn": "Sign In",
-  "createAccount": "Create Account"
+  "signUp": "Sign up",
+  "logIn": "Log in",
+  "nav": {
+    "label": "Main",
+    "home": "Green Guard home",
+    "what": "What it does",
+    "how": "How it works",
+    "results": "Results",
+    "faq": "FAQ"
+  },
+  "hero": {
+    "title": "Know your crop's health, early.",
+    "description": "Check a leaf photo, your soil and the weather risk for your farm, in English or Urdu. A Health buddy watches your farms every morning.",
+    "start": "Get started",
+    "how": "See how it works"
+  },
+  "what": {
+    "title": "What can it do for you?",
+    "leaf": {
+      "q": "Is my crop sick?",
+      "a": "Take a photo of one leaf. Get the disease name.",
+      "word": "Leaf"
+    },
+    "soil": {
+      "q": "What does my soil need?",
+      "a": "Answer a few questions. Use a soil meter.",
+      "word": "Soil"
+    },
+    "weather": {
+      "q": "Will the weather hurt my crop?",
+      "a": "See disease, heat and drought risk for your farm.",
+      "word": "Weather"
+    },
+    "buddy": {
+      "q": "Who watches my farm?",
+      "a": "Health buddy checks it every morning for you.",
+      "word": "Buddy",
+      "alert": "Farm checked. All good today."
+    }
+  },
+  "steps": {
+    "title": "Four steps. That's it.",
+    "label": "Step {n}",
+    "give": "You give",
+    "get": "You get",
+    "levels": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "leaf": {
+      "title": "Check a leaf",
+      "text": "take a photo of one leaf",
+      "in": "A photo of one potato leaf",
+      "out": "Early Blight",
+      "note": "Potato · very sure"
+    },
+    "soil": {
+      "title": "Test your soil",
+      "text": "a few questions and a soil meter",
+      "in": {
+        "ph": "pH",
+        "moisture": "Moisture",
+        "sun": "Sunlight"
+      },
+      "out": {
+        "nitrogen": "Nitrogen",
+        "zinc": "Zinc",
+        "potassium": "Potassium"
+      }
+    },
+    "weather": {
+      "title": "Check the weather",
+      "text": "today's risk for your farm",
+      "in": "Your farm's location",
+      "out": {
+        "drought": "Drought",
+        "fungal": "Fungal disease",
+        "heat": "Heat stress"
+      }
+    },
+    "next": {
+      "title": "Know what to do",
+      "text": "the next test, or who to ask",
+      "in": "Your leaf, soil and weather results",
+      "out": {
+        "officer": "Ask your agriculture officer before you spray",
+        "soil": "Do a new soil test next week",
+        "leaf": "Check another leaf in three days"
+      }
+    }
+  },
+  "screens": {
+    "title": "On your computer or phone, in English or Urdu",
+    "stats": {
+      "crops": "Crops covered",
+      "classes": "Disease classes",
+      "checks": "AI checks",
+      "languages": "Languages"
+    },
+    "desktop": "Web dashboard · English",
+    "desktopAlt": "The Green Guard web dashboard in English",
+    "phoneAlt": "The Green Guard phone app in Urdu"
+  },
+  "research": {
+    "title": "Research on the <em>ground</em>",
+    "text": "We visited local farms to see how crop problems are spotted today. That shaped what Green Guard needed to do.",
+    "sdg": {
+      "2": "SDG 2: Zero Hunger",
+      "12": "SDG 12: Responsible Consumption and Production",
+      "13": "SDG 13: Climate Action",
+      "15": "SDG 15: Life on Land"
+    },
+    "photo": "Farm visit photo"
+  },
+  "results": {
+    "title": "Our results",
+    "text": "How often the right disease is in the leaf test's top 3 guesses.",
+    "nutrients": "nutrients checked"
+  },
+  "faq": {
+    "title": "Questions",
+    "items": {
+      "need": {
+        "q": "What do I need?",
+        "a": "A phone. For the soil test, a handheld soil meter."
+      },
+      "spray": {
+        "q": "Will it tell me what to spray?",
+        "a": "No. Ask your agriculture officer before you spray."
+      },
+      "sure": {
+        "q": "How sure is the answer?",
+        "a": "It shows how sure it is, and says when it is not sure."
+      },
+      "buddy": {
+        "q": "When does Health buddy check my farm?",
+        "a": "Every morning at 7:00 AM. At most one alert per farm per day."
+      }
+    }
+  },
+  "cta": {
+    "title": "Check your first leaf today."
+  },
+  "footer": {
+    "team": "Team",
+    "linkedin": "{name} on LinkedIn",
+    "call": "Call {name}",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "© {year} Green Guard team. All rights reserved.",
+    "built": "Built with",
+    "stack": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "ai": "AI models",
+      "hosting": "Hosting"
+    }
+  },
+  "vision": {
+    "label": "Our vision",
+    "lead": "Agriculture sustains our communities, our economies and life itself, yet it still stands apart from modern technology.",
+    "strong": "Green Guard bridges that gap, bringing artificial intelligence and agricultural intelligence together in one accessible platform.",
+    "rest": "Built for farmers, agronomists, consultants and researchers alike, it turns crop health into clear insight, for better decisions and a smarter, more sustainable future for farming."
+  }
 }

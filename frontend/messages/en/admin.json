@@ -4,7 +4,8 @@
   "tabs": {
     "overview": "Overview",
     "users": "Users",
-    "predictions": "Predictions"
+    "predictions": "Predictions",
+    "healthBuddy": "Health buddy"
   },
   "accessDenied": {
     "title": "Access Denied",
@@ -35,19 +36,47 @@
     "weatherApi": "Weather Module (Module 3)"
   },
   "overview": {
-    "totalUsers": "Total Users",
-    "activeUsers": "{count} active",
-    "totalPredictions": "Total Predictions",
-    "totalPredictionsDescription": "AI analyses run so far",
-    "systemStatus": "System Status",
-    "systemStatusDescription": "Overall platform health",
-    "aiMonitoring": "AI Monitoring",
-    "systemHealth": "System Health",
-    "platformStatistics": "Platform Statistics",
-    "mostDetectedDisease": "Most Detected Disease",
-    "notEnoughData": "Not enough data yet",
-    "mostRecommendedCrop": "Most Recommended Crop",
-    "notAvailableYet": "Not available yet"
+    "kpiUsers": "Users",
+    "kpiUsersNote": "{active} active · {admins, plural, one {# admin} other {# admins}}",
+    "kpiTests": "Leaf tests",
+    "kpiTestsNote": "All tests run so far",
+    "kpiWeek": "Last 7 days",
+    "weekUp": "{count} more than the week before",
+    "weekDown": "{count} fewer than the week before",
+    "weekSame": "Same as the week before",
+    "kpiDisease": "Disease found",
+    "kpiDiseaseNote": "In {found} of {total} tests",
+    "servicesTitle": "Services",
+    "servicesUp": "{up} of {total} working · checked at {time}",
+    "servicesChecking": "Checking each service…",
+    "checkAgain": "Check again",
+    "checking": "Checking…",
+    "services": {
+      "disease": "Disease detection",
+      "soil": "Soil & nutrient",
+      "weather": "Weather",
+      "backend": "Backend server",
+      "database": "Database",
+      "ai": "AI services"
+    },
+    "trendTitle": "Leaf tests per week",
+    "trendText": "The last 12 weeks, split by result.",
+    "week": "Week",
+    "weekOf": "Week of {date}",
+    "total": "Total",
+    "splitTitle": "Results",
+    "splitText": "What all leaf tests found.",
+    "tests": "tests",
+    "outcomes": {
+      "disease": "Disease found",
+      "healthy": "Healthy",
+      "unclear": "Could not tell"
+    },
+    "topDiseasesTitle": "Top diseases found",
+    "topFarmersTitle": "Most active farmers",
+    "testCount": "{count, plural, one {# test} other {# tests}}",
+    "noDiseases": "No disease found yet.",
+    "noTests": "No leaf tests yet."
   },
   "usersPage": {
     "searchPlaceholder": "Search by name or email...",
@@ -71,6 +100,8 @@
     "registrationDate": "Registration Date",
     "activateAccount": "Activate Account",
     "deactivateAccount": "Deactivate Account",
+    "makeAdmin": "Make Admin",
+    "makeFarmer": "Make Farmer",
     "deleteAccount": "Delete Account",
     "confirmDelete": "Confirm Delete"
   },
@@ -92,6 +123,64 @@
       "confidence": "Confidence",
       "created": "Created",
       "actions": "Actions"
+    }
+  },
+  "buddy": {
+    "title": "Health buddy",
+    "text": "An AI agent that checks each farm's weather, latest soil test and leaf tests, reasons over them, and alerts the farmer only when something needs attention.",
+    "idle": "Idle",
+    "working": "Working…",
+    "mode": "Run mode",
+    "dryRun": "Dry run",
+    "live": "Live",
+    "dryRunNote": "Decides alerts but saves nothing. Safe for trying it out.",
+    "liveNote": "Saves real alerts to farmers' notifications.",
+    "runDry": "Run now (dry run)",
+    "runLive": "Run now and send alerts",
+    "runningNow": "Running…",
+    "runs": "Runs",
+    "noRuns": "No runs yet. Start one above.",
+    "pickRun": "Pick a run to see its steps.",
+    "runTitle": "Run of {time}",
+    "alertCount": "{count, plural, =0 {no alerts} one {# alert} other {# alerts}}",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "status": {
+      "running": "Running",
+      "done": "Done",
+      "error": "Error",
+      "stopped": "Stopped"
+    },
+    "trigger": {
+      "admin": "Started here",
+      "command": "From the command line",
+      "schedule": "Daily schedule",
+      "farmer": "A farmer pressed Check now"
+    },
+    "stats": {
+      "farmers": "farmers",
+      "toolCalls": "tool calls",
+      "alerts": "alerts",
+      "duration": "duration"
+    },
+    "tools": {
+      "list_farms": "Lists the farms",
+      "get_recent_alerts": "Checks its recent alerts",
+      "get_weather": "Checks the weather",
+      "get_latest_soil_test": "Reads the latest soil test",
+      "get_latest_leaf_tests": "Reads the latest leaf tests",
+      "send_alert": "Sends an alert"
+    },
+    "events": {
+      "runStart": "Run started: {count, plural, one {# farmer} other {# farmers}} to check",
+      "farmerStart": "Checking {farmer} · {count, plural, one {# farm} other {# farms}}",
+      "think": "Thinking",
+      "alertSaved": "Alert sent",
+      "alertDry": "Alert decided (dry run)",
+      "error": "Something went wrong",
+      "done": "Finished in {steps} steps",
+      "pushed": "Pushed to {sent} of {devices, plural, one {# device} other {# devices}}",
+      "noDevices": "No phone alerts turned on for this farmer"
     }
   }
 }

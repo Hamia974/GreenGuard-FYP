@@ -8,5 +8,13 @@
     "confirmDelete": "Delete this notification?",
     "marking": "Marking...",
     "markAsRead": "Mark as Read"
+  },
+  "page": {
+    "new": "New",
+    "earlier": "Earlier",
+    "delete": "Delete notification: {title}",
+    "deleteShort": "Delete",
+    "loadErrorTitle": "Notifications didn't load",
+    "tryAgain": "Try again"
   }
 }

@@ -11,9 +11,11 @@ import disease from "./disease.json";
 import diseases from "./diseases.json";
 import errors from "./errors.json";
 import farms from "./farms.json";
+import healthBuddy from "./healthBuddy.json";
 import history from "./history.json";
 import home from "./home.json";
 import language from "./language.json";
+import leafTest from "./leafTest.json";
 import legal from "./legal.json";
 import metadata from "./metadata.json";
 import navigation from "./navigation.json";
@@ -22,6 +24,7 @@ import profile from "./profile.json";
 import quickScan from "./quickScan.json";
 import report from "./report.json";
 import soil from "./soil.json";
+import soilTest from "./soilTest.json";
 import units from "./units.json";
 import upload from "./upload.json";
 import validation from "./validation.json";
@@ -37,9 +40,11 @@ const messages: typeof en = {
   diseases,
   errors,
   farms,
+  healthBuddy,
   history,
   home,
   language,
+  leafTest,
   legal,
   metadata,
   navigation,
@@ -48,6 +53,7 @@ const messages: typeof en = {
   quickScan,
   report,
   soil,
+  soilTest,
   units,
   upload,
   validation,

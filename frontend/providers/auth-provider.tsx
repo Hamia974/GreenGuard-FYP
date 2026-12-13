@@ -7,11 +7,20 @@ import { fetchProfile, loginRequest, logoutRequest, registerRequest } from "@/fe
 import type { AuthUser, LoginPayload, RegisterPayload } from "@/features/auth/types";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api-client";
 
+/** Thrown by login({ asAdmin: true }) when the account is not an admin account. */
+export class NotAdminError extends Error {
+  constructor() {
+    super("not-admin");
+    this.name = "NotAdminError";
+  }
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (payload: LoginPayload) => Promise<void>;
+  /** With `asAdmin`, a non-admin account is signed straight back out and NotAdminError is thrown. */
+  login: (payload: LoginPayload, options?: { asAdmin?: boolean }) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -56,8 +65,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
   }, [queryClient]);
 
-  const login = useCallback(async (payload: LoginPayload) => {
+  const login = useCallback(async (payload: LoginPayload, options?: { asAdmin?: boolean }) => {
     const loggedInUser = await loginRequest(payload);
+    if (options?.asAdmin && loggedInUser.role !== "Admin") {
+      // The cookies were set by the login call: end that session again.
+      try {
+        await logoutRequest();
+      } catch {
+        // The tokens expire on their own; the UI never treats this user as signed in.
+      }
+      throw new NotAdminError();
+    }
     // Never let a previous account's cached farms/reports show for this one.
     queryClient.clear();
     setUser(loggedInUser);

@@ -45,3 +45,32 @@ class Notification(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class PushSubscription(models.Model):
+    """One browser or phone where a user turned on web push notifications.
+
+    Created when the user taps "Turn on" on their Profile page (the browser's
+    PushManager gives an endpoint plus two keys). Health buddy alerts are
+    pushed to every subscription of the farmer; a subscription the push
+    service reports as gone (404/410) is deleted.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_subscriptions"
+    )
+    endpoint = models.TextField(unique=True)
+    p256dh = models.CharField(max_length=255)
+    auth = models.CharField(max_length=255)
+    user_agent = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "push_subscriptions"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user"])]
+
+    def __str__(self):
+        return f"Push subscription ({self.user_id})"
+
