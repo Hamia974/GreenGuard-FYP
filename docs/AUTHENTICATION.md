@@ -10,7 +10,7 @@ email verification work. Code: `backend/authentication/` and
 
 ---
 
-## 1. Browser sessions (HttpOnly cookies)
+## 1. Browser session (HttpOnly cookies)
 
 Login and refresh set two HttpOnly cookies; the tokens never appear in a JSON
 body, and the frontend never reads, stores or attaches a JWT (nothing is

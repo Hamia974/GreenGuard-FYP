@@ -3,7 +3,7 @@ from rest_framework import serializers
 from predictions.serializers import PredictionSerializer
 
 # GET /api/v1/history/{prediction_id}/ per REST_API_SPEC.md section 6 ("Get
-# Prediction Details": returns the exact analysis stored during Quick Scan --
+# Prediction Detail": returns the exact analysis stored during Quick Scan --
 # the module1/module2/module3 results in prediction_report). No second table/model or
 # second serializer is introduced for this -- Phase 7 reuses the exact same
 # Prediction row and serializer Phase 6 already built and tested, just
