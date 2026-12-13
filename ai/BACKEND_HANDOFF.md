@@ -12,8 +12,8 @@ and **Module 3 — Weather Risk**. Each comes two ways: a **live URL** you can c
 
 | | Module 3 — Weather Risk | Module 2 — Soil & Nutrient Analysis |
 |---|---|---|
-| **Live URL** | `https://greenguardai-1.onrender.com` | `https://greenguardai-gba4.onrender.com` |
-| **Try it in a browser** | [/docs](https://greenguardai-1.onrender.com/docs) | [/docs](https://greenguardai-gba4.onrender.com/docs) |
+| **Live URL** | `https://greenguard-weather.onrender.com` | `https://greenguardai-gba4.onrender.com` |
+| **Try it in a browser** | [/docs](https://greenguard-weather.onrender.com/docs) | [/docs](https://greenguardai-gba4.onrender.com/docs) |
 | **Zip file** | `Weather_Module.zip` | `Stress_Module.zip` |
 | **Local port** | 8001 | 8002 |
 
@@ -47,7 +47,7 @@ copies and a production server without code changes:
 
 ```bash
 # .env
-WEATHER_MODULE_URL=https://greenguardai-1.onrender.com
+WEATHER_MODULE_URL=https://greenguard-weather.onrender.com
 SOIL_MODULE_URL=https://greenguardai-gba4.onrender.com
 AI_MODULE_TIMEOUT_SECONDS=90
 

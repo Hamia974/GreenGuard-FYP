@@ -1,6 +1,6 @@
 # Module 3 (Weather Risk): integration status
 
-**Status: integrated, run locally.** The source is in `ai/Weather_Module/Weather_Module/`, a FastAPI service on port 8001 that calls Open-Meteo itself. Its own documentation is in `docs/INTEGRATION_GUIDE.md` and `docs/MODEL_DOCUMENTATION.md`.
+**Status: integrated and deployed** at `https://greenguard-weather.onrender.com`. The source is in `ai/Weather_Module/Weather_Module/`, a FastAPI service (port 8001 locally) that calls Open-Meteo itself and falls back to Visual Crossing when Open-Meteo's free daily limit is reached (needs `VISUAL_CROSSING_API_KEY` on the service). Its own documentation is in `docs/INTEGRATION_GUIDE.md` and `docs/MODEL_DOCUMENTATION.md`.
 
 ## How the app uses it
 
