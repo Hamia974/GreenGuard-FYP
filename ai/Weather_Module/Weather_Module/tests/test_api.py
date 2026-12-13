@@ -59,8 +59,14 @@ def make_full_response(hourly=None, daily=None, temperature=33.4, humidity=84, w
     }
 
 
-def clear_state():
+def clear_state(vc_key=None):
     weather_service._weather_cache.clear()
+    weather_service._open_meteo_paused_until = 0.0
+    # Pin the backup key so a real key in a local .env never changes results.
+    if vc_key:
+        os.environ["VISUAL_CROSSING_API_KEY"] = vc_key
+    else:
+        os.environ.pop("VISUAL_CROSSING_API_KEY", None)
 
 
 # ---------------------------------------------------------------------
@@ -331,3 +337,119 @@ def test_rate_limit_raises_clear_error():
             assert False, "expected RuntimeError to be raised"
         except RuntimeError as e:
             assert "rate limit" in str(e).lower()
+
+
+# ---------------------------------------------------------------------
+# VISUAL CROSSING BACKUP
+# ---------------------------------------------------------------------
+
+def make_vc_response(num_past_days=8, tzoffset=0.0, precip=2.0, temp=25, humidity=85):
+    """Fake Visual Crossing timeline JSON: UTC today -8 .. +1, as requested."""
+    today = weather_service.datetime.now(weather_service.timezone.utc).date()
+    days = []
+    for back in range(num_past_days, -2, -1):  # ..today..tomorrow, like the real range
+        day = today - weather_service.timedelta(days=back)
+        days.append({"datetime": day.isoformat(), "temp": temp, "humidity": humidity,
+                     "precip": precip, "windspeed": 18.0})
+    return {
+        "tzoffset": tzoffset,
+        "days": days,
+        "currentConditions": {"temp": 30.0, "humidity": 60.0, "precip": 0.0, "windspeed": 36.0},
+    }
+
+
+def ok_response(payload):
+    resp = MagicMock()
+    resp.status_code = 200
+    resp.json.return_value = payload
+    resp.raise_for_status.return_value = None
+    return resp
+
+
+def rate_limited_response():
+    resp = MagicMock()
+    resp.status_code = 429
+    resp.text = '{"error":true,"reason":"Daily API request limit exceeded."}'
+    resp.raise_for_status.side_effect = requests.exceptions.HTTPError(response=resp)
+    return resp
+
+
+def test_backup_used_when_open_meteo_rate_limited():
+    clear_state(vc_key="test-key")
+    with patch("weather_service.requests.Session.get",
+               side_effect=[rate_limited_response(), ok_response(make_vc_response())]) as mocked_get:
+        result = weather_service.fetch_weather(31.52, 74.35)
+    assert mocked_get.call_count == 2
+    assert "visualcrossing.com" in mocked_get.call_args_list[1].args[0]
+    assert result["temperature"] == 30.0
+    assert result["humidity"] == 60.0
+    assert result["wind_speed"] == 10.0  # 36 km/h -> 10 m/s
+    assert result["rainfall_last_7_days_mm"] == 14.0  # 7 past days x 2 mm, today excluded
+    assert len(result["_daily_summary"]) == 7
+    assert result["_consecutive_conducive_days"] == 3  # 25°C / 85% every day
+    clear_state()
+
+
+def test_open_meteo_paused_after_rate_limit():
+    clear_state(vc_key="test-key")
+    with patch("weather_service.requests.Session.get",
+               side_effect=[rate_limited_response(), ok_response(make_vc_response()),
+                            ok_response(make_vc_response())]) as mocked_get:
+        weather_service.fetch_weather(31.52, 74.35)
+        weather_service.fetch_weather(24.86, 67.01)  # different farm, not cached
+    # Second farm went straight to Visual Crossing: 3 calls, not 4.
+    assert mocked_get.call_count == 3
+    assert "visualcrossing.com" in mocked_get.call_args_list[2].args[0]
+    clear_state()
+
+
+def test_no_backup_without_key():
+    clear_state()
+    with patch("weather_service.requests.Session.get", return_value=rate_limited_response()) as mocked_get:
+        try:
+            weather_service.fetch_weather(31.52, 74.35)
+            assert False, "expected RuntimeError"
+        except RuntimeError as e:
+            assert "rate limit" in str(e).lower()
+    assert mocked_get.call_count == 1
+
+
+def test_backup_failure_hides_api_key():
+    clear_state(vc_key="secret-key-123")
+    bad = MagicMock()
+    bad.status_code = 401
+    bad.text = "No account found with API key 'secret-key-123'"
+    bad.raise_for_status.side_effect = requests.exceptions.HTTPError(response=bad)
+    with patch("weather_service.requests.Session.get",
+               side_effect=[rate_limited_response(), bad]):
+        try:
+            weather_service.fetch_weather(31.52, 74.35)
+            assert False, "expected RuntimeError"
+        except RuntimeError as e:
+            assert "secret-key-123" not in str(e)
+            assert e.__cause__ is None
+    clear_state()
+
+
+def test_backup_local_today_east_of_utc():
+    # A farm whose local date is already tomorrow (UTC+14): every returned
+    # day is in its past, the newest 7 are used and current values still work.
+    clear_state(vc_key="test-key")
+    with patch("weather_service.requests.Session.get",
+               side_effect=[rate_limited_response(), ok_response(make_vc_response(tzoffset=14.0))]):
+        result = weather_service.fetch_weather(1.0, 2.0)
+    assert len(result["_daily_summary"]) == 7
+    assert result["rainfall_last_7_days_mm"] == 14.0
+    clear_state()
+
+
+def test_backup_local_today_west_of_utc():
+    # A farm whose local date is still yesterday (UTC-12): today's UTC row
+    # and the +1 row are its future and must not count as past days.
+    clear_state(vc_key="test-key")
+    with patch("weather_service.requests.Session.get",
+               side_effect=[rate_limited_response(), ok_response(make_vc_response(tzoffset=-12.0))]):
+        result = weather_service.fetch_weather(3.0, 4.0)
+    assert len(result["_daily_summary"]) == 7
+    assert result["rainfall_last_7_days_mm"] == 14.0
+    clear_state()

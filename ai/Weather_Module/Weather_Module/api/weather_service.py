@@ -17,14 +17,30 @@ On top of the basic fetch, this adds:
 """
 
 import logging
+import os
 import time
 from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+
+# Backup provider. Open-Meteo's free tier has a daily request limit per IP
+# address, and shared hosts (e.g. Render free) can hit it because of other
+# tenants' traffic. When VISUAL_CROSSING_API_KEY is set, an Open-Meteo
+# failure falls back to Visual Crossing (free plan: 1000 records/day; one
+# request here costs ~10 records). Without the key, behaviour is unchanged.
+VISUAL_CROSSING_URL = (
+    "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline"
+)
+
+# After Open-Meteo says "rate limited", skip it for a while and go straight
+# to the backup instead of spending a doomed request on every call.
+OPEN_METEO_PAUSE_SECONDS = 30 * 60
+_open_meteo_paused_until = 0.0
 
 # uvicorn configures this logger at INFO, so these lines show up in the
 # host's logs (e.g. Render) without any extra logging setup.
@@ -118,9 +134,58 @@ def fetch_weather(latitude: float, longitude: float) -> dict:
     return dict(result)
 
 
+class RateLimitError(RuntimeError):
+    """Open-Meteo answered 429 (daily or minutely request limit)."""
+
+
+def _visual_crossing_key() -> str:
+    # Read at call time: main.py runs load_dotenv() after importing us.
+    return os.getenv("VISUAL_CROSSING_API_KEY", "").strip()
+
+
 def _fetch_live(latitude: float, longitude: float) -> dict:
-    """Actually calls Open-Meteo and builds the result dict. Raises on
-    any failure or implausible data — caller decides how to handle it."""
+    """Live fetch: Open-Meteo first, Visual Crossing as the backup when a
+    key is configured. Raises on failure — caller decides how to handle it."""
+    global _open_meteo_paused_until
+    vc_key = _visual_crossing_key()
+
+    if vc_key and time.monotonic() < _open_meteo_paused_until:
+        log.info("Open-Meteo: paused after a rate limit; using Visual Crossing")
+        return _fetch_visual_crossing(latitude, longitude, vc_key)
+
+    try:
+        return _fetch_open_meteo(latitude, longitude)
+    except Exception as exc:
+        if not vc_key:
+            raise
+        if isinstance(exc, RateLimitError):
+            _open_meteo_paused_until = time.monotonic() + OPEN_METEO_PAUSE_SECONDS
+        log.warning("Open-Meteo failed (%s); falling back to Visual Crossing", type(exc).__name__)
+        return _fetch_visual_crossing(latitude, longitude, vc_key)
+
+
+def _build_result(temperature, humidity, wind_speed, rainfall_last_7_days_mm, daily_summary) -> dict:
+    """Validates the current reading and packs the result dict, the same
+    shape for either provider."""
+    _validate_current_reading(temperature, humidity, wind_speed)
+    if rainfall_last_7_days_mm < 0:
+        raise ValueError(f"Implausible negative rainfall total: {rainfall_last_7_days_mm}mm")
+
+    return {
+        "temperature": round(temperature, 1),
+        "humidity": round(humidity, 1),
+        "rainfall_last_7_days_mm": round(rainfall_last_7_days_mm, 1),
+        "wind_speed": round(wind_speed, 1),
+        "_consecutive_conducive_days": _consecutive_days(daily_summary, _is_fungal_conducive),
+        "_consecutive_heat_days": _consecutive_days(daily_summary, _is_hot_day),
+        "_consecutive_dry_days": _consecutive_days(daily_summary, _is_dry_day),
+        "_daily_summary": daily_summary,
+    }
+
+
+def _fetch_open_meteo(latitude: float, longitude: float) -> dict:
+    """Calls Open-Meteo and builds the result dict. Raises on any failure
+    or implausible data."""
     session = _build_session()
     params = {
         "latitude": latitude,
@@ -147,7 +212,7 @@ def _fetch_live(latitude: float, longitude: float) -> dict:
             status, time.monotonic() - started, body,
         )
         if status == 429:
-            raise RuntimeError(
+            raise RateLimitError(
                 "Weather provider rate limit reached. Try again shortly."
             ) from exc
         raise
@@ -171,26 +236,98 @@ def _fetch_live(latitude: float, longitude: float) -> dict:
 
     daily_precip = data["daily"]["precipitation_sum"][:-1]  # drop today (partial day)
     rainfall_last_7_days_mm = sum(v for v in daily_precip if v is not None)
-    if rainfall_last_7_days_mm < 0:
-        raise ValueError(f"Implausible negative rainfall total: {rainfall_last_7_days_mm}mm")
 
     _validate_hourly_arrays(data["hourly"])
     daily_summary = _build_daily_summary(data["hourly"], data["daily"])
 
-    consecutive_fungal = _consecutive_days(daily_summary, _is_fungal_conducive)
-    consecutive_heat = _consecutive_days(daily_summary, _is_hot_day)
-    consecutive_dry = _consecutive_days(daily_summary, _is_dry_day)
+    return _build_result(temperature, humidity, wind_speed, rainfall_last_7_days_mm, daily_summary)
 
-    return {
-        "temperature": round(temperature, 1),
-        "humidity": round(humidity, 1),
-        "rainfall_last_7_days_mm": round(rainfall_last_7_days_mm, 1),
-        "wind_speed": round(wind_speed, 1),
-        "_consecutive_conducive_days": consecutive_fungal,
-        "_consecutive_heat_days": consecutive_heat,
-        "_consecutive_dry_days": consecutive_dry,
-        "_daily_summary": daily_summary,
+
+def _fetch_visual_crossing(latitude: float, longitude: float, api_key: str) -> dict:
+    """Backup provider. Visual Crossing's daily rows already carry the
+    day's mean temperature and humidity, which is what _build_daily_summary
+    derives from Open-Meteo's hourly data, so days-only data is enough."""
+    # UTC today -8 .. +1 (10 days). The farm's local "today" is always
+    # within a day of UTC's, so it is always in range (Visual Crossing
+    # only sends currentConditions when the range covers the location's
+    # today), and at least 7 full past days remain before it. Hourly data
+    # is not requested, keeping each call ~10 records.
+    utc_today = datetime.now(timezone.utc).date()
+    start = (utc_today - timedelta(days=8)).isoformat()
+    end = (utc_today + timedelta(days=1)).isoformat()
+    url = f"{VISUAL_CROSSING_URL}/{latitude},{longitude}/{start}/{end}"
+    params = {
+        "key": api_key,
+        "unitGroup": "metric",  # °C, mm, km/h
+        "include": "days,current",
+        "elements": "datetime,temp,humidity,precip,windspeed",
+        "contentType": "json",
     }
+
+    def redact(text: str) -> str:
+        # requests puts the full URL, key included, in its error messages.
+        return text.replace(api_key, "***")
+
+    session = _build_session()
+    started = time.monotonic()
+    log.info("Visual Crossing: requesting weather for %.2f,%.2f", latitude, longitude)
+    try:
+        response = session.get(url, params=params, timeout=HTTP_TIMEOUT)
+        response.raise_for_status()
+    except requests.exceptions.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else None
+        body = exc.response.text[:200] if exc.response is not None else ""
+        log.error(
+            "Visual Crossing: HTTP %s after %.1fs: %s",
+            status, time.monotonic() - started, redact(body),
+        )
+        raise RuntimeError(f"Visual Crossing returned HTTP {status}") from None
+    except requests.exceptions.RequestException as exc:
+        log.error(
+            "Visual Crossing: could not get a reply after %.1fs: %s: %s",
+            time.monotonic() - started, type(exc).__name__, redact(str(exc)),
+        )
+        raise RuntimeError(f"Visual Crossing request failed: {type(exc).__name__}") from None
+    finally:
+        session.close()
+
+    data = response.json()
+    log.info("Visual Crossing: HTTP %s in %.1fs", response.status_code, time.monotonic() - started)
+
+    tz_offset_hours = float(data.get("tzoffset") or 0)
+    local_today = (datetime.now(timezone.utc) + timedelta(hours=tz_offset_hours)).date().isoformat()
+    days = [d for d in data.get("days") or [] if d.get("datetime")]
+    # Rows after local today are forecasts; never treat them as past.
+    past_days = [d for d in days if d["datetime"] < local_today][-7:]
+    today = next((d for d in days if d["datetime"] == local_today), None)
+
+    current = data.get("currentConditions") or {}
+
+    def current_value(field):
+        value = current.get(field)
+        if value is None and today is not None:
+            value = today.get(field)
+        if value is None:
+            raise ValueError(f"Visual Crossing returned no current {field}")
+        return value
+
+    temperature = current_value("temp")
+    humidity = current_value("humidity")
+    wind_speed = current_value("windspeed") / 3.6  # km/h -> m/s, matching Open-Meteo
+
+    daily_summary = [
+        {
+            "date": d["datetime"],
+            "avg_temp": d["temp"],
+            "avg_humidity": d["humidity"],
+            "rainfall": d.get("precip") or 0,
+        }
+        for d in past_days
+        if d.get("temp") is not None and d.get("humidity") is not None
+    ]
+    rainfall_last_7_days_mm = sum(d.get("precip") or 0 for d in past_days)
+
+    return _build_result(temperature, humidity, wind_speed, rainfall_last_7_days_mm, daily_summary)
 
 
 # ---------------------------------------------------------------------
