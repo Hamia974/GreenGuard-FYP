@@ -92,6 +92,7 @@ export function HeroVideo() {
       </div>
       <div className={styles.sky} />
       <div className={styles.sun} />
+      <div className={styles.glare} />
       <div className={styles.veil} />
     </div>
   );

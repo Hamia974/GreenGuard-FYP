@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   DM_Sans,
   Hanken_Grotesk,
+  Instrument_Serif,
   Inter,
   JetBrains_Mono,
   Newsreader,
@@ -17,8 +18,18 @@ import { I18nProvider } from "@/providers/i18n-provider";
 import "./globals.css";
 
 // AgriTech Intelligence type: Sora for headlines, DM Sans for the interface.
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap", preload: false });
-const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap", preload: false });
+const sora = Sora({
+  variable: "--font-sora",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -40,6 +51,15 @@ const jetbrainsMono = JetBrains_Mono({
 const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
+  preload: false,
+});
+
+// The landing page's vision statement.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   preload: false,
 });
 
@@ -82,7 +102,7 @@ export default async function RootLayout({
       lang={locale}
       dir={getDirection(locale)}
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable} ${newsreader.variable} ${hankenGrotesk.variable} ${sora.variable} ${dmSans.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable} ${newsreader.variable} ${hankenGrotesk.variable} ${sora.variable} ${dmSans.variable} ${instrumentSerif.variable}`}
     >
       <body className="antialiased">
         <I18nProvider locale={locale} messages={messages}>

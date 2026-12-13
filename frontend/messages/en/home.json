@@ -4,10 +4,10 @@
   "nav": {
     "label": "Main",
     "home": "Green Guard home",
-    "modules": "Modules",
-    "preview": "The app",
-    "research": "Results",
-    "team": "Team"
+    "what": "What it does",
+    "how": "How it works",
+    "results": "Results",
+    "faq": "FAQ"
   },
   "hero": {
     "title": "Know your crop's health, early.",
@@ -15,156 +15,153 @@
     "start": "Get started",
     "how": "See how it works"
   },
-  "modules": {
-    "eyebrow": "Three AI modules",
-    "title": "Three checks, shown side by side",
-    "text": "Each module does one job. Green Guard shows their answers together and never merges them into one made-up diagnosis.",
+  "what": {
+    "title": "What can it do for you?",
     "leaf": {
-      "name": "Leaf test",
-      "text": "Upload one leaf photo. The model names the three most likely diseases, and says so when it is not sure.",
-      "fact": "38 diseases · 7 crops"
+      "q": "Is my crop sick?",
+      "a": "Take a photo of one leaf. Get the disease name.",
+      "word": "Leaf"
     },
     "soil": {
-      "name": "Soil test",
-      "text": "Answer simple questions and add three meter readings. Get the risk for 6 nutrients and a soil score out of 100.",
-      "fact": "6 nutrients · 15 crops"
+      "q": "What does my soil need?",
+      "a": "Answer a few questions. Use a soil meter.",
+      "word": "Soil"
     },
     "weather": {
-      "name": "Weather risk",
-      "text": "From your farm's location: fungal, heat and drought risk today, plus a forecast for tomorrow.",
-      "fact": "3 risks · next-day forecast"
+      "q": "Will the weather hurt my crop?",
+      "a": "See disease, heat and drought risk for your farm.",
+      "word": "Weather"
     },
-    "module": "Module {number}"
-  },
-  "preview": {
-    "eyebrow": "The real app",
-    "title": "Built for the farmer's phone, in Urdu too",
-    "text": "This is the home screen, with the three tests and the farm map. Every page works in English and in Urdu.",
-    "points": {
-      "rtl": "Full Urdu, right to left, in Nastaliq script",
-      "switch": "Switch language any time from the top bar",
-      "plain": "Plain words, no lab terms"
-    },
-    "en": "English",
-    "ur": "Urdu",
-    "altEn": "Green Guard home screen in English",
-    "altUr": "Green Guard home screen in Urdu"
-  },
-  "buddy": {
-    "eyebrow": "Health buddy",
-    "title": "A buddy that checks your farm every morning",
-    "text": "At 7:00 AM it reads each farm's latest leaf test, soil test and weather risk, and alerts you in the app and on your phone only when something needs a look.",
-    "steps": {
-      "read": "Reads your farm's latest results",
-      "think": "Weighs them together",
-      "alert": "Alerts you only if needed"
-    },
-    "rule": "It never gives spray, fertiliser or dose advice. It points you to the next test or to your agriculture officer."
-  },
-  "research": {
-    "eyebrow": "Research results",
-    "title": "Measured on data the models never saw",
-    "text": "Every number comes from the AI team's held-out tests, compared with a simple baseline.",
-    "leaf": {
-      "title": "Leaf test: right disease in the top 3",
-      "stat": "84%",
-      "statText": "of 508 real leaf photos had the right disease in the top 3",
-      "model": "Model",
-      "chance": "By chance",
-      "note": "Potato is left out: it has only 3 diseases, so the top 3 lists them all."
-    },
-    "soil": {
-      "title": "Soil test: accuracy per nutrient",
-      "stat": "54–66%",
-      "statText": "accuracy on about 7,500 unseen cases per nutrient, against 33% by chance",
-      "chance": "Chance",
-      "note": "Trained on a dataset built from published agronomy rules. Field data is the next step."
-    },
-    "weather": {
-      "title": "Weather: next-day forecast error",
-      "stat": "2,058",
-      "statText": "held-out days from 14 places in Pakistan",
-      "lower": "Lower is better",
-      "lstm": "Our model (LSTM)",
-      "persistence": "Tomorrow = today",
-      "climatology": "Seasonal average",
-      "humidity": "Humidity (%)",
-      "rain": "Rain (mm)",
-      "temperature": "Temperature (°C)",
-      "note": "It beats “tomorrow = today” on humidity and rain, but not yet on temperature."
-    },
-    "crops": {
-      "maize": "Maize",
-      "cotton": "Cotton",
-      "sugarcane": "Sugarcane",
-      "tomato": "Tomato",
-      "wheat": "Wheat",
-      "rice": "Rice"
-    },
-    "nutrients": {
-      "n": "Nitrogen",
-      "p": "Phosphorus",
-      "k": "Potassium",
-      "mg": "Magnesium",
-      "zn": "Zinc",
-      "b": "Boron"
+    "buddy": {
+      "q": "Who watches my farm?",
+      "a": "Health buddy checks it every morning for you.",
+      "word": "Buddy",
+      "alert": "Farm checked. All good today."
     }
   },
-  "method": {
-    "eyebrow": "Technology and methodology",
-    "title": "How a check works",
-    "steps": {
-      "farm": "Add your farm with a pin on the map",
-      "test": "Run a leaf, soil or weather check in the app",
-      "api": "Our server sends it to that AI module",
-      "store": "The module's answer is saved unchanged",
-      "show": "You see each result in plain words"
+  "steps": {
+    "title": "Four steps. That's it.",
+    "label": "Step {n}",
+    "give": "You give",
+    "get": "You get",
+    "levels": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
     },
-    "rules": {
-      "heldOut": "Tested only on cases the model never saw in training",
-      "baseline": "Every model is compared with a simple baseline",
-      "honest": "Unsure answers are shown as unsure"
+    "leaf": {
+      "title": "Check a leaf",
+      "text": "take a photo of one leaf",
+      "in": "A photo of one potato leaf",
+      "out": "Early Blight",
+      "note": "Potato · very sure"
     },
-    "stack": "Built with"
+    "soil": {
+      "title": "Test your soil",
+      "text": "a few questions and a soil meter",
+      "in": {
+        "ph": "pH",
+        "moisture": "Moisture",
+        "sun": "Sunlight"
+      },
+      "out": {
+        "nitrogen": "Nitrogen",
+        "zinc": "Zinc",
+        "potassium": "Potassium"
+      }
+    },
+    "weather": {
+      "title": "Check the weather",
+      "text": "today's risk for your farm",
+      "in": "Your farm's location",
+      "out": {
+        "drought": "Drought",
+        "fungal": "Fungal disease",
+        "heat": "Heat stress"
+      }
+    },
+    "next": {
+      "title": "Know what to do",
+      "text": "the next test, or who to ask",
+      "in": "Your leaf, soil and weather results",
+      "out": {
+        "officer": "Ask your agriculture officer before you spray",
+        "soil": "Do a new soil test next week",
+        "leaf": "Check another leaf in three days"
+      }
+    }
   },
-  "validation": {
-    "eyebrow": "Validation",
-    "title": "Tested on real data",
-    "photos": {
-      "value": "508",
-      "label": "real leaf photos",
-      "text": "Real photographs from the web, with the crop given, as a farmer would."
+  "screens": {
+    "title": "On your computer or phone, in English or Urdu",
+    "stats": {
+      "crops": "Crops covered",
+      "classes": "Disease classes",
+      "checks": "AI checks",
+      "languages": "Languages"
     },
-    "days": {
-      "value": "2,058",
-      "label": "real weather days",
-      "text": "Held-out days from Open-Meteo's archive across 14 Pakistani places, mostly in Punjab."
-    },
-    "live": {
-      "value": "Live",
-      "label": "on real farms",
-      "text": "The Health buddy sent its first real alert on 4 December 2026."
-    },
-    "quoteLabel": "First real alert, a farm in Multan",
-    "quoteTitle": "Dry soil and high drought risk.",
-    "quote": "Your soil test from 19 days ago shows moisture at 30%, below the 50–75% your chickpea needs, and drought risk is high today and tomorrow. Look closely at the crop and do a new soil test."
+    "desktop": "Web dashboard · English",
+    "desktopAlt": "The Green Guard web dashboard in English",
+    "phoneAlt": "The Green Guard phone app in Urdu"
   },
-  "team": {
-    "eyebrow": "Team",
-    "title": "Made by the Green Guard team",
-    "text": "A Final Year Project in Computer Science."
+  "research": {
+    "title": "Research on the <em>ground</em>",
+    "text": "We visited local farms to see how crop problems are spotted today. That shaped what Green Guard needed to do.",
+    "sdg": {
+      "2": "SDG 2: Zero Hunger",
+      "12": "SDG 12: Responsible Consumption and Production",
+      "13": "SDG 13: Climate Action",
+      "15": "SDG 15: Life on Land"
+    },
+    "photo": "Farm visit photo"
+  },
+  "results": {
+    "title": "Our results",
+    "text": "How often the right disease is in the leaf test's top 3 guesses.",
+    "nutrients": "nutrients checked"
+  },
+  "faq": {
+    "title": "Questions",
+    "items": {
+      "need": {
+        "q": "What do I need?",
+        "a": "A phone. For the soil test, a handheld soil meter."
+      },
+      "spray": {
+        "q": "Will it tell me what to spray?",
+        "a": "No. Ask your agriculture officer before you spray."
+      },
+      "sure": {
+        "q": "How sure is the answer?",
+        "a": "It shows how sure it is, and says when it is not sure."
+      },
+      "buddy": {
+        "q": "When does Health buddy check my farm?",
+        "a": "Every morning at 7:00 AM. At most one alert per farm per day."
+      }
+    }
   },
   "cta": {
-    "title": "Start with one leaf photo.",
-    "text": "Add your farm and run your first check in a few minutes.",
-    "button": "Create your account"
+    "title": "Check your first leaf today."
   },
   "footer": {
-    "about": "AI plant health checks for leaf, soil and weather, in English and Urdu.",
-    "legal": "Legal",
-    "privacy": "Privacy policy",
+    "team": "Team",
+    "linkedin": "{name} on LinkedIn",
+    "call": "Call {name}",
+    "privacy": "Privacy",
     "terms": "Terms",
-    "rights": "© {year} Green Guard",
-    "credits": "Video: Zlatin Georgiev on Pexels · Crop photos: Wikimedia Commons"
+    "rights": "© {year} Green Guard team. All rights reserved.",
+    "built": "Built with",
+    "stack": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "ai": "AI models",
+      "hosting": "Hosting"
+    }
+  },
+  "vision": {
+    "label": "Our vision",
+    "lead": "Agriculture sustains our communities, our economies and life itself, yet it still stands apart from modern technology.",
+    "strong": "Green Guard bridges that gap, bringing artificial intelligence and agricultural intelligence together in one accessible platform.",
+    "rest": "Built for farmers, agronomists, consultants and researchers alike, it turns crop health into clear insight, for better decisions and a smarter, more sustainable future for farming."
   }
 }

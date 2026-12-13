@@ -1,114 +1,202 @@
-import {
-  ArrowRight,
-  BellRing,
-  Brain,
-  Check,
-  CloudSun,
-  Database,
-  FileCheck2,
-  HeartPulse,
-  Leaf,
-  Mail,
-  MapPin,
-  Server,
-  Smartphone,
-  Sprout,
-} from "lucide-react";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import { ArrowRight, BellRing, Phone, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
+import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { HeroVideo } from "@/features/landing/components/hero-video";
+import { SmoothScroll } from "@/features/landing/components/smooth-scroll";
+import { Steps } from "@/features/landing/components/steps";
 import styles from "@/features/landing/landing.module.css";
 
 /** The product name reads the same in every language. */
 const BRAND_NAME = "Green Guard";
 const SHIELD = "/images/brand/shield.png";
+const POSTER = "/videos/farm-drone-poster.jpg";
 
-const MODULES = [
-  { key: "leaf", icon: Leaf, tech: "EfficientNet-B0" },
-  { key: "soil", icon: Sprout, tech: "XGBoost" },
-  { key: "weather", icon: CloudSun, tech: "Open-Meteo + LSTM" },
-] as const;
+const NAV = ["what", "how", "results", "faq"] as const;
 
-// Research numbers: ai/API_CONTRACT.md (Module 1), ai/Stress_Module/docs/MODEL_DOCUMENTATION.md
-// (Module 2) and ai/Weather_Module/Weather_Module/models/eval_report.json (Module 3).
-const LEAF_TOP3 = [
-  { crop: "maize", model: 96, chance: 75 },
-  { crop: "cotton", model: 93, chance: 75 },
-  { crop: "sugarcane", model: 92, chance: 60 },
-  { crop: "tomato", model: 80, chance: 33 },
-  { crop: "wheat", model: 63, chance: 43 },
-  { crop: "rice", model: 62, chance: 50 },
-] as const;
-const SOIL_ACCURACY = [
-  { key: "k", value: 65.8 },
-  { key: "zn", value: 64.6 },
-  { key: "p", value: 63.4 },
-  { key: "n", value: 62.5 },
-  { key: "b", value: 56.1 },
-  { key: "mg", value: 54.0 },
-] as const;
-/** Mean absolute error on held-out days; lower is better. */
-const WEATHER_MAE = [
-  { key: "humidity", lstm: 5.25, persistence: 5.34, climatology: 14.75 },
-  { key: "rain", lstm: 2.31, persistence: 2.64, climatology: 2.53 },
-  { key: "temperature", lstm: 1.4, persistence: 1.24, climatology: 8.01 },
+/** The four questions a farmer brings, each with a photo and its place's colour from the app. */
+const QUESTIONS: {
+  key: "leaf" | "soil" | "weather" | "buddy";
+  photo: string;
+  href: string;
+}[] = [
+  {
+    key: "leaf",
+    photo: "/images/landing/services/leaf-farm.jpg",
+    href: "#how",
+  },
+  { key: "soil", photo: "/images/landing/services/soil-warm.jpg", href: "#how" },
+  { key: "weather", photo: "/images/irrigation/rain_fed.jpg", href: "#how" },
+  { key: "buddy", photo: "/images/landing/services/buddy-morning.jpg", href: "#faq" },
+];
+
+const STATS = [
+  { value: "07", key: "crops" },
+  { value: "38", key: "classes" },
+  { value: "03", key: "checks" },
+  { value: "02", key: "languages" },
 ] as const;
 
-const METHOD_STEPS = [
-  { key: "farm", icon: MapPin },
-  { key: "test", icon: Smartphone },
-  { key: "api", icon: Server },
-  { key: "store", icon: Database },
-  { key: "show", icon: FileCheck2 },
+const SDGS = ["2", "12", "13", "15"] as const;
+
+/** Top-3 accuracy of the leaf model on its test set, per crop. */
+const RESULTS = [
+  { crop: "potato", value: 96 },
+  { crop: "maize", value: 96 },
+  { crop: "cotton", value: 93 },
+  { crop: "sugarcane", value: 92 },
+  { crop: "tomato", value: 85 },
 ] as const;
+
+const NUTRIENTS = ["N", "P", "K", "Mg", "Zn", "B"] as const;
+
+/** What it is built with, by part; plain names, no logos. */
 const STACK = [
-  "Next.js 15",
-  "TypeScript",
-  "Django REST",
-  "PostgreSQL",
-  "PyTorch",
-  "XGBoost",
-  "LSTM",
-  "Open-Meteo",
-  "Groq",
-  "Web Push",
+  {
+    key: "frontend",
+    items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js"],
+  },
+  {
+    key: "backend",
+    items: ["Django REST Framework", "FastAPI", "PostgreSQL (Supabase)"],
+  },
+  {
+    key: "ai",
+    items: [
+      "EfficientNet-B0",
+      "Isolation Forest",
+      "XGBoost",
+      "LSTM",
+      "GPT-OSS 120B on Groq",
+    ],
+  },
+  { key: "hosting", items: ["Docker", "Render", "Vercel"] },
 ] as const;
 
-const TEAM = [
-  { name: "Minahil Kamran", email: "minahilkamran1060@gmail.com" },
-  { name: "Hamia Khalil", email: "hamiakhalil287@gmail.com" },
-  { name: "Laiba Farooq", email: "laibafarooq0056@gmail.com" },
-] as const;
+/**
+ * Farm visit photos: drop visit-1.jpg … visit-3.jpg (portrait, 4:5) into
+ * public/images/landing/research/ and they replace the empty frames.
+ */
+const visitPhotos = () =>
+  [1, 2, 3].map((n) => {
+    const src = `/images/landing/research/visit-${n}.jpg`;
+    return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
+  });
 
-/** Landing page: one short scroll from the video hero to the team. */
+const FAQ = ["need", "spray", "sure", "buddy"] as const;
+
+/**
+ * The team. Fill in each LinkedIn profile URL and phone number (with the
+ * country code if you like, e.g. "+92 300 1234567"); a link shows once it is
+ * filled in. The number itself is not shown, only a call button.
+ */
+const TEAM: { name: string; email: string; linkedin: string; phone: string }[] =
+  [
+    {
+      name: "Minahil Kamran",
+      email: "minahilkamran1060@gmail.com",
+      linkedin: "https://www.linkedin.com/in/minahilkamran1/",
+      phone: "0312-4259315",
+    },
+    {
+      name: "Hamia Khalil",
+      email: "hamiakhalil287@gmail.com",
+      linkedin: "https://www.linkedin.com/in/hamia-khalil-766899335/",
+      phone: "0302-0448628",
+    },
+    {
+      name: "Laiba Farooq",
+      email: "laibafarooq0056@gmail.com",
+      linkedin: "https://www.linkedin.com/in/laiba-farooq-858b95310/",
+      phone: "0301-5822786",
+    },
+  ];
+
+/** LinkedIn's "in" mark; lucide has no brand icons. */
+function LinkedInIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.05c.53-1 1.84-1.8 3.62-1.8 3.87 0 4.5 2.4 4.5 5.53v5.77h-4v-5.1c0-1.22-.02-2.8-1.7-2.8-1.71 0-1.97 1.33-1.97 2.7v5.2h-4v-11Z"
+      />
+    </svg>
+  );
+}
+
+function SdgIcons({
+  t,
+  size,
+}: {
+  t: Awaited<ReturnType<typeof getTranslations<"home">>>;
+  size: number;
+}) {
+  return (
+    <div className={styles.sdgs}>
+      {SDGS.map((goal) => (
+        <Image
+          key={goal}
+          src={`/images/landing/sdg/sdg-${goal.padStart(2, "0")}.jpg`}
+          alt={t(`research.sdg.${goal}`)}
+          width={size}
+          height={size}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Landing page, one screen per section: the video hero, what it does, the
+ * vision, how it works, screens, research and
+ * results, questions, the last call and the team.
+ */
 export default async function Home() {
   const t = await getTranslations("home");
-  const pct = (v: number) => `${v}%`;
+  const tc = await getTranslations("crops");
+  // The vision, word by word so it can light up as it scrolls in; the middle sentence stands out.
+  const visionWords = (["lead", "strong", "rest"] as const).flatMap((part) =>
+    t(`vision.${part}`)
+      .split(" ")
+      .map((word) => ({ word, strong: part === "strong" })),
+  );
 
   return (
     <div className={styles.root}>
+      <SmoothScroll />
       <header className={styles.navWrap}>
-        <nav className={`${styles.wrap} ${styles.nav}`} aria-label={t("nav.label")}>
-          <Link href="/" className={styles.brand} aria-label={t("nav.home")} dir="ltr">
+        <nav className={styles.nav} aria-label={t("nav.label")}>
+          <Link
+            href="/"
+            className={styles.brand}
+            aria-label={t("nav.home")}
+            dir="ltr"
+          >
             <Image src={SHIELD} alt="" width={441} height={519} priority />
             <span>{BRAND_NAME}</span>
           </Link>
-          <div className={styles.links}>
-            <a href="#modules">{t("nav.modules")}</a>
-            <a href="#preview">{t("nav.preview")}</a>
-            <a href="#research">{t("nav.research")}</a>
-            <a href="#team">{t("nav.team")}</a>
+          <div className={styles.navLinks}>
+            {NAV.map((key) => (
+              <a key={key} href={`#${key}`}>
+                {t(`nav.${key}`)}
+              </a>
+            ))}
           </div>
           <div className={styles.tools}>
             <LanguageSwitcher />
             <Link href="/login" className={styles.login}>
               {t("logIn")}
             </Link>
-            <Link href="/register" className={`${styles.btn} ${styles.btnSmall}`}>
+            <Link
+              href="/register"
+              className={`${styles.btn} ${styles.btnSmall}`}
+            >
               {t("signUp")}
             </Link>
           </div>
@@ -116,7 +204,6 @@ export default async function Home() {
       </header>
 
       <main>
-        {/* 1. Hero */}
         <section className={styles.hero}>
           <HeroVideo />
           <div className={`${styles.wrap} ${styles.heroCopy}`}>
@@ -131,321 +218,339 @@ export default async function Home() {
                 {t("hero.start")}
                 <ArrowRight className={styles.flip} aria-hidden="true" />
               </Link>
-              <a href="#modules" className={`${styles.btn} ${styles.btnGlass}`}>
+              <a href="#how" className={`${styles.btn} ${styles.btnGlass}`}>
                 {t("hero.how")}
               </a>
             </div>
           </div>
         </section>
 
-        {/* 2. Three AI modules */}
-        <section className={`${styles.wrap} ${styles.section}`} id="modules" aria-labelledby="modules-title">
-          <header className={styles.head}>
-            <p className={styles.eyebrow}>{t("modules.eyebrow")}</p>
-            <h2 id="modules-title" className={styles.h2}>
-              {t("modules.title")}
-            </h2>
-            <p className={styles.text}>{t("modules.text")}</p>
-          </header>
-          <ol className={styles.modules}>
-            {MODULES.map(({ key, icon: Icon, tech }, i) => (
-              <li key={key} className={styles.card} data-module={key}>
-                <span className={styles.moduleIcon}>
-                  <Icon aria-hidden="true" />
-                </span>
-                <p className={styles.moduleNo}>{t("modules.module", { number: i + 1 })}</p>
-                <h3>{t(`modules.${key}.name`)}</h3>
-                <p>{t(`modules.${key}.text`)}</p>
-                <p className={styles.moduleFoot}>
-                  <span>{t(`modules.${key}.fact`)}</span>
-                  <span dir="ltr">{tech}</span>
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* 3. The real app, in English and Urdu */}
-        <section className={`${styles.wrap} ${styles.section} ${styles.split}`} id="preview" aria-labelledby="preview-title">
-          <div className={styles.head}>
-            <p className={styles.eyebrow}>{t("preview.eyebrow")}</p>
-            <h2 id="preview-title" className={styles.h2}>
-              {t("preview.title")}
-            </h2>
-            <p className={styles.text}>{t("preview.text")}</p>
-            <ul className={styles.checks}>
-              {(["rtl", "switch", "plain"] as const).map((key) => (
-                <li key={key}>
-                  <Check aria-hidden="true" />
-                  {t(`preview.points.${key}`)}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={styles.phones}>
-            <figure>
-              <Image
-                src="/images/landing/phone-home-en.jpg"
-                alt={t("preview.altEn")}
-                width={780}
-                height={1688}
-                sizes="(max-width: 760px) 45vw, 260px"
-              />
-              <figcaption>{t("preview.en")}</figcaption>
-            </figure>
-            <figure>
-              <Image
-                src="/images/landing/phone-home-ur.jpg"
-                alt={t("preview.altUr")}
-                width={780}
-                height={1688}
-                sizes="(max-width: 760px) 45vw, 260px"
-              />
-              <figcaption>{t("preview.ur")}</figcaption>
-            </figure>
-          </div>
-        </section>
-
-        {/* 4. Health buddy */}
-        <section className={`${styles.wrap} ${styles.section}`} id="buddy" aria-labelledby="buddy-title">
-          <div className={styles.buddy}>
-            <span className={styles.heart} aria-hidden="true">
-              <HeartPulse />
-            </span>
-            <div>
-              <p className={styles.eyebrow}>{t("buddy.eyebrow")}</p>
-              <h2 id="buddy-title" className={styles.h2}>
-                {t("buddy.title")}
-              </h2>
-              <p className={styles.text}>{t("buddy.text")}</p>
-              <ol className={styles.buddySteps}>
-                {(
-                  [
-                    ["read", Database],
-                    ["think", Brain],
-                    ["alert", BellRing],
-                  ] as const
-                ).map(([key, Icon]) => (
-                  <li key={key}>
-                    <Icon aria-hidden="true" />
-                    {t(`buddy.steps.${key}`)}
-                  </li>
-                ))}
-              </ol>
-              <p className={styles.small}>{t("buddy.rule")}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Research results and charts */}
-        <section className={`${styles.wrap} ${styles.section}`} id="research" aria-labelledby="research-title">
-          <header className={styles.head}>
-            <p className={styles.eyebrow}>{t("research.eyebrow")}</p>
-            <h2 id="research-title" className={styles.h2}>
-              {t("research.title")}
-            </h2>
-            <p className={styles.text}>{t("research.text")}</p>
-          </header>
-
-          <div className={styles.charts}>
-            <article className={styles.card}>
-              <h3>{t("research.leaf.title")}</h3>
-              <p className={styles.stat}>
-                <b>{t("research.leaf.stat")}</b> {t("research.leaf.statText")}
-              </p>
-              <p className={styles.legend} data-kind="marker">
-                <span data-series="model">{t("research.leaf.model")}</span>
-                <span data-series="base">{t("research.leaf.chance")}</span>
-              </p>
-              <ul className={styles.bars}>
-                {LEAF_TOP3.map((row) => (
-                  <li key={row.crop}>
-                    <span className={styles.barLabel}>{t(`research.crops.${row.crop}`)}</span>
-                    <span className={styles.track}>
-                      <i data-series="model" style={{ width: pct(row.model) }} />
-                      <i data-series="base" style={{ width: pct(row.chance) }} />
+        {/* What can it do for you? */}
+        <section
+          className={`${styles.wrap} ${styles.section}`}
+          id="what"
+          aria-labelledby="what-title"
+        >
+          <h2
+            id="what-title"
+            className={`${styles.h2} ${styles.center} ${styles.reveal}`}
+          >
+            {t("what.title")}
+          </h2>
+          <ul className={styles.questions}>
+            {QUESTIONS.map(({ key, photo, href }, i) => (
+              <li key={key} className={styles.qCard} data-i={i + 1}>
+                <a href={href} className={styles.question} data-tone={key}>
+                  <span className={styles.qPhoto}>
+                    <span className={styles.qFrame}>
+                      <Image
+                        src={photo}
+                        alt=""
+                        width={480}
+                        height={600}
+                        sizes="(max-width: 900px) 45vw, 230px"
+                      />
                     </span>
-                    <span className={styles.barValue} dir="ltr">
-                      {row.model}% <small>/ {row.chance}%</small>
+                    <span className={styles.qNo} dir="ltr">
+                      0{i + 1}
                     </span>
-                  </li>
-                ))}
-              </ul>
-              <p className={styles.small}>{t("research.leaf.note")}</p>
-            </article>
-
-            <article className={styles.card}>
-              <h3>{t("research.soil.title")}</h3>
-              <p className={styles.stat}>
-                <b dir="ltr">{t("research.soil.stat")}</b> {t("research.soil.statText")}
-              </p>
-              <ul className={`${styles.bars} ${styles.withChance}`} style={{ "--chance": "33.3%" } as CSSProperties}>
-                {SOIL_ACCURACY.map((row) => (
-                  <li key={row.key}>
-                    <span className={styles.barLabel}>{t(`research.nutrients.${row.key}`)}</span>
-                    <span className={styles.track}>
-                      <i data-series="model" style={{ width: pct(row.value) }} />
-                    </span>
-                    <span className={styles.barValue} dir="ltr">
-                      {row.value.toFixed(1)}%
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className={styles.chanceKey}>{t("research.soil.chance")} 33%</p>
-              <p className={styles.small}>{t("research.soil.note")}</p>
-            </article>
-
-            <article className={styles.card}>
-              <h3>{t("research.weather.title")}</h3>
-              <p className={styles.stat}>
-                <b dir="ltr">{t("research.weather.stat")}</b> {t("research.weather.statText")}
-              </p>
-              <p className={styles.legend}>
-                <span data-series="model">{t("research.weather.lstm")}</span>
-                <span data-series="base">{t("research.weather.persistence")}</span>
-                <span data-series="far">{t("research.weather.climatology")}</span>
-              </p>
-              <div className={styles.groups}>
-                {WEATHER_MAE.map((row) => {
-                  const max = Math.max(row.lstm, row.persistence, row.climatology);
-                  return (
-                    <div key={row.key} className={styles.group}>
-                      <p>{t(`research.weather.${row.key}`)}</p>
-                      {(["lstm", "persistence", "climatology"] as const).map((series) => (
-                        <span key={series} className={styles.track} data-row>
-                          <i
-                            data-series={series === "lstm" ? "model" : series === "persistence" ? "base" : "far"}
-                            style={{ width: pct((row[series] / max) * 100) }}
-                          />
-                          <b dir="ltr">{row[series].toFixed(2)}</b>
+                    {key === "buddy" ? (
+                      <span className={styles.qAlert} aria-hidden="true">
+                        <BellRing />
+                        <span>
+                          <small dir="ltr">Green Guard · 7:00 AM</small>
+                          {t("what.buddy.alert")}
                         </span>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-              <p className={styles.small}>
-                {t("research.weather.lower")}. {t("research.weather.note")}
-              </p>
-            </article>
-          </div>
-        </section>
-
-        {/* 6. Technology and methodology */}
-        <section className={`${styles.wrap} ${styles.section}`} id="method" aria-labelledby="method-title">
-          <header className={styles.head}>
-            <p className={styles.eyebrow}>{t("method.eyebrow")}</p>
-            <h2 id="method-title" className={styles.h2}>
-              {t("method.title")}
-            </h2>
-          </header>
-          <ol className={styles.flow}>
-            {METHOD_STEPS.map(({ key, icon: Icon }, i) => (
-              <li key={key}>
-                <span className={styles.flowIcon}>
-                  <Icon aria-hidden="true" />
-                </span>
-                <b>{i + 1}</b>
-                <span>{t(`method.steps.${key}`)}</span>
-              </li>
-            ))}
-          </ol>
-          <div className={styles.methodFoot}>
-            <ul className={styles.checks}>
-              {(["heldOut", "baseline", "honest"] as const).map((key) => (
-                <li key={key}>
-                  <Check aria-hidden="true" />
-                  {t(`method.rules.${key}`)}
-                </li>
-              ))}
-            </ul>
-            <div>
-              <p className={styles.small}>{t("method.stack")}</p>
-              <ul className={styles.stack} dir="ltr">
-                {STACK.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. Validation */}
-        <section className={`${styles.wrap} ${styles.section}`} id="validation" aria-labelledby="validation-title">
-          <header className={styles.head}>
-            <p className={styles.eyebrow}>{t("validation.eyebrow")}</p>
-            <h2 id="validation-title" className={styles.h2}>
-              {t("validation.title")}
-            </h2>
-          </header>
-          <ul className={styles.proof}>
-            {(["photos", "days", "live"] as const).map((key) => (
-              <li key={key} className={styles.card}>
-                <b>{t(`validation.${key}.value`)}</b>
-                <strong>{t(`validation.${key}.label`)}</strong>
-                <span>{t(`validation.${key}.text`)}</span>
-              </li>
-            ))}
-          </ul>
-          <figure className={styles.quote}>
-            <figcaption>{t("validation.quoteLabel")}</figcaption>
-            <blockquote dir="ltr" lang="en">
-              <strong>{t("validation.quoteTitle")}</strong> {t("validation.quote")}
-            </blockquote>
-          </figure>
-        </section>
-
-        {/* 8. Team and sign-up */}
-        <section className={`${styles.wrap} ${styles.section}`} id="team" aria-labelledby="team-title">
-          <header className={styles.head}>
-            <p className={styles.eyebrow}>{t("team.eyebrow")}</p>
-            <h2 id="team-title" className={styles.h2}>
-              {t("team.title")}
-            </h2>
-            <p className={styles.text}>{t("team.text")}</p>
-          </header>
-          <ul className={styles.team}>
-            {TEAM.map((member) => (
-              <li key={member.email} className={styles.card} dir="ltr">
-                <span className={styles.avatar} aria-hidden="true">
-                  {member.name.charAt(0)}
-                </span>
-                <strong>{member.name}</strong>
-                <a href={`mailto:${member.email}`}>
-                  <Mail aria-hidden="true" />
-                  {member.email}
+                      </span>
+                    ) : null}
+                    <span className={styles.qWord} aria-hidden="true">
+                      {t(`what.${key}.word`)}
+                    </span>
+                  </span>
+                  <b>{t(`what.${key}.q`)}</b>
+                  <span className={styles.qText}>{t(`what.${key}.a`)}</span>
                 </a>
               </li>
             ))}
           </ul>
+        </section>
 
-          <div className={styles.cta}>
-            <h2 className={styles.h2}>{t("cta.title")}</h2>
-            <p className={styles.text}>{t("cta.text")}</p>
+        {/* Our vision */}
+        <section
+          className={`${styles.wrap} ${styles.section} ${styles.vision}`}
+          aria-label={t("vision.label")}
+        >
+          <p className={styles.eyebrow}>{t("vision.label")}</p>
+          <p className={styles.about}>
+            {visionWords.map(({ word, strong }, n) => (
+              <span
+                key={n}
+                className={strong ? styles.aboutStrong : undefined}
+                style={
+                  {
+                    "--a": `${10 + (n / visionWords.length) * 36}%`,
+                    "--b": `${16 + (n / visionWords.length) * 36}%`,
+                  } as CSSProperties
+                }
+              >
+                {word}{" "}
+              </span>
+            ))}
+          </p>
+        </section>
+
+        {/* How it works */}
+        <section
+          className={`${styles.wrap} ${styles.section}`}
+          id="how"
+          aria-labelledby="how-title"
+        >
+          <Steps />
+        </section>
+
+        {/* Computer or phone, English or Urdu */}
+        <section
+          className={`${styles.wrap} ${styles.section}`}
+          aria-labelledby="screens-title"
+        >
+          <h2
+            id="screens-title"
+            className={`${styles.h2} ${styles.center} ${styles.reveal}`}
+          >
+            {t("screens.title")}
+          </h2>
+          <div className={styles.screens}>
+            <dl className={`${styles.stats} ${styles.rise}`}>
+              {STATS.map(({ value, key }) => (
+                <div key={key}>
+                  <dt dir="ltr">{value}</dt>
+                  <dd>{t(`screens.stats.${key}`)}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className={styles.devices}>
+              <figure className={styles.monitor}>
+                <div className={styles.monitorScreen}>
+                  <Image
+                    src="/images/landing/demo/farm-input-en.jpg"
+                    alt={t("screens.desktopAlt")}
+                    width={1440}
+                    height={900}
+                    sizes="(max-width: 900px) 90vw, 640px"
+                  />
+                </div>
+                <div className={styles.monitorNeck} aria-hidden="true" />
+                <div className={styles.monitorFoot} aria-hidden="true" />
+                <figcaption className={styles.chip}>
+                  <i aria-hidden="true" />
+                  {t("screens.desktop")}
+                </figcaption>
+              </figure>
+              <figure className={styles.phone}>
+                <span lang="ur" className={styles.urBadge}>
+                  اردو
+                </span>
+                <div className={styles.phoneScreen}>
+                  <Image
+                    src="/images/landing/phone-home-ur.jpg"
+                    alt={t("screens.phoneAlt")}
+                    width={780}
+                    height={1688}
+                    sizes="(max-width: 900px) 30vw, 220px"
+                  />
+                </div>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        {/* Research on the ground, and the results */}
+        <div className={`${styles.wrap} ${styles.section}`}>
+          <section
+            className={`${styles.card} ${styles.research}`}
+            aria-labelledby="research-title"
+          >
+            <div className={styles.frames}>
+              {visitPhotos().map((src, i) => (
+                <figure key={i} className={styles.frame}>
+                  {src ? (
+                    <Image
+                      src={src}
+                      alt={t("research.photo")}
+                      width={400}
+                      height={500}
+                      sizes="220px"
+                    />
+                  ) : (
+                    <span>{t("research.photo")}</span>
+                  )}
+                </figure>
+              ))}
+            </div>
+            <div className={styles.rise}>
+              <h2 id="research-title" className={styles.h3}>
+                {t.rich("research.title", {
+                  em: (chunks) => <em>{chunks}</em>,
+                })}
+              </h2>
+              <p className={styles.text}>{t("research.text")}</p>
+              <SdgIcons t={t} size={56} />
+            </div>
+          </section>
+
+          {/* Results */}
+          <section
+            className={`${styles.card} ${styles.rise}`}
+            id="results"
+            aria-labelledby="results-title"
+          >
+            <div className={styles.resultsHead}>
+              <div>
+                <h2 id="results-title" className={styles.h3}>
+                  {t("results.title")}
+                </h2>
+                <p className={styles.text}>{t("results.text")}</p>
+              </div>
+              <div className={styles.nutrients}>
+                <b dir="ltr">6</b>
+                <span>{t("results.nutrients")}</span>
+                <ul dir="ltr">
+                  {NUTRIENTS.map((n) => (
+                    <li key={n}>{n}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <ul className={styles.results}>
+              {RESULTS.map(({ crop, value }) => (
+                <li key={crop}>
+                  <b dir="ltr">
+                    <span className={styles.srOnly}>{value}%</span>
+                    <span
+                      className={styles.count}
+                      style={{ "--v": value } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                  </b>
+                  <span>{tc(crop)}</span>
+                  <i className={styles.track} aria-hidden="true">
+                    <i style={{ width: `${value}%` }} />
+                  </i>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* Questions, and what it is built with */}
+        <section
+          className={`${styles.wrap} ${styles.section}`}
+          id="faq"
+          aria-labelledby="faq-title"
+        >
+          <div className={styles.faqSplit}>
+            <div>
+              <h2 id="faq-title" className={`${styles.h2} ${styles.reveal}`}>
+                {t("faq.title")}
+              </h2>
+              <div className={styles.faq}>
+                {FAQ.map((key) => (
+                  <details key={key} className={styles.rise}>
+                    <summary>
+                      {t(`faq.items.${key}.q`)}
+                      <Plus aria-hidden="true" />
+                    </summary>
+                    <p>{t(`faq.items.${key}.a`)}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+            <section
+              className={`${styles.card} ${styles.stack} ${styles.rise}`}
+              aria-labelledby="stack-title"
+            >
+              <h3 id="stack-title" className={styles.eyebrow}>
+                {t("footer.built")}
+              </h3>
+              <dl>
+                {STACK.map(({ key, items }) => (
+                  <div key={key}>
+                    <dt>{t(`footer.stack.${key}`)}</dt>
+                    <dd dir="ltr">{items.join(" · ")}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
+        </section>
+
+        <section
+          className={styles.ctaBand}
+          style={{ backgroundImage: `url(${POSTER})` }}
+          aria-labelledby="cta-title"
+        >
+          <h2
+            id="cta-title"
+            className={`${styles.h2} ${styles.ctaTitle} ${styles.reveal}`}
+          >
+            {t("cta.title")}
+          </h2>
+          <div className={`${styles.actions} ${styles.rise}`}>
             <Link href="/register" className={styles.btn}>
-              {t("cta.button")}
+              {t("signUp")}
               <ArrowRight className={styles.flip} aria-hidden="true" />
+            </Link>
+            <Link href="/login" className={`${styles.btn} ${styles.btnGlass}`}>
+              {t("logIn")}
             </Link>
           </div>
         </section>
       </main>
 
       <footer className={styles.footer}>
-        <div className={`${styles.wrap} ${styles.footRow}`}>
-          <Link href="/" className={styles.brand} dir="ltr">
-            <Image src={SHIELD} alt="" width={441} height={519} />
-            <span>{BRAND_NAME}</span>
-          </Link>
-          <p>{t("footer.about")}</p>
-          <nav aria-label={t("footer.legal")} className={styles.footLinks}>
-            <Link href="/privacy">{t("footer.privacy")}</Link>
-            <Link href="/terms">{t("footer.terms")}</Link>
-          </nav>
+        <div className={`${styles.wrap} ${styles.footGrid}`}>
+          <div>
+            <Link href="/" className={styles.brand} dir="ltr">
+              <Image src={SHIELD} alt="" width={441} height={519} />
+              <span>{BRAND_NAME}</span>
+            </Link>
+          </div>
+          <h2 className={styles.srOnly}>{t("footer.team")}</h2>
+          {TEAM.map((member) => (
+            <div key={member.email} className={styles.member} dir="ltr">
+              <b>{member.name}</b>
+              <a href={`mailto:${member.email}`}>{member.email}</a>
+              {member.linkedin || member.phone ? (
+                <p className={styles.memberLinks}>
+                  {member.linkedin ? (
+                    <a
+                      href={member.linkedin.trim()}
+                      className={styles.iconLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t("footer.linkedin", { name: member.name })}
+                    >
+                      <LinkedInIcon />
+                    </a>
+                  ) : null}
+                  {member.phone ? (
+                    <a
+                      href={`tel:${member.phone.replace(/[^+\d]/g, "")}`}
+                      className={styles.iconLink}
+                      aria-label={t("footer.call", { name: member.name })}
+                    >
+                      <Phone aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </p>
+              ) : null}
+            </div>
+          ))}
         </div>
         <div className={`${styles.wrap} ${styles.footBase}`}>
           <span>{t("footer.rights", { year: new Date().getFullYear() })}</span>
-          <span>{t("footer.credits")}</span>
+          <Link href="/privacy">{t("footer.privacy")}</Link>
+          <Link href="/terms">{t("footer.terms")}</Link>
         </div>
       </footer>
     </div>
