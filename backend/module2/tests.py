@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -693,3 +693,20 @@ class Module2AnalysisPersistenceTests(APITestCase):
         latest = Module2Analysis.objects.filter(farm=self.farm).order_by("-created_at").first()
 
         self.assertEqual(latest.request_payload["growth_stage"], "flowering")
+
+
+class FieldOptionsMirrorTests(SimpleTestCase):
+    """The backend reads a mirror of docs/module2_field_options.json (the
+    Docker image has no docs/ folder). The two must stay byte-identical."""
+
+    def test_mirror_matches_docs_copy(self):
+        from module2.field_options import DOCS_FIELD_OPTIONS_PATH, FIELD_OPTIONS_PATH
+
+        if not DOCS_FIELD_OPTIONS_PATH.exists():
+            self.skipTest("docs/ is not present (e.g. inside the Docker image)")
+        self.assertEqual(
+            FIELD_OPTIONS_PATH.read_bytes(),
+            DOCS_FIELD_OPTIONS_PATH.read_bytes(),
+            "backend/module2/field_options.data.json is out of date: copy "
+            "docs/module2_field_options.json over it.",
+        )

@@ -3,8 +3,11 @@
 REST_API_SPEC.md section 8A is explicit: "The full set of valid categorical
 values is defined in docs/module2_field_options.json -- the frontend and
 backend must both read from that file rather than hardcoding a competing
-list." This module reads that file directly (rather than duplicating its
-contents into Python constants) so the two can never drift out of sync.
+list." The Docker image is built from backend/ only, so docs/ is not inside
+it. This module therefore reads field_options.data.json, a byte-identical
+mirror kept next to it (the frontend keeps one too). A test fails if the
+mirror drifts from docs/. Any change to docs/module2_field_options.json must
+be copied here too.
 """
 
 import json
@@ -13,7 +16,8 @@ from pathlib import Path
 
 from django.conf import settings
 
-FIELD_OPTIONS_PATH = Path(settings.BASE_DIR).parent / "docs" / "module2_field_options.json"
+FIELD_OPTIONS_PATH = Path(__file__).with_name("field_options.data.json")
+DOCS_FIELD_OPTIONS_PATH = Path(settings.BASE_DIR).parent / "docs" / "module2_field_options.json"
 
 
 @lru_cache(maxsize=1)
