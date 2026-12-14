@@ -10,3 +10,5 @@ gunicorn==26.0.0
 requests==2.34.2
 groq==1.7.0
 pywebpush==2.5.0
+django-storages[s3]==1.14.6
+boto3==1.44.23

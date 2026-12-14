@@ -231,6 +231,49 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Uploaded files (leaf photos, profile pictures) go to Supabase Storage
+# through its S3-compatible API when all four SUPABASE_S3_* values are set.
+# Needed in production: Django only serves MEDIA_ROOT while DEBUG is on, and
+# hosts like Render wipe the local disk on every deploy. The bucket stays
+# private; .url gives a signed link valid for SUPABASE_S3_URL_EXPIRE_SECONDS.
+# Unset (local dev, CI): files stay in MEDIA_ROOT as before.
+_SUPABASE_S3 = {
+    "endpoint_url": os.getenv("SUPABASE_S3_ENDPOINT", "").strip(),
+    "region_name": os.getenv("SUPABASE_S3_REGION", "").strip(),
+    "access_key": os.getenv("SUPABASE_S3_ACCESS_KEY_ID", "").strip(),
+    "secret_key": os.getenv("SUPABASE_S3_SECRET_ACCESS_KEY", "").strip(),
+}
+if any(_SUPABASE_S3.values()):
+    _missing = [name for name, value in _SUPABASE_S3.items() if not value]
+    if _missing:
+        raise ImproperlyConfigured(
+            "Supabase Storage is partly configured; also set: " + ", ".join(_missing)
+        )
+    from botocore.config import Config as _BotoConfig
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                **_SUPABASE_S3,
+                "bucket_name": os.getenv("SUPABASE_S3_BUCKET", "media").strip(),
+                "querystring_auth": True,
+                "querystring_expire": int(os.getenv("SUPABASE_S3_URL_EXPIRE_SECONDS", "3600")),
+                "file_overwrite": False,
+                "default_acl": None,
+                "client_config": _BotoConfig(
+                    signature_version="s3v4",
+                    s3={"addressing_style": "path"},
+                    # boto3 >= 1.36 adds CRC checksums by default, which
+                    # S3-compatible services do not all accept.
+                    request_checksum_calculation="when_required",
+                    response_checksum_validation="when_required",
+                ),
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB, per REST_API_SPEC.md upload limit
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
