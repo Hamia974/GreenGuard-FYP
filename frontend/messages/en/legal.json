@@ -1,70 +1,152 @@
 {
   "backToSignUp": "Back to Sign Up",
   "lastUpdated": "Last updated: {date}",
-  "placeholderNotice": "This page contains placeholder content for development purposes. Final legal copy will be provided before production launch.",
   "privacy": {
     "title": "Privacy Policy",
+    "intro": "This page explains, in plain words, what Green Guard collects about you, why we need it, and who else handles it.",
     "sections": {
-      "s1": {
-        "title": "1. Information We Collect",
-        "body": "We collect information you provide directly, such as your name, email address, and password, as well as data generated through your use of Green Guard, including uploaded crop images, soil inputs, and prediction history."
+      "who": {
+        "title": "Who we are",
+        "body": "Green Guard is run by the Green Guard team. We look after the information you give the app. You can write to us at <mail>{email}</mail>."
       },
-      "s2": {
-        "title": "2. How We Use Your Information",
-        "body": "Your information is used to provide plant health diagnostics, generate recommendations, maintain your account, and improve the reliability of our AI modules."
+      "collect": {
+        "title": "What we collect",
+        "body": "We only collect what the app needs to work:",
+        "items": [
+          "Your account: your first and last name, email address and password. We never keep your actual password, only a scrambled (hashed) version that cannot be turned back into it.",
+          "Your profile photo, if you add one, and the language you choose.",
+          "Your farms: each farm's name, address and place on the map.",
+          "Your tests: the leaf photos you upload, your soil test answers and meter readings, your weather checks, and the results and reports the app makes from them.",
+          "Your alerts: the alerts Health buddy writes for you and, if you turn on phone alerts, a code from your browser that lets us send them.",
+          "Basic technical records, such as the time of each request, your IP address and any errors. Our servers keep these for a short time to keep the app safe and fix problems."
+        ]
       },
-      "s3": {
-        "title": "3. Data Storage",
-        "body": "Account and prediction data is stored in a PostgreSQL database and handled according to industry-standard security practices, including password hashing and JWT-based authentication."
+      "use": {
+        "title": "How we use it",
+        "body": "We use your information to:",
+        "items": [
+          "run your leaf, soil and weather tests and show you the results;",
+          "get the weather for your farms and warn you about crop risks;",
+          "let Health buddy check your farms and send you alerts;",
+          "keep your account safe and send account emails, such as email checks and password resets;",
+          "find and fix problems in the app."
+        ]
       },
-      "s4": {
-        "title": "4. Data Sharing",
-        "body": "Green Guard does not sell your personal data. Information may be shared with the AI processing modules strictly to generate your requested diagnosis and recommendations."
+      "share": {
+        "title": "Who else handles your information",
+        "body": "We do not sell your information and we do not use it for advertising. To run the app we use these services, and each one gets only what it needs:",
+        "items": [
+          "Vercel runs the website. Render runs our servers in Singapore, including our own leaf and soil AI models.",
+          "Supabase keeps the database and your photos in India (Mumbai).",
+          "Open-Meteo and Visual Crossing get your farm's place on the map so they can send back its weather. Open-Meteo also helps find a place when you type an address.",
+          "Groq, an AI service, helps Health buddy write your alerts. It gets your farm's name, its weather and your recent test results, but not your name, email address or farm location.",
+          "Esri and Amazon Web Services supply the satellite map and land-height pictures. Your browser asks them for the map of your farm's area.",
+          "Google, Apple or Mozilla deliver phone and browser alerts, if you turn them on.",
+          "An email service sends account emails."
+        ],
+        "after": "We may also share information if the law requires us to."
       },
-      "s5": {
-        "title": "5. Your Rights",
-        "body": "You may update your profile information at any time and may request account deletion by contacting the Green Guard team."
+      "cookies": {
+        "title": "Cookies",
+        "body": "Green Guard uses only the cookies it needs to work: two that keep you signed in, one that protects your forms from misuse, and one that remembers your language. We do not use advertising or tracking cookies."
       },
-      "s6": {
-        "title": "6. Changes to This Policy",
-        "body": "We may update this Privacy Policy periodically. Material changes will be communicated through the application."
+      "safety": {
+        "title": "How we keep it safe",
+        "body": "Your information travels over secure (HTTPS) connections. Your photos are kept in private storage and are shown only through links that stop working after one hour. Only you and the Green Guard admins, who help with support, can see your account. No system is perfectly safe, so please use a strong password that you do not use anywhere else."
       },
-      "s7": {
-        "title": "7. Contact",
-        "body": "Questions about this Privacy Policy can be directed to the Green Guard team through the support channels listed in the application."
+      "keep": {
+        "title": "How long we keep it",
+        "body": "We keep your information while you have an account. When you delete your account in Profile, we delete your account, farms, tests, reports and alerts. Deleting your account does not yet remove your uploaded photo files from storage. Email us at <mail>{email}</mail> and we will delete them for you."
+      },
+      "choices": {
+        "title": "Your choices",
+        "body": "You are in control of your information. You can:",
+        "items": [
+          "see and change your name, photo and language in Profile;",
+          "change or delete your farms at any time;",
+          "turn phone alerts on or off in Profile;",
+          "delete your account in Profile;",
+          "email us to ask for a copy of your information, or to fix something you cannot change yourself."
+        ]
+      },
+      "children": {
+        "title": "Children",
+        "body": "Green Guard is made for farmers and is not meant for children under 13. If you think a child has made an account, email us and we will delete it."
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": "If we change this policy, we will update the date at the top of this page. If the change is important, we will also tell you in the app."
+      },
+      "contact": {
+        "title": "Contact us",
+        "body": "Questions about your privacy or your information? Email <mail>{email}</mail>."
       }
     }
   },
   "terms": {
     "title": "Terms & Conditions",
+    "intro": "These terms are the rules for using Green Guard. Please read them before you start.",
     "sections": {
-      "s1": {
-        "title": "1. Acceptance of Terms",
-        "body": "By creating an account or using Green Guard, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use the platform."
+      "agree": {
+        "title": "Agreeing to these terms",
+        "body": "By creating an account or using Green Guard, you agree to these terms and to our <privacy>Privacy Policy</privacy>. If you do not agree, please do not use the app."
       },
-      "s2": {
-        "title": "2. Description of Service",
-        "body": "Green Guard is an AI-powered plant health monitoring and agricultural decision support system. It provides crop image analysis, soil and crop recommendations, weather risk assessment, and fused diagnostic reports to help farmers make informed decisions."
+      "service": {
+        "title": "What Green Guard does",
+        "body": "Green Guard is a free tool, run by the Green Guard team, that helps farmers look after their crops. It can:",
+        "items": [
+          "check a photo of a leaf for disease;",
+          "check your soil from your answers and soil meter readings;",
+          "check the weather risk for your farms;",
+          "send Health buddy alerts when a farm needs attention."
+        ]
       },
-      "s3": {
-        "title": "3. User Accounts",
-        "body": "You are responsible for maintaining the confidentiality of your account credentials and for all activity that occurs under your account. You must provide accurate information when registering."
+      "advice": {
+        "title": "Advice only: please check before you act",
+        "body": "Green Guard's results come from computer (AI) models and weather forecasts, and they can be wrong. Use them as a helpful second opinion, not as a final answer.",
+        "items": [
+          "Before you spray, add fertilizer or make a big decision, check with an agriculture officer or another expert you trust.",
+          "Always follow the instructions on pesticide and fertilizer labels.",
+          "Weather forecasts can change, so check again close to the day."
+        ]
       },
-      "s4": {
-        "title": "4. Acceptable Use",
-        "body": "You agree not to misuse the platform, including attempting to disrupt the service, uploading unlawful content, or reverse-engineering the AI models that power Green Guard."
+      "account": {
+        "title": "Your account",
+        "body": "Give true details when you sign up and keep your password secret. You are responsible for what happens in your account. If you think someone else has used it, change your password and email us."
       },
-      "s5": {
-        "title": "5. AI-Generated Recommendations",
-        "body": "Predictions, diagnoses, and recommendations produced by Green Guard's AI modules are provided for informational purposes and do not replace professional agronomic advice. Green Guard makes no guarantee of accuracy or crop outcomes."
+      "fairUse": {
+        "title": "Fair use",
+        "body": "Please do not:",
+        "items": [
+          "upload photos or text that are illegal, harmful, or not yours to share;",
+          "try to break, overload or get around the security of the app;",
+          "copy the app or its AI models, or use automatic tools to pull data out of it;",
+          "use someone else's account without their permission."
+        ]
       },
-      "s6": {
-        "title": "6. Changes to These Terms",
-        "body": "We may update these Terms & Conditions from time to time. Continued use of Green Guard after changes are posted constitutes acceptance of the revised terms."
+      "content": {
+        "title": "Your photos and information",
+        "body": "Your photos and test answers stay yours. By uploading them, you let us store and use them to give you results, reports and alerts, as our <privacy>Privacy Policy</privacy> explains. We will not use them to train our AI models without asking you first."
       },
-      "s7": {
-        "title": "7. Contact",
-        "body": "Questions about these Terms & Conditions can be directed to the Green Guard team through the support channels listed in the application."
+      "availability": {
+        "title": "Keeping the app running",
+        "body": "We try to keep Green Guard working, but we cannot promise that it will always be available or free of mistakes. It runs on free servers that pause when nobody is using them, so the first check after a quiet time can be slow. We may change, pause or stop features at any time."
+      },
+      "responsibility": {
+        "title": "Our responsibility",
+        "body": "Green Guard is provided as it is, without any guarantee. As far as the law allows, the Green Guard team is not responsible for crop loss, money loss or any other harm that comes from using the app or relying on its results."
+      },
+      "closing": {
+        "title": "Closing your account",
+        "body": "You can stop using Green Guard and delete your account at any time in Profile. We may pause or close an account that breaks these terms."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "We may update these terms. We will change the date at the top of this page and tell you in the app if the change is important. If you keep using Green Guard after a change, you accept the new terms."
+      },
+      "contact": {
+        "title": "Contact us",
+        "body": "Questions about these terms? Email <mail>{email}</mail>."
       }
     }
   }

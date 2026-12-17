@@ -2,22 +2,26 @@ import type { Messages } from "next-intl";
 
 import { defaultLocale, type Locale } from "./config";
 
-type MessageTree = { [key: string]: string | MessageTree };
+type MessageTree = { [key: string]: string | string[] | MessageTree };
 
 const loaders: Record<Locale, () => Promise<{ default: Messages }>> = {
   en: () => import("@/messages/en"),
   ur: () => import("@/messages/ur"),
 };
 
-/** Recursively fills any key missing from `messages` with the value from `fallback`. */
+const isTree = (value: unknown): value is MessageTree =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Recursively fills any key missing from `messages` with the value from
+ * `fallback`. Lists (such as the legal pages' bullet points) are kept whole:
+ * merging them key by key would turn them into plain objects.
+ */
 function withFallback(messages: MessageTree, fallback: MessageTree): MessageTree {
   const merged: MessageTree = { ...fallback };
   for (const [key, value] of Object.entries(messages)) {
     const fallbackValue = fallback[key];
-    merged[key] =
-      typeof value === "object" && typeof fallbackValue === "object"
-        ? withFallback(value, fallbackValue)
-        : value;
+    merged[key] = isTree(value) && isTree(fallbackValue) ? withFallback(value, fallbackValue) : value;
   }
   return merged;
 }
