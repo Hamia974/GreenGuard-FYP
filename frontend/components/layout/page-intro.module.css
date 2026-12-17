@@ -51,7 +51,7 @@
   grid-column: 1;
 }
 
-.tools {
+.end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -59,23 +59,40 @@
   gap: 12px;
   grid-column: 2;
   grid-row: 1 / span 2;
-  align-self: end;
+  align-self: center;
+}
+
+.end:empty {
+  display: none;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .tools:empty {
   display: none;
 }
 
-/* Phones: the controls beside the title, the line under both. */
+/* Phones: title and line first, then the page's controls and the farm picker. */
 @media (max-width: 640px) {
   .intro {
     column-gap: 12px;
   }
 
-  .tools {
-    grid-row: 1;
-    align-self: center;
+  .end {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: flex-start;
     gap: 8px;
+    margin-top: 4px;
+  }
+
+  .end > :last-child {
+    flex: 1 1 100%;
   }
 
   .subtitle {
@@ -84,7 +101,7 @@
 }
 
 @media print {
-  .tools {
+  .end {
     display: none;
   }
 }

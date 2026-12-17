@@ -39,12 +39,6 @@
       "High": "زیادہ"
     }
   },
-  "badge": {
-    "name": "ہیلتھ بڈی",
-    "watching": "{count, plural, =1 {1 فارم کی نگرانی} other {# فارموں کی نگرانی}}",
-    "checking": "جانچ ہو رہی ہے…",
-    "needsLook": "{count, plural, =1 {1 فارم پر توجہ چاہیے} other {# فارموں پر توجہ چاہیے}}"
-  },
   "chart": {
     "title": "اس نے کیا دیکھا",
     "tabs": {

@@ -21,9 +21,6 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
-import { FarmSwitcher } from "@/features/dashboard/components/farm-switcher";
-import { useBuddyFarm } from "@/features/health-buddy/api";
-import { BuddyBadge } from "@/features/health-buddy/components/buddy-badge";
 import { useFarms } from "@/features/farms/hooks";
 import { useActiveFarm } from "@/providers/active-farm-provider";
 import { useAuth } from "@/providers/auth-provider";
@@ -55,9 +52,6 @@ const NAV_GROUPS: NavItem[][] = [
 function isCurrent(pathname: string, href: string) {
   return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 }
-
-/** Pages about one saved report or about the person, where choosing a farm means nothing. */
-const NO_FARM_PICKER = ["/predictions", "/profile", "/notifications", "/admin"];
 
 /**
  * The app's navigation: a slim rail of places down the start edge on larger
@@ -94,6 +88,8 @@ export function AppNav({ pageTitle }: { pageTitle: string | null }) {
                 >
                   <span className={s.placeIcon}>
                     <Icon strokeWidth={ICON_STROKE} aria-hidden="true" />
+                    {/* The Health buddy is always on duty: a live dot that keeps pinging. */}
+                    {key === "healthBuddy" && <span className={s.live} aria-hidden="true" />}
                   </span>
                   <span className={s.placeLabel}>{label(key)}</span>
                 </Link>
@@ -125,29 +121,18 @@ export function AppNav({ pageTitle }: { pageTitle: string | null }) {
 }
 
 /**
- * The top bar: one frosted strip over every page. Today's date on Home or the
- * way back to Home and the page's name elsewhere, the farm picker, the Health
- * buddy, language, alerts and account. Phones keep the way back, the farm
- * picker, alerts and account; language and the Health buddy move into the
- * account menu. A page's own controls sit beside its title (PageTools).
+ * The top of every page, part of the page itself (no bar or line of its own):
+ * today's date on Home or the way back to Home and the page's name elsewhere,
+ * then language, alerts and account, all small. The farm picker sits beside
+ * the page's title (PageFarmPicker); on phones language moves into the
+ * account menu.
  */
 function PageHeader({ pathname, pageTitle }: { pathname: string; pageTitle: string | null }) {
   const t = useTranslations("dashboard");
-  const tBuddy = useTranslations("healthBuddy.health");
   const format = useFormatter();
   const farms = useFarms();
   const { activeFarmId, setActiveFarmId } = useActiveFarm();
   const isHome = pathname === "/dashboard";
-  const showFarm =
-    !NO_FARM_PICKER.some((prefix) => pathname.startsWith(prefix)) && farms.data && farms.data.length > 0;
-  const buddy = useBuddyFarm(showFarm ? activeFarmId : null);
-  const health = buddy.data?.farm?.farm_id === activeFarmId ? buddy.data?.farm?.health : undefined;
-  const status =
-    health === "needs_look"
-      ? { tone: "watch" as const, label: tBuddy("needs_look") }
-      : health === "clear"
-        ? { tone: "healthy" as const, label: tBuddy("clear") }
-        : null;
 
   // Every page works on one farm: with none chosen yet (or a deleted one), use the first.
   useEffect(() => {
@@ -189,24 +174,9 @@ function PageHeader({ pathname, pageTitle }: { pathname: string; pageTitle: stri
         )}
       </div>
 
-      {showFarm && (
-        <div className={s.farm}>
-          <FarmSwitcher
-            farms={farms.data ?? []}
-            activeFarmId={activeFarmId}
-            onChange={setActiveFarmId}
-            status={status}
-          />
-        </div>
-      )}
-
       <div className={s.personal}>
-        {/* The Health buddy on duty, on every page (in the account menu on phones). */}
         <span className={s.wide}>
-          <BuddyBadge />
-        </span>
-        <span className={`${s.wide} ${s.lang}`}>
-          <LanguageSwitcher />
+          <LanguageSwitcher className="h-7" />
         </span>
         <NotificationBell />
         <AccountMenu />
@@ -269,9 +239,8 @@ function AccountMenu() {
             <span>{user.role === "Admin" ? tNav("adminAccount") : tNav("farmerAccount")}</span>
             {farms.data && <span>{t("farmCount", { count: farms.data.length })}</span>}
           </div>
-          {/* Phones: the Health buddy and language live here instead of the bar. */}
+          {/* Phones: language lives here instead of the bar. */}
           <div className={s.menuPhone}>
-            <BuddyBadge />
             <LanguageSwitcher />
           </div>
           <Link href="/profile" role="menuitem" className={s.menuItem} onClick={() => setOpen(false)}>

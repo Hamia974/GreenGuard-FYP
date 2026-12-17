@@ -148,8 +148,29 @@
 
 .greeting {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  row-gap: 6px;
   padding-block: 4px;
+}
+
+/* The farm picker on the end side, level with the greeting. */
+.greeting > :first-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.greetingTitle,
+.greetingText {
+  grid-column: 1;
+}
+
+@media (max-width: 640px) {
+  .greeting > :first-child {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
 }
 
 .greetingTitle {

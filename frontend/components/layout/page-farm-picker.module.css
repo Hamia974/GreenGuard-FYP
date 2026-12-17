@@ -1,0 +1,51 @@
+/* The farm picker beside a page's title: a compact pill sized to the farm's name. */
+.picker {
+  /* The shared farm switcher (features/dashboard/home.module.css) reads these. */
+  --gg-surface: rgb(255 255 255 / 0.05);
+  --gg-raised: #1b2615;
+  --gg-ink: #eef2e6;
+  --gg-ink-muted: rgb(238 242 230 / 0.7);
+  --gg-control-border: rgb(214 226 190 / 0.24);
+  --gg-radius-full: 999px;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: #eef2e6;
+  font-family: var(--font-dm-sans), var(--font-urdu), sans-serif;
+}
+
+.picker > div {
+  width: 240px;
+  max-width: 100%;
+  height: 36px;
+}
+
+.picker > div > select {
+  padding-inline-start: 42px;
+  font-size: 0.8235rem;
+}
+
+@supports (field-sizing: content) {
+  .picker > div {
+    width: auto;
+  }
+
+  .picker > div > select {
+    field-sizing: content;
+    max-width: 280px;
+  }
+}
+
+/* A page showing one farm's finished result hides the picker. */
+:global(body:has([data-hide-farm])) .picker {
+  display: none;
+}
+
+/* Phones: as wide as the page allows. */
+@media (max-width: 640px) {
+  .picker,
+  .picker > div,
+  .picker > div > select {
+    width: 100%;
+    max-width: none;
+  }
+}

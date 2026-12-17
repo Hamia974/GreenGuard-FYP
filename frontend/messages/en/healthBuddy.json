@@ -39,12 +39,6 @@
       "High": "High"
     }
   },
-  "badge": {
-    "name": "Health buddy",
-    "watching": "Watching {count, plural, =1 {1 farm} other {# farms}}",
-    "checking": "Checking…",
-    "needsLook": "{count, plural, =1 {1 farm needs a look} other {# farms need a look}}"
-  },
   "chart": {
     "title": "What it has seen",
     "tabs": {

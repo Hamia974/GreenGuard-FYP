@@ -4,6 +4,7 @@ import { ArrowRight, CloudSun, Leaf, Sprout } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { PageFarmPicker } from "@/components/layout/page-farm-picker";
 import { useAuth } from "@/providers/auth-provider";
 
 import styles from "../intel.module.css";
@@ -22,6 +23,7 @@ export function Greeting() {
   const { user } = useAuth();
   return (
     <div className={styles.greeting}>
+      <PageFarmPicker />
       <h1 className={styles.greetingTitle}>
         {tHome(`greeting.${greetingKey(new Date().getHours())}`, {
           name: user?.fullName.split(" ")[0] ?? tHome("fallbackName"),

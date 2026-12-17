@@ -32,7 +32,7 @@ export default function SoilTestPage() {
   }, [activeFarm, farmList, setActiveFarmId]);
 
   return (
-    <div className={l.page} data-intel-page="" data-fit="" data-narrow="" data-center="">
+    <div className={l.page} data-intel-page="" data-fit="" data-narrow="" data-center="" data-middle="">
       <PageIntro title={tPages("soil.title")} subtitle={done ? undefined : tPages("soil.subtitle")} />
       <PageTools hideFarm={!!done} />
 

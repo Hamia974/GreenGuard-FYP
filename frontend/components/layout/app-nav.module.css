@@ -127,6 +127,7 @@
 }
 
 .placeIcon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 52px;
@@ -205,20 +206,15 @@
   --ink-3: rgb(238 242 230 / 0.6);
   --edge-strong: rgb(214 226 190 / 0.26);
   --ui: var(--font-dm-sans), var(--font-urdu), sans-serif;
-  /* Glass bar: one frosted strip across the top, the aurora blurred behind it. */
-  position: sticky;
-  top: 0;
+  /* Part of the page: no strip, line or blur of its own, and it scrolls away with the page. */
+  position: relative;
   z-index: 30;
   display: flex;
   align-items: center;
   gap: 14px;
-  height: var(--app-bar-h, 64px);
+  height: var(--app-bar-h, 56px);
   padding: 0 clamp(16px, 2.4vw, 32px);
-  border-bottom: 1px solid rgb(238 242 230 / 0.1);
-  background: rgb(255 255 255 / 0.045);
   color: var(--ink);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  backdrop-filter: blur(22px) saturate(1.4);
 }
 
 /* Home: today's date. Elsewhere: back to Home, then the page's name. */
@@ -281,44 +277,11 @@
   text-overflow: ellipsis;
 }
 
-/* The farm picker: a compact pill sized to the farm's name. */
-.farm {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin-inline-start: 8px;
-}
-
-.farm > * {
-  width: 240px;
-  max-width: 100%;
-  height: 38px;
-}
-
-.farm select {
-  padding-inline-start: 44px;
-}
-
-@supports (field-sizing: content) {
-  .farm > * {
-    width: auto;
-  }
-
-  .farm select {
-    field-sizing: content;
-    max-width: 280px;
-  }
-}
-
-/* A page showing one farm's finished result hides the picker. */
-:global(body:has([data-hide-farm])) .farm {
-  display: none;
-}
-
-/* The Health buddy, language, alerts and account, at the end. */
+/* Language, alerts and account at the end, all small. */
 .personal {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-inline-start: auto;
 }
 
@@ -326,13 +289,14 @@
   display: contents;
 }
 
-/* A thin line between the Health buddy and the personal controls. */
-.lang::before {
-  content: "";
-  width: 1px;
-  height: 24px;
-  margin-inline: 2px;
-  background: rgb(238 242 230 / 0.14);
+.personal > a {
+  width: 30px;
+  height: 30px;
+}
+
+.personal > a svg {
+  width: 17px;
+  height: 17px;
 }
 
 .personal > a:hover {
@@ -360,13 +324,13 @@
 .avatar {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border: 0;
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 0.9412rem/1 var(--font-sora), sans-serif;
+  font: 600 0.75rem/1 var(--font-sora), sans-serif;
   cursor: pointer;
   transition: box-shadow 150ms;
 }
@@ -527,17 +491,6 @@
     height: 30px;
   }
 
-  .farm {
-    flex: 1 1 auto;
-    margin-inline-start: 0;
-  }
-
-  .farm > *,
-  .farm select {
-    width: 100%;
-    max-width: none;
-  }
-
   .personal {
     gap: 4px;
   }
@@ -596,11 +549,59 @@
   }
 }
 
-@media (max-width: 420px) {
-  .avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 0.8235rem;
+/* ---------- Health buddy: always monitoring ---------- */
+/* Its heartbeat line keeps tracing, like a monitor, and a live dot pings. */
+.place[data-place="healthBuddy"] svg path:last-child,
+.tab[data-place="healthBuddy"] svg path:last-child {
+  stroke-dasharray: 34;
+  animation: trace 2.4s linear infinite;
+}
+
+.live {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ng-low, #9be38f);
+}
+
+.live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping 2.4s ease-out infinite;
+}
+
+/* The current place fills the icon with colour; the dot gets a dark ring to stay visible. */
+.place[aria-current="page"] .live {
+  box-shadow: 0 0 0 1.5px #0b1407;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 34;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  to {
+    transform: scale(2.6);
+    opacity: 0;
   }
 }
 
@@ -610,5 +611,16 @@
   .placeIcon,
   .avatar {
     transition: none;
+  }
+
+  .place[data-place="healthBuddy"] svg path:last-child,
+  .tab[data-place="healthBuddy"] svg path:last-child,
+  .live::after {
+    animation: none;
+  }
+
+  .place[data-place="healthBuddy"] svg path:last-child,
+  .tab[data-place="healthBuddy"] svg path:last-child {
+    stroke-dasharray: none;
   }
 }

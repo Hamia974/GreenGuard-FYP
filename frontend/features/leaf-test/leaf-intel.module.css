@@ -109,6 +109,19 @@
   max-width: none;
 }
 
+/* Leaf test and Soil test: the title and the card together in the middle of
+   the screen, the title lined up with the card. */
+@media (min-width: 901px) {
+  .page[data-middle] {
+    align-content: center;
+  }
+
+  .page[data-middle] > [data-page-intro] {
+    justify-self: center;
+    max-width: 1000px;
+  }
+}
+
 .page :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -369,6 +382,11 @@
     height: calc(100dvh - var(--app-bar-h, 0px));
     min-height: 0;
     overflow-y: auto;
+  }
+
+  /* Centred pages keep the card its own height, so the pair can sit in the middle. */
+  .page[data-fit][data-middle] {
+    grid-template-rows: auto auto;
   }
 
   .checking {

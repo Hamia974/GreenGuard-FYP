@@ -1070,7 +1070,7 @@
    fit the window subtract --app-bar-h; the shells pad by --app-rail-w. */
 :root {
   --app-rail-w: 96px;
-  --app-bar-h: 64px;
+  --app-bar-h: 56px;
 }
 
 @media (max-width: 900px) {
