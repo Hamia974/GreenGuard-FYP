@@ -79,7 +79,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 /* Header and content share one column, up to 1240px wide. */
@@ -137,7 +137,7 @@
 
 .muted {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -147,7 +147,7 @@
   align-items: flex-start;
   gap: 10px;
   margin: 0;
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -172,7 +172,7 @@
   padding: 0 22px;
   border: 1px solid transparent;
   border-radius: var(--r-inner);
-  font: 600 16px/1 var(--ui);
+  font: 600 0.9412rem/1 var(--ui);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -238,7 +238,7 @@
 
 .emptyState h2 {
   margin: 0;
-  font: 600 28px/1.1 var(--display);
+  font: 600 1.6471rem/1.1 var(--display);
 }
 
 .emptyState p {
@@ -257,7 +257,7 @@
   border-radius: 12px;
   background: rgba(224, 103, 93, 0.14);
   color: #ffb3a8;
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 .error svg {
@@ -334,14 +334,14 @@
 
 .checkingTitle {
   margin: 0;
-  font: 600 28px/1.15 var(--display);
+  font: 600 1.6471rem/1.15 var(--display);
   letter-spacing: -0.02em;
 }
 
 .checkingText {
   max-width: 52ch;
   margin: 0;
-  font-size: 16px;
+  font-size: 0.9412rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -403,7 +403,7 @@
   .btnGlass {
     min-height: 44px;
     padding: 0 18px;
-    font-size: 15px;
+    font-size: 0.8824rem;
   }
 
   .emptyState {
@@ -412,6 +412,6 @@
 
   .emptyState h2,
   .checkingTitle {
-    font-size: 22px;
+    font-size: 1.2941rem;
   }
 }

@@ -33,8 +33,8 @@ function RiskRow({
         </div>
         <Badge variant={RISK_BADGE_VARIANT[level]}>{t(`riskLevels.${level}`)}</Badge>
       </div>
-      {/* Module 3's own explanation sentence -- shown exactly as delivered. */}
-      <p dir="auto" className="text-xs text-muted-foreground">
+      {/* Module 3's own explanation sentence -- shown exactly as delivered (English only). */}
+      <p dir="auto" lang="en" className="text-xs text-muted-foreground">
         {reason}
       </p>
     </div>

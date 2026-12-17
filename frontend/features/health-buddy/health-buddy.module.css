@@ -58,7 +58,7 @@
   gap: 8px;
   margin: 0;
   color: var(--ink);
-  font: 600 16px/1.4 var(--ui);
+  font: 600 0.9412rem/1.4 var(--ui);
   text-wrap: balance;
 }
 
@@ -96,7 +96,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 600 14px/1.4 var(--ui);
+  font: 600 0.8235rem/1.4 var(--ui);
   text-decoration: underline;
   text-decoration-color: var(--buddy-done);
   text-underline-offset: 4px;
@@ -152,7 +152,7 @@
 .farm {
   margin: 0;
   color: var(--ink-3);
-  font: 600 13px/1.3 var(--ui);
+  font: 600 0.7647rem/1.3 var(--ui);
 }
 
 .status {
@@ -161,7 +161,7 @@
   gap: 10px;
   margin: 0;
   color: var(--tone);
-  font: 600 clamp(24px, 2.2vw, 30px)/1.1 var(--display);
+  font: 600 clamp(1.4118rem, 1.94vw, 1.7647rem)/1.1 var(--display);
 }
 
 .dot {
@@ -178,7 +178,7 @@
   gap: 4px;
   margin: 0;
   color: var(--ink-2);
-  font: 400 15px/1.5 var(--ui);
+  font: 400 0.8824rem/1.5 var(--ui);
 }
 
 .message p {
@@ -213,7 +213,7 @@
   gap: 8px;
   margin: 0;
   color: var(--ink);
-  font: 600 15px/1.4 var(--ui);
+  font: 600 0.8824rem/1.4 var(--ui);
 }
 
 .nextText svg {
@@ -225,7 +225,7 @@
 .when {
   margin: 0;
   color: var(--ink-3);
-  font: 500 13px/1.45 var(--ui);
+  font: 500 0.7647rem/1.45 var(--ui);
 }
 
 /* Whether alerts reach this device, with the switch. */
@@ -235,7 +235,7 @@
   align-items: center;
   gap: 4px 12px;
   color: var(--ink-3);
-  font: 500 13px/1.45 var(--ui);
+  font: 500 0.7647rem/1.45 var(--ui);
 }
 
 .alerts p {
@@ -268,7 +268,7 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 600 13px/1.4 var(--ui);
+  font: 600 0.7647rem/1.4 var(--ui);
   text-decoration: underline;
   text-decoration-color: var(--buddy-done);
   text-underline-offset: 4px;
@@ -292,7 +292,7 @@
   border-radius: var(--r-inner);
   background: rgb(224 103 93 / 0.12);
   color: #f0a198;
-  font: 500 13px/1.45 var(--ui);
+  font: 500 0.7647rem/1.45 var(--ui);
 }
 
 .skeleton {
@@ -352,7 +352,7 @@
   /* Keep the clock beside the first word when the line wraps. */
   .schedule {
     display: block;
-    font-size: 15px;
+    font-size: 0.8824rem;
   }
 
   .schedule svg {

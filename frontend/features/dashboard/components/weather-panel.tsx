@@ -133,8 +133,8 @@ export function WeatherPanel({ hasFarm, report, isLoading, isError, onRetry }: W
                   <span className={styles.riskBadge}>
                     <Badge status={risk.status} label={labelFor(messages.weather.riskLevels, risk.level)} />
                   </span>
-                  {/* Module 3's own reason for each level, as delivered. */}
-                  <p className={styles.riskReason} dir="auto">
+                  {/* Module 3's own reason for each level, as delivered (English only). */}
+                  <p className={styles.riskReason} dir="auto" lang="en">
                     {risk.reason}
                   </p>
                 </li>

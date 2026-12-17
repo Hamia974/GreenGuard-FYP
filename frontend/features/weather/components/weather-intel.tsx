@@ -124,7 +124,13 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
                 ? t("verdict.allLow")
                 : t("verdict.risk", { risk: t(`riskNames.${worst.key}`), level: t(`levelWords.${worst.level}`) })}
             </h2>
-            <p dir="auto">{!worst || worst.status === "healthy" ? t("verdict.allLowText") : worst.reason}</p>
+            {!worst || worst.status === "healthy" ? (
+              <p>{t("verdict.allLowText")}</p>
+            ) : (
+              <p dir="auto" lang="en">
+                {worst.reason}
+              </p>
+            )}
           </div>
           {action && (
             <Link href={action.href} className={s.verdictAction}>
@@ -237,7 +243,7 @@ function RiskCard({ riskKey, level, status, reason, tomorrow, index }: RiskCardP
           <i key={step} data-on={step <= LEVEL_RANK[level] || undefined} />
         ))}
       </span>
-      <p className={s.reason} dir="auto">
+      <p className={s.reason} dir="auto" lang="en">
         {reason}
       </p>
       <p className={s.next}>

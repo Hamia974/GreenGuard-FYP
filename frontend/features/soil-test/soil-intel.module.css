@@ -14,7 +14,7 @@
 .help {
   margin: 0;
   max-width: 64ch;
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -66,7 +66,7 @@
 
 .strip span {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 600;
   color: var(--ink-3);
   white-space: nowrap;
@@ -90,7 +90,7 @@
 
 .stepLabel {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -104,13 +104,13 @@
 
 .question {
   margin: 0;
-  font: 600 28px/1.15 var(--display);
+  font: 600 1.6471rem/1.15 var(--display);
   letter-spacing: -0.02em;
 }
 
 .subQuestion {
   margin: 0;
-  font: 600 16px/1.3 var(--ui);
+  font: 600 0.9412rem/1.3 var(--ui);
   color: var(--ink-2);
 }
 
@@ -128,7 +128,7 @@
   border: 0;
   background: none;
   color: var(--ink-2);
-  font: 600 13px/1.2 var(--ui);
+  font: 600 0.7647rem/1.2 var(--ui);
   text-align: center;
   cursor: pointer;
 }
@@ -178,7 +178,7 @@
   border: 1px solid var(--edge-strong);
   background: transparent;
   color: var(--ink);
-  font: 600 14px/1 var(--ui);
+  font: 600 0.8235rem/1 var(--ui);
   cursor: pointer;
   transition:
     background-color 160ms ease,
@@ -234,11 +234,11 @@
 }
 
 .photo b {
-  font-size: 15px;
+  font-size: 0.8824rem;
 }
 
 .photo small {
-  font-size: 12px;
+  font-size: 0.7059rem;
   line-height: 1.35;
   color: var(--ink-3);
 }
@@ -267,7 +267,7 @@
   border: 1px solid var(--edge);
   background: rgba(11, 17, 10, 0.35);
   color: var(--ink-2);
-  font: 600 13px/1.25 var(--ui);
+  font: 600 0.7647rem/1.25 var(--ui);
   text-align: center;
   cursor: pointer;
   transition:
@@ -347,7 +347,7 @@
 }
 
 .probe span {
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
 }
 
@@ -358,7 +358,7 @@
   border: 1px solid var(--edge-strong);
   background: rgba(11, 17, 10, 0.55);
   color: var(--ink);
-  font: 500 20px/1 var(--data);
+  font: 500 1.1765rem/1 var(--data);
 }
 
 .probe input::placeholder {
@@ -372,7 +372,7 @@
 }
 
 .probe small {
-  font-size: 12px;
+  font-size: 0.7059rem;
   color: var(--ink-3);
 }
 
@@ -513,7 +513,7 @@
 .headline {
   justify-self: stretch;
   margin: 0;
-  font: 600 clamp(20px, 2vw, 24px) / 1.2 var(--display);
+  font: 600 clamp(1.1765rem, 1.76vw, 1.4118rem) / 1.2 var(--display);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -541,7 +541,7 @@
 .important p {
   margin: 0;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 0.7941rem;
   line-height: 1.5;
 }
 
@@ -556,7 +556,7 @@
   gap: 8px;
   margin: 0;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.45;
 }
 
@@ -577,7 +577,7 @@
 .summaryActions :is(a, button):is(a, button) {
   min-height: 40px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 /* ---------- Score ring ---------- */
@@ -632,14 +632,14 @@
 }
 
 .scoreValue b {
-  font: 600 30px/1 var(--display);
+  font: 600 1.7647rem/1 var(--display);
   letter-spacing: -0.03em;
 }
 
 .scoreValue small {
   margin-top: 3px;
   color: var(--ink-3);
-  font-size: 10px;
+  font-size: 0.5882rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -663,7 +663,7 @@
 
 .panelTitle {
   margin: 0;
-  font: 600 16px/1.3 var(--display);
+  font: 600 0.9412rem/1.3 var(--display);
 }
 
 /* ---------- Nutrients ---------- */
@@ -697,7 +697,7 @@
   gap: 8px;
   margin: 0;
   color: var(--ink-2);
-  font: 700 11px/1.4 var(--ui);
+  font: 700 0.6471rem/1.4 var(--ui);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -727,7 +727,7 @@
 }
 
 .meterName {
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
 }
 
@@ -772,7 +772,7 @@
   align-items: center;
   gap: 7px;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 600;
   --level: var(--healthy);
 }
@@ -798,7 +798,7 @@
 .groupWhy {
   margin: -2px 0 2px;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 0.7353rem;
   line-height: 1.4;
 }
 
@@ -806,7 +806,7 @@
   grid-column: 2 / -1;
   margin-top: -4px;
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: 0.7059rem;
 }
 
 /* ---------- Meter readings: plain rows with a thin line ---------- */
@@ -839,19 +839,19 @@
 
 .readingName {
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
 }
 
 .readingNumber {
   margin-inline-start: auto;
-  font: 600 18px/1 var(--display);
+  font: 600 1.0588rem/1 var(--display);
   white-space: nowrap;
 }
 
 .readingWord {
   color: var(--healthy);
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -903,7 +903,7 @@
 
 .readingBest {
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: 0.7059rem;
 }
 
 .readingBest b {
@@ -928,7 +928,7 @@
 .foot {
   margin: 0;
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: 0.7059rem;
   line-height: 1.5;
 }
 
@@ -945,7 +945,7 @@
   }
 
   .question {
-    font-size: 24px;
+    font-size: 1.4118rem;
   }
 
   /* Ten sign photos still fit with the buttons on a laptop screen. */
@@ -956,7 +956,7 @@
   .sign {
     gap: 4px;
     padding: 5px 5px 8px;
-    font-size: 12px;
+    font-size: 0.7059rem;
   }
 
   .sign img {
@@ -1021,7 +1021,7 @@
   }
 
   .question {
-    font-size: 22px;
+    font-size: 1.2941rem;
   }
 
   .photos {
@@ -1117,6 +1117,6 @@
   }
 
   .question {
-    font-size: 18px;
+    font-size: 1.0588rem;
   }
 }

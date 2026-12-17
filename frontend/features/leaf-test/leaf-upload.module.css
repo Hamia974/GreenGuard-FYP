@@ -124,14 +124,14 @@
 
 .title {
   margin: 0;
-  font: 600 20px/1.25 var(--display);
+  font: 600 1.1765rem/1.25 var(--display);
   letter-spacing: -0.01em;
 }
 
 .text {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 .buttons {
@@ -145,7 +145,7 @@
 .hint {
   margin: 4px 0 0;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 0.7353rem;
 }
 
 /* ---------- A photo is chosen: shown inside the drop zone ---------- */
@@ -195,7 +195,7 @@
   gap: 6px;
   margin: 0;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -211,7 +211,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--ink-3);
-  font: 400 12px/1.4 var(--data);
+  font: 400 0.7059rem/1.4 var(--data);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -233,7 +233,7 @@
   border-radius: 999px;
   background: rgb(238 242 230 / 0.04);
   color: var(--ink);
-  font: 600 13px/1 var(--ui);
+  font: 600 0.7647rem/1 var(--ui);
   cursor: pointer;
   transition: background-color 150ms ease;
 }
@@ -271,7 +271,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 600 16px/1.3 var(--display);
+  font: 600 0.9412rem/1.3 var(--display);
 }
 
 .optional {
@@ -279,7 +279,7 @@
   border-radius: 999px;
   background: rgb(238 242 230 / 0.08);
   color: var(--ink-2);
-  font: 600 11px/1.4 var(--ui);
+  font: 600 0.6471rem/1.4 var(--ui);
 }
 
 .cropPhoto {
@@ -374,7 +374,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font: 600 15px/1.3 var(--ui);
+  font: 600 0.8824rem/1.3 var(--ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -454,7 +454,7 @@
 }
 
 .cropName {
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -480,7 +480,7 @@
 .proceedText > p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.45;
 }
 
@@ -566,6 +566,6 @@
 
 @media (max-width: 560px) {
   .title {
-    font-size: 17px;
+    font-size: 1rem;
   }
 }

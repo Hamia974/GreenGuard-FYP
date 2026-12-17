@@ -10,7 +10,7 @@
   border-radius: 12px;
   background: rgb(224 103 93 / 0.12);
   color: #f0a198;
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 .strip span {
@@ -22,7 +22,7 @@
   min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  font: 600 14px/1 var(--font-dm-sans), var(--font-urdu), sans-serif;
+  font: 600 0.8235rem/1 var(--font-dm-sans), var(--font-urdu), sans-serif;
   cursor: pointer;
 }
 

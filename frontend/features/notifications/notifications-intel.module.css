@@ -27,7 +27,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 600 16px/1.2 var(--display);
+  font: 600 0.9412rem/1.2 var(--display);
 }
 
 .groupTitle span {
@@ -35,7 +35,7 @@
   border-radius: 999px;
   background: rgb(238 242 230 / 0.08);
   color: var(--ink-2);
-  font: 500 12px/1.4 var(--data);
+  font: 500 0.7059rem/1.4 var(--data);
 }
 
 .list {
@@ -122,7 +122,7 @@
 .body h3 {
   margin: 0;
   color: var(--ink-2);
-  font: 600 16px/1.3 var(--display);
+  font: 600 0.9412rem/1.3 var(--display);
 }
 
 .row[data-unread] .body h3 {
@@ -132,13 +132,13 @@
 .body p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.5;
 }
 
 .body time {
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: 0.7059rem;
 }
 
 .actions {
@@ -157,7 +157,7 @@
   border-radius: 999px;
   background: none;
   color: var(--ink);
-  font: 600 13px/1 var(--ui);
+  font: 600 0.7647rem/1 var(--ui);
   white-space: nowrap;
   cursor: pointer;
 }

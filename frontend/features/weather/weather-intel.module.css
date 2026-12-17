@@ -94,13 +94,13 @@
 .eyebrow {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
 }
 
 .temp {
   margin: 0;
-  font: 600 72px/1 var(--display);
+  font: 600 4.2353rem/1 var(--display);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -122,7 +122,7 @@
   align-items: center;
   gap: 6px;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
 }
 
 .stats dt svg {
@@ -132,7 +132,7 @@
 
 .stats dd {
   margin: 0;
-  font: 600 20px/1.1 var(--display);
+  font: 600 1.1765rem/1.1 var(--display);
 }
 
 /* What today's weather means, in one sentence along the bottom. */
@@ -194,14 +194,14 @@
 
 .verdictText h2 {
   margin: 0;
-  font: 600 20px/1.25 var(--display);
+  font: 600 1.1765rem/1.25 var(--display);
   letter-spacing: -0.01em;
 }
 
 .verdictText p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.45;
 }
 
@@ -215,7 +215,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
   text-decoration: none;
   transition: box-shadow 160ms;
@@ -242,7 +242,7 @@
 
 .sectionTitle {
   margin: 0;
-  font: 600 16px/1.2 var(--display);
+  font: 600 0.9412rem/1.2 var(--display);
 }
 
 .risks {
@@ -295,7 +295,7 @@
 .riskHead h3 {
   flex: 1;
   margin: 0;
-  font: 600 16px/1.2 var(--display);
+  font: 600 0.9412rem/1.2 var(--display);
 }
 
 .riskIcon {
@@ -319,7 +319,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--c) 18%, transparent);
   color: var(--c);
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -365,7 +365,7 @@
 .reason {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.5;
 }
 
@@ -378,7 +378,7 @@
   padding-top: 12px;
   border-top: 1px solid var(--edge);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 600;
 }
 
@@ -410,7 +410,7 @@
 
 .tomorrowTitle {
   margin: 0;
-  font: 600 16px/1.2 var(--display);
+  font: 600 0.9412rem/1.2 var(--display);
 }
 
 .tomorrowStats {
@@ -428,19 +428,19 @@
 
 .tomorrowStats dt {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
 }
 
 .tomorrowStats dd {
   margin: 0;
-  font: 600 20px/1 var(--display);
+  font: 600 1.1765rem/1 var(--display);
 }
 
 .tomorrowNone,
 .caveat {
   margin: 0;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.45;
 }
 
@@ -457,7 +457,7 @@
   gap: 8px;
   margin: 0;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.5;
 }
 
@@ -473,7 +473,7 @@
   align-items: center;
   gap: 12px;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
 }
 
 .checkButton {
@@ -486,7 +486,7 @@
   border-radius: 999px;
   background: rgb(238 242 230 / 0.05);
   color: var(--ink);
-  font: 600 14px/1 var(--ui);
+  font: 600 0.8235rem/1 var(--ui);
   cursor: pointer;
   transition: background-color 150ms;
 }
@@ -538,7 +538,7 @@
 
 .problem h2 {
   margin: 0;
-  font: 600 22px/1.2 var(--display);
+  font: 600 1.2941rem/1.2 var(--display);
 }
 
 .problem p {
@@ -584,7 +584,7 @@
   }
 
   .temp {
-    font-size: 60px;
+    font-size: 3.5294rem;
   }
 
   .stats {
@@ -642,7 +642,7 @@
   }
 
   .temp {
-    font-size: 56px;
+    font-size: 3.2941rem;
   }
 
   .verdict {
@@ -673,13 +673,13 @@
   }
 
   .temp {
-    font-size: 44px;
+    font-size: 2.5882rem;
   }
 
   .stats dd,
   .tomorrowStats dd,
   .verdictText h2 {
-    font-size: 17px;
+    font-size: 1rem;
   }
 
   .risk {
@@ -698,6 +698,6 @@
     flex-direction: column-reverse;
     align-items: flex-end;
     gap: 4px;
-    font-size: 12px;
+    font-size: 0.7059rem;
   }
 }

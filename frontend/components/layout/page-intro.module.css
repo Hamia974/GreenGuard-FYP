@@ -8,7 +8,7 @@
 .title {
   margin: 0;
   color: #f1f5e9;
-  font: 600 28px/1.15 var(--font-sora), var(--font-urdu), sans-serif;
+  font: 600 1.6471rem/1.15 var(--font-sora), var(--font-urdu), sans-serif;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -16,17 +16,17 @@
 .subtitle {
   margin: 0;
   color: rgb(241 245 233 / 0.72);
-  font-size: 15px;
+  font-size: 0.8824rem;
   line-height: 1.45;
 }
 
 @media (max-width: 640px) {
   .title {
-    font-size: 21px;
+    font-size: 1.2353rem;
   }
 
   .subtitle {
-    font-size: 13px;
+    font-size: 0.7647rem;
   }
 }
 

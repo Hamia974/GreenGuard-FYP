@@ -74,12 +74,12 @@
 }
 
 .farmsText b {
-  font: 600 16px/1.25 var(--display);
+  font: 600 0.9412rem/1.25 var(--display);
 }
 
 .farmsText span {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.45;
 }
 
@@ -109,7 +109,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  font: 600 20px/1.2 var(--display);
+  font: 600 1.1765rem/1.2 var(--display);
 }
 
 .panelIcon {
@@ -190,7 +190,7 @@
 .pushHelp {
   margin: 0;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.5;
 }
 
@@ -203,11 +203,11 @@
 .pushNote {
   margin: 0;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 0.7647rem;
 }
 
 @media (max-width: 560px) {
   .panelTitle {
-    font-size: 17px;
+    font-size: 1rem;
   }
 }

@@ -53,7 +53,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 .page :focus-visible {
@@ -96,7 +96,7 @@
   border-radius: 999px;
   background: rgba(241, 245, 233, 0.05);
   color: var(--ink);
-  font: 600 14px/1 var(--ui);
+  font: 600 0.8235rem/1 var(--ui);
   cursor: pointer;
   transition: background-color 160ms ease;
 }
@@ -119,7 +119,7 @@
   border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
   background: color-mix(in srgb, var(--c) 14%, transparent);
   color: var(--c);
-  font: 600 12px/1.3 var(--ui);
+  font: 600 0.7059rem/1.3 var(--ui);
   white-space: nowrap;
 }
 
@@ -154,14 +154,14 @@
 
 .greetingTitle {
   margin: 0;
-  font: 600 30px/1.15 var(--display);
+  font: 600 1.7647rem/1.15 var(--display);
   letter-spacing: -0.02em;
 }
 
 .greetingText {
   margin: 0;
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 0.8824rem;
 }
 
 /* ---------- Quick actions: the three tests ---------- */
@@ -180,14 +180,14 @@
 
 .quickTitle {
   margin: 0;
-  font: 600 22px/1.2 var(--display);
+  font: 600 1.2941rem/1.2 var(--display);
   letter-spacing: -0.015em;
 }
 
 .quickText {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 .quickList {
@@ -252,13 +252,13 @@
 }
 
 .quickBody strong {
-  font: 600 15px/1.25 var(--display);
+  font: 600 0.8824rem/1.25 var(--display);
 }
 
 .quickBody span {
   overflow: hidden;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 0.7353rem;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -319,7 +319,7 @@
   padding: 24px;
   background: rgba(11, 17, 11, 0.6);
   text-align: center;
-  font-size: 16px;
+  font-size: 0.9412rem;
 }
 
 /* One floating toolbar: views, then camera. */
@@ -357,7 +357,7 @@
   border-radius: var(--r-small);
   background: none;
   color: var(--ink-2);
-  font: 600 13px/1 var(--ui);
+  font: 600 0.7647rem/1 var(--ui);
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -426,14 +426,14 @@
 
 .farmName {
   margin: 0;
-  font: 600 16px/1.25 var(--display);
+  font: 600 0.9412rem/1.25 var(--display);
   letter-spacing: -0.01em;
 }
 
 .place {
   margin: 0;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 0.7647rem;
 }
 
 .placeWarning.placeWarning {
@@ -441,7 +441,7 @@
   align-items: center;
   gap: 6px;
   color: var(--watch);
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -459,13 +459,13 @@
 .coords {
   margin: 0;
   color: var(--ink-3);
-  font: 400 12px/1.3 var(--data);
+  font: 400 0.7059rem/1.3 var(--data);
 }
 
 .finding {
   margin: 2px 0 6px;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.45;
 }
 
@@ -482,7 +482,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 13px/1 var(--ui);
+  font: 600 0.7647rem/1 var(--ui);
   text-decoration: none;
   transition: box-shadow 160ms ease;
 }
@@ -508,7 +508,7 @@
   border-radius: var(--r-inner);
   background: rgba(16, 24, 16, 0.88);
   list-style: none;
-  font-size: 13px;
+  font-size: 0.7647rem;
 }
 
 .legend li {
@@ -540,7 +540,7 @@
 
 .legend b {
   color: var(--ink-2);
-  font: 500 12px/1 var(--data);
+  font: 500 0.7059rem/1 var(--data);
 }
 
 .mapHint {
@@ -551,7 +551,7 @@
   border-radius: 999px;
   background: rgba(16, 24, 16, 0.72);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 0.7059rem;
   pointer-events: none;
 }
 
@@ -583,7 +583,7 @@
 
 .cardTitle {
   margin: 0;
-  font: 600 17px/1.2 var(--display);
+  font: 600 1rem/1.2 var(--display);
   letter-spacing: -0.01em;
 }
 
@@ -592,7 +592,7 @@
   align-items: center;
   gap: 6px;
   color: var(--accent);
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -614,7 +614,7 @@
   gap: 8px;
   margin: 0 0 8px;
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -670,7 +670,7 @@
   gap: 5px;
   overflow: hidden;
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: 0.7059rem;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -684,7 +684,7 @@
 
 .metrics dd {
   margin: 0;
-  font: 600 16px/1.15 var(--display);
+  font: 600 0.9412rem/1.15 var(--display);
   white-space: nowrap;
 }
 
@@ -695,7 +695,7 @@
   }
 
   .metrics dd {
-    font-size: 16px;
+    font-size: 0.9412rem;
     white-space: normal;
   }
 }
@@ -727,7 +727,7 @@
 }
 
 .riskName {
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
 }
 
@@ -756,7 +756,7 @@
   grid-column: 1 / -1;
   margin: -2px 0 4px;
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.45;
 }
 
@@ -769,7 +769,7 @@
   border: 1px solid var(--edge);
   border-radius: var(--r-inner);
   background: linear-gradient(90deg, rgba(168, 214, 109, 0.08), transparent 70%), var(--raised);
-  font-size: 14px;
+  font-size: 0.8235rem;
 }
 
 :global(:root[dir="rtl"]) .tomorrow {
@@ -792,7 +792,7 @@
 .tomorrowLabel {
   margin-inline-end: auto;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 0.7059rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -802,7 +802,7 @@
   border-radius: 999px;
   background: rgba(241, 245, 233, 0.07);
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: 0.6471rem;
   font-style: normal;
   letter-spacing: 0;
   text-transform: none;
@@ -827,7 +827,7 @@
   }
 
   .greetingTitle {
-    font-size: 26px;
+    font-size: 1.5294rem;
   }
 
   .main {
@@ -867,7 +867,7 @@
   }
 
   .cardTitle {
-    font-size: clamp(17px, 1.9cqh + 9px, 22px);
+    font-size: clamp(1rem, 1.676cqh + 0.5294rem, 1.2941rem);
   }
 
   .metrics div {
@@ -875,7 +875,7 @@
   }
 
   .metrics dd {
-    font-size: clamp(16px, 4.8cqh - 4px, 28px);
+    font-size: clamp(0.9412rem, 4.235cqh - 0.2353rem, 1.6471rem);
   }
 
   .risks {
@@ -883,16 +883,16 @@
   }
 
   .riskName {
-    font-size: clamp(14px, 1.4cqh + 8px, 17px);
+    font-size: clamp(0.8235rem, 1.235cqh + 0.4706rem, 1rem);
   }
 
   .riskReason {
-    font-size: clamp(12.5px, 1.2cqh + 7.5px, 15px);
+    font-size: clamp(0.7353rem, 1.059cqh + 0.4412rem, 0.8824rem);
   }
 
   .tomorrow {
     padding-block: clamp(8px, 4.8cqh - 12px, 20px);
-    font-size: clamp(13px, 1.9cqh + 5px, 17px);
+    font-size: clamp(0.7647rem, 1.676cqh + 0.2941rem, 1rem);
   }
 }
 
@@ -904,7 +904,7 @@
   }
 
   .greetingTitle {
-    font-size: 32px;
+    font-size: 1.8824rem;
   }
 }
 
@@ -928,7 +928,7 @@
   }
 
   .greetingTitle {
-    font-size: 24px;
+    font-size: 1.4118rem;
   }
 }
 @media (max-width: 640px) {
@@ -976,15 +976,15 @@
 /* Phones: smaller titles, tighter panels. */
 @media (max-width: 560px) {
   .greetingTitle {
-    font-size: 20px;
+    font-size: 1.1765rem;
   }
 
   .quickTitle {
-    font-size: 18px;
+    font-size: 1.0588rem;
   }
 
   .cardTitle {
-    font-size: 15px;
+    font-size: 0.8824rem;
   }
 
   .weather {

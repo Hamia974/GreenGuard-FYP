@@ -269,10 +269,36 @@
   --text-3xl--line-height: 1.7;
   --text-4xl--line-height: 1.6;
   --text-5xl--line-height: 1.5;
+
+  /* Nastaliq looks about a size bigger than Latin at the same font-size, so
+     headings and large figures step down one notch in Urdu (body sizes stay,
+     smaller Nastaliq gets hard to read). */
+  --text-lg: 1.0625rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.3125rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 1.875rem;
+  --text-5xl: 2.5rem;
+}
+
+/* Running text in Urdu: components tune line-height for Latin (1.2-1.5),
+   which makes Nastaliq's tall letters touch the line above. English text
+   inside an Urdu page (lang="en", such as Module 3's reasons) is left alone. */
+:root :is(p, li, dd, blockquote, figcaption, label):lang(ur) {
+  line-height: 1.9;
+}
+
+/* Headings: same reason; a wrapped Urdu title needs room between its lines. */
+:root :is(h1, h2, h3, h4, h5, h6):lang(ur) {
+  line-height: 1.6;
 }
 
 :root:lang(ur) :is(.leading-none, .leading-tight, .leading-snug) {
   line-height: 1.7;
+}
+
+:root:lang(ur) :is(.leading-normal, .leading-relaxed) {
+  line-height: 2;
 }
 
 :root:lang(ur) [class*="tracking-"] {
@@ -399,7 +425,7 @@
   gap: 0.18em;
   max-width: 100%;
   font-family: var(--font-newsreader), Georgia, serif;
-  font-size: clamp(2.5rem, 13vw, 7.5rem);
+  font-size: clamp(2.5rem, 11.471vw, 7.5rem);
   white-space: nowrap;
   font-weight: 400;
   line-height: 0.98;
@@ -409,7 +435,7 @@
 
 .landing-tagline {
   font-family: var(--font-newsreader), Georgia, serif;
-  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-size: clamp(1.25rem, 2.118vw, 1.75rem);
   line-height: 1.3;
 }
 
@@ -650,7 +676,7 @@
   inset-inline: 24px 72px;
   z-index: 2;
   font-family: var(--font-sora), sans-serif;
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-size: clamp(2.25rem, 3.529vw, 3.25rem);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -783,7 +809,7 @@
 }
 
 :root:lang(ur) .auth-headline {
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  font-size: clamp(1.5rem, 2.294vw, 2.125rem);
   line-height: 1.9;
 }
 
@@ -1026,8 +1052,8 @@
   }
   html {
     @apply font-sans;
-    /* 17px at the browser default; a percentage keeps the visitor's own setting. */
-    font-size: 106.25%;
+    /* 15px at the browser default; a percentage keeps the visitor's own setting. */
+    font-size: 93.75%;
   }
   h1,
   h2,
@@ -1180,9 +1206,10 @@
 }
 
 
-/* Phones: 16px root so rem-based text is a step smaller. */
+/* Phones: text boxes stay at 16px, because iPhones zoom the page in when a
+   box with smaller text gets focus. */
 @media (max-width: 560px) {
-  html {
-    font-size: 100%;
+  :is(input, select, textarea) {
+    font-size: max(16px, 1em);
   }
 }
