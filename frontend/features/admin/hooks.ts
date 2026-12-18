@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 
 import {
   deleteAdminPrediction,
@@ -109,11 +110,28 @@ export function useDeleteAdminPrediction() {
 }
 
 export function useAiMonitoring() {
-  return useQuery({ queryKey: adminAiMonitoringQueryKey, queryFn: fetchAiMonitoring });
+  return useQuery({ queryKey: adminAiMonitoringQueryKey, queryFn: () => fetchAiMonitoring() });
 }
 
 export function useSystemHealth() {
-  return useQuery({ queryKey: adminSystemHealthQueryKey, queryFn: fetchSystemHealth });
+  return useQuery({ queryKey: adminSystemHealthQueryKey, queryFn: () => fetchSystemHealth() });
+}
+
+/** "Check again": probe every service now, skipping the backend's short cache. */
+export function useCheckServicesAgain() {
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    void queryClient.fetchQuery({
+      queryKey: adminAiMonitoringQueryKey,
+      queryFn: () => fetchAiMonitoring(true),
+      staleTime: 0,
+    }).catch(() => undefined); // the error shows through the query's own state
+    void queryClient.fetchQuery({
+      queryKey: adminSystemHealthQueryKey,
+      queryFn: () => fetchSystemHealth(true),
+      staleTime: 0,
+    }).catch(() => undefined); // the error shows through the query's own state
+  }, [queryClient]);
 }
 
 export function usePlatformStatistics() {

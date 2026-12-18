@@ -48,6 +48,11 @@ def _prediction_not_found():
     )
 
 
+def _wants_fresh(request):
+    """`?fresh=1` skips the short cache of service checks ("Check again")."""
+    return request.query_params.get("fresh") in {"1", "true"}
+
+
 def _get_user(user_id):
     try:
         return User.objects.get(id=user_id)
@@ -337,7 +342,7 @@ class AdminAIMonitoringView(APIView):
             {
                 "success": True,
                 "message": "AI monitoring loaded successfully.",
-                "data": services.get_ai_module_status(),
+                "data": services.get_ai_module_status(fresh=_wants_fresh(request)),
             }
         )
 
@@ -357,7 +362,7 @@ class AdminSystemHealthView(APIView):
             {
                 "success": True,
                 "message": "System health retrieved successfully.",
-                "data": services.get_system_health(),
+                "data": services.get_system_health(fresh=_wants_fresh(request)),
             }
         )
 

@@ -422,6 +422,12 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@greenguard.local")
 # gunicorn worker) indefinitely; sending errors are already caught and logged.
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
 
+# How long the admin pages reuse the AI services' health probes. Off in
+# tests, which patch the probes one test at a time.
+ADMIN_SERVICE_CHECK_CACHE_SECONDS = (
+    0 if TESTING else int(os.getenv("ADMIN_SERVICE_CHECK_CACHE_SECONDS", "60"))
+)
+
 # Base URL of the Next.js frontend, used to build links (e.g. password reset).
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:3000")
 

@@ -20,6 +20,7 @@ import {
   useAiMonitoring,
   useAllAdminPredictions,
   useAllAdminUsers,
+  useCheckServicesAgain,
   useSystemHealth,
 } from "@/features/admin/hooks";
 import { lastTwoWeeks, outcomeSplit, topDiseases, topFarmers, weeklyTrend } from "@/features/admin/lib/insights";
@@ -70,10 +71,7 @@ export default function AdminOverviewPage() {
     aiMonitoring.dataUpdatedAt && systemHealth.dataUpdatedAt
       ? Math.max(aiMonitoring.dataUpdatedAt, systemHealth.dataUpdatedAt)
       : null;
-  const checkAgain = () => {
-    void aiMonitoring.refetch();
-    void systemHealth.refetch();
-  };
+  const checkAgain = useCheckServicesAgain();
 
   const loadError = dashboard.error ?? predictions.error ?? users.error;
   const loading = dashboard.isLoading || predictions.isLoading;

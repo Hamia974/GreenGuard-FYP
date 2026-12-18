@@ -198,15 +198,22 @@ export async function deleteAdminPrediction(predictionId: string): Promise<void>
   await apiClient.delete(`/admin/predictions/${predictionId}/`);
 }
 
-/** GET /api/v1/admin/ai-monitoring/ per REST_API_SPEC.md section 8. */
-export async function fetchAiMonitoring(): Promise<AiModuleStatus> {
-  const { data } = await apiClient.get<ApiEnvelope<RawAiModuleStatus>>("/admin/ai-monitoring/");
+/**
+ * GET /api/v1/admin/ai-monitoring/ per REST_API_SPEC.md section 8. The
+ * backend reuses its service checks for a minute; `fresh` asks for new ones.
+ */
+export async function fetchAiMonitoring(fresh = false): Promise<AiModuleStatus> {
+  const { data } = await apiClient.get<ApiEnvelope<RawAiModuleStatus>>("/admin/ai-monitoring/", {
+    params: fresh ? { fresh: 1 } : undefined,
+  });
   return mapAiModuleStatus(data.data as RawAiModuleStatus);
 }
 
-/** GET /api/v1/admin/system-health/ per REST_API_SPEC.md section 8. */
-export async function fetchSystemHealth(): Promise<SystemHealth> {
-  const { data } = await apiClient.get<ApiEnvelope<RawSystemHealth>>("/admin/system-health/");
+/** GET /api/v1/admin/system-health/ per REST_API_SPEC.md section 8; `fresh` as above. */
+export async function fetchSystemHealth(fresh = false): Promise<SystemHealth> {
+  const { data } = await apiClient.get<ApiEnvelope<RawSystemHealth>>("/admin/system-health/", {
+    params: fresh ? { fresh: 1 } : undefined,
+  });
   return mapSystemHealth(data.data as RawSystemHealth);
 }
 

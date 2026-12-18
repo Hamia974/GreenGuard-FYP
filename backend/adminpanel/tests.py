@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
@@ -13,6 +14,7 @@ from adminpanel.services import (
     compute_overall_system_status,
     get_ai_module_status,
     get_system_health,
+    service_probes,
 )
 from farms.models import Farm
 from history.tests import make_report
@@ -535,6 +537,37 @@ class AdminServicesTests(TestCase):
     """Unit tests for adminpanel.services -- the honest mock/real/unreachable
     reporting rules independent of any view.
     """
+
+    def setUp(self):
+        # Every probe round also checks the weather service; keep it offline.
+        patcher = patch("adminpanel.services.check_weather_module_health", return_value=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        cache.delete("adminpanel:service-probes")
+
+    @override_settings(ENABLE_MOCK_AI=False, ADMIN_SERVICE_CHECK_CACHE_SECONDS=60)
+    @patch("adminpanel.services.check_stress_module_health", return_value=True)
+    @patch("adminpanel.services.check_disease_module_health", return_value=True)
+    def test_service_probes_are_reused_until_fresh_is_asked(self, disease, stress):
+        self.assertEqual(service_probes(), {"disease": True, "stress": True, "weather": True})
+        disease.return_value = False
+
+        self.assertTrue(service_probes()["disease"])
+        self.assertEqual(disease.call_count, 1)
+
+        self.assertFalse(service_probes(fresh=True)["disease"])
+        self.assertEqual(disease.call_count, 2)
+        self.addCleanup(cache.delete, "adminpanel:service-probes")
+
+    @override_settings(ENABLE_MOCK_AI=False, ADMIN_SERVICE_CHECK_CACHE_SECONDS=60)
+    @patch("adminpanel.services.check_stress_module_health", return_value=True)
+    @patch("adminpanel.services.check_disease_module_health", return_value=True)
+    def test_monitoring_and_health_share_one_round_of_probes(self, disease, stress):
+        get_ai_module_status()
+        get_system_health()
+        self.assertEqual(disease.call_count, 1)
+        self.assertEqual(stress.call_count, 1)
+        self.addCleanup(cache.delete, "adminpanel:service-probes")
 
     @override_settings(ENABLE_MOCK_AI=True)
     def test_check_ai_services_reports_mock_mode(self):
