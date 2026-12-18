@@ -55,6 +55,39 @@
   backdrop-filter: var(--ng-blur);
 }
 
+/* Light mode (globals.css): the same pages on the sand ground. */
+:global(html[data-appearance="light"]) .ground {
+  --ink: var(--lt-ink);
+  --ink-2: var(--lt-ink-2);
+  --accent: var(--lt-accent);
+  --on-accent: var(--lt-card);
+  --background: var(--lt-bg);
+  --card: var(--lt-card);
+  --popover: var(--lt-card);
+  --muted: var(--lt-sand);
+  --border: var(--lt-edge);
+  --input: var(--lt-edge-strong);
+  --secondary: var(--lt-icon-bg);
+  --destructive: var(--lt-high);
+  --warning-bg: color-mix(in srgb, var(--lt-mod) 10%, var(--lt-card));
+  --warning-border: color-mix(in srgb, var(--lt-mod) 40%, var(--lt-card));
+  --warning-text: var(--lt-mod);
+  --gg-surface: var(--lt-card);
+  --gg-raised: var(--lt-card);
+  --gg-control-border: var(--lt-edge-strong);
+  --gg-hairline: var(--lt-edge);
+  --primary: var(--lt-accent);
+  --primary-foreground: var(--lt-card);
+  background: var(--lt-bg);
+}
+
+:global(html[data-appearance="light"]) .panel {
+  border-color: transparent;
+  background: var(--lt-card);
+  box-shadow: var(--lt-shadow);
+  backdrop-filter: none;
+}
+
 @media print {
   .ground {
     --foreground: #14200f;

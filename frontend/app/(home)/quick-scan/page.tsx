@@ -27,7 +27,7 @@ export default function LeafTestPage() {
   }, [activeFarm, farmList, setActiveFarmId]);
 
   return (
-    <div className={s.page} data-intel-page="" data-narrow="" data-center="" data-middle="" data-light-look="paper">
+    <div className={s.page} data-intel-page="" data-narrow="" data-center="" data-middle="">
       <PageIntro title={tPages("quickScan.title")} subtitle={tPages("quickScan.subtitle")} />
 
       {farms.isLoading && <div className={s.skeleton} aria-hidden="true" />}

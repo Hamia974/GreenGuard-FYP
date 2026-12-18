@@ -42,3 +42,18 @@
 .ghost:disabled {
   opacity: 0.6;
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .strip {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .danger {
+  background: var(--lt-high);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .ghost {
+  border-color: var(--lt-edge-strong);
+  color: var(--lt-ink);
+}

@@ -570,58 +570,58 @@
   }
 }
 
-/* ---------- Light trial (globals.css): Clean Paper ---------- */
-:global(html[data-appearance="light"] [data-light-look]) .drop {
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .drop {
   border-color: var(--lt-edge-strong);
   background: radial-gradient(70% 70% at 50% 0%, color-mix(in srgb, var(--lt-fill) 14%, transparent), transparent 70%);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .drop:not([data-has-photo]):hover,
-:global(html[data-appearance="light"] [data-light-look]) .drop[data-dragging] {
+:global(html[data-appearance="light"] [data-intel-page]) .drop:not([data-has-photo]):hover,
+:global(html[data-appearance="light"] [data-intel-page]) .drop[data-dragging] {
   border-color: var(--lt-accent);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .drop[data-dragging] {
+:global(html[data-appearance="light"] [data-intel-page]) .drop[data-dragging] {
   background: radial-gradient(70% 70% at 50% 40%, color-mix(in srgb, var(--lt-fill) 30%, transparent), transparent 70%);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .drop[data-has-photo] {
+:global(html[data-appearance="light"] [data-intel-page]) .drop[data-has-photo] {
   border-color: color-mix(in srgb, var(--lt-accent) 45%, var(--lt-card));
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .mark {
+:global(html[data-appearance="light"] [data-intel-page]) .mark {
   border-color: color-mix(in srgb, var(--lt-accent) 25%, var(--lt-card));
   background: var(--lt-icon-bg);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .smallButton,
-:global(html[data-appearance="light"] [data-light-look]) .selectButton {
+:global(html[data-appearance="light"] [data-intel-page]) .smallButton,
+:global(html[data-appearance="light"] [data-intel-page]) .selectButton {
   background: var(--lt-card);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .smallButton:hover,
-:global(html[data-appearance="light"] [data-light-look]) .option[data-active] {
+:global(html[data-appearance="light"] [data-intel-page]) .smallButton:hover,
+:global(html[data-appearance="light"] [data-intel-page]) .option[data-active] {
   background: var(--lt-hover);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .optional,
-:global(html[data-appearance="light"] [data-light-look]) .selectButton[aria-expanded="true"] {
+:global(html[data-appearance="light"] [data-intel-page]) .optional,
+:global(html[data-appearance="light"] [data-intel-page]) .selectButton[aria-expanded="true"] {
   background: var(--lt-sand);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .cropPhoto {
+:global(html[data-appearance="light"] [data-intel-page]) .cropPhoto {
   background: var(--lt-sand);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .selectButton[data-empty] .cropPhoto {
+:global(html[data-appearance="light"] [data-intel-page]) .selectButton[data-empty] .cropPhoto {
   background: var(--lt-icon-bg);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .cropUnsure {
+:global(html[data-appearance="light"] [data-intel-page]) .cropUnsure {
   border-color: var(--lt-edge-strong);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .options {
+:global(html[data-appearance="light"] [data-intel-page]) .options {
   background: var(--lt-card);
   box-shadow: var(--lt-shadow);
 }

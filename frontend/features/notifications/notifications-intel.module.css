@@ -231,3 +231,26 @@
     animation: none;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .groupTitle span,
+:global(html[data-appearance="light"] [data-intel-page]) .icon {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .row[data-unread] .icon {
+  background: var(--lt-icon-bg);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .markRead:hover {
+  background: var(--lt-hover);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .skeletonRow {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}

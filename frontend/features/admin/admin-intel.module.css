@@ -935,3 +935,48 @@
     animation: none;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .tab:not([aria-current="page"]):hover,
+:global(html[data-appearance="light"] [data-intel-page]) .checkButton:hover:not(:disabled) {
+  background: var(--lt-hover);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .tooltip {
+  box-shadow: var(--lt-shadow-small);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .rankTrack {
+  background: var(--lt-track);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .skeleton {
+  background: linear-gradient(90deg, var(--lt-sand), var(--lt-track), var(--lt-sand));
+  background-size: 200% 100%;
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .service,
+:global(html[data-appearance="light"] [data-intel-page]) .runItem {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .checkButton {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .modeSwitch button[aria-checked="true"] {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .buddyIcon {
+  background: var(--lt-icon-bg);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .runItem[aria-pressed="true"] {
+  background: var(--lt-icon-bg);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .runButton {
+  background: var(--lt-fill);
+  color: var(--lt-on-fill);
+}

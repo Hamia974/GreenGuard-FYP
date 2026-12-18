@@ -1120,3 +1120,47 @@
     font-size: 1.0588rem;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .strip li:not([data-state="now"]) i,
+:global(html[data-appearance="light"] [data-intel-page]) .meter,
+:global(html[data-appearance="light"] [data-intel-page]) .groupTitle span {
+  background: var(--lt-track);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .strip li[data-state="now"] i {
+  box-shadow: none;
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .photo,
+:global(html[data-appearance="light"] [data-intel-page]) .sign,
+:global(html[data-appearance="light"] [data-intel-page]) .probe input {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .photo[aria-checked="true"],
+:global(html[data-appearance="light"] [data-intel-page]) .sign[aria-pressed="true"] {
+  background: var(--lt-icon-bg);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .probe input::placeholder {
+  color: var(--lt-ink-2);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .sprout {
+  filter: none;
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .scoreTrack {
+  stroke: var(--lt-track);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .meter::after {
+  background:
+    linear-gradient(var(--lt-card), var(--lt-card)) calc(100% / 3) 0 / 2px 100% no-repeat,
+    linear-gradient(var(--lt-card), var(--lt-card)) calc(200% / 3) 0 / 2px 100% no-repeat;
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .line {
+  background: var(--lt-edge-strong);
+}

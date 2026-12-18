@@ -385,3 +385,24 @@
     animation: none;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+/* The agent's colours, deep enough to read on the sand ground. */
+:global(html[data-appearance="light"]) .page[data-intel-page] {
+  --buddy-call: #8a5f00;
+  --buddy-done: #47711f;
+  --buddy-ground: var(--lt-card);
+  --buddy-axis-text: var(--lt-ink-2);
+  --buddy-axis-line: var(--lt-edge-strong);
+  --buddy-line: var(--lt-ink-2);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .skeleton {
+  background: linear-gradient(90deg, var(--lt-sand), var(--lt-track), var(--lt-sand));
+  background-size: 200% 100%;
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}

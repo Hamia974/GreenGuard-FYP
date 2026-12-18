@@ -1110,13 +1110,13 @@
   --mod-admin: #f1f5e9;
 }
 
-/* Light trial (chosen 2026-12-19): Profile > Appearance > Light turns two
-   pages light; every other page stays Night Glass. Home wears Warm Field,
-   the Leaf test wears Clean Paper (design system: LightModeOptions). A page
-   joins with data-light-look="field" | "paper"; next-themes sets
-   html[data-appearance]. Every text colour is at least 4.5:1 on its ground
-   and its cards. */
-html[data-appearance="light"] [data-gg-theme]:has([data-light-look="field"]) {
+/* Light mode (chosen 2026-12-19): Profile > Appearance > Light, or Same as
+   phone on a light phone. Every page wears Warm Field (design system:
+   LightModeOptions): a sand ground, warm cards lifted by shadow, no borders.
+   next-themes sets html[data-appearance]; dark Night Glass is the default.
+   Every text colour is at least 4.5:1 on its ground and its cards. The
+   landing page stays dark. */
+html[data-appearance="light"] {
   --lt-bg: #f3ede1;
   --lt-card: #fbf8f1;
   --lt-sand: #ebe3d1;
@@ -1145,42 +1145,13 @@ html[data-appearance="light"] [data-gg-theme]:has([data-light-look="field"]) {
   --lt-r-float: 18px;
 }
 
-html[data-appearance="light"] [data-gg-theme]:has([data-light-look="paper"]) {
-  --lt-bg: #f5f6f3;
-  --lt-card: #ffffff;
-  --lt-sand: #f5f6f3;
-  --lt-edge: #e0e4dc;
-  --lt-edge-strong: #c9d0c2;
-  --lt-card-edge: #e0e4dc;
-  --lt-track: #e8ebe5;
-  --lt-rail: #ffffff;
-  --lt-rail-edge: #e0e4dc;
-  --lt-hover: rgba(15, 23, 12, 0.05);
-  --lt-ink: #0f170c;
-  --lt-ink-2: #525d4e;
-  --lt-accent: #2f6a16;
-  --lt-fill: #9ed866;
-  --lt-on-fill: #0f170c;
-  --lt-icon-bg: #eef7e4;
-  --lt-icon: #2f6a16;
-  --lt-high: #b42318;
-  --lt-mod: #835400;
-  --lt-low: #1e6e31;
-  --lt-shadow: 0 6px 18px -10px rgba(15, 23, 12, 0.35);
-  --lt-shadow-small: 0 6px 18px -10px rgba(15, 23, 12, 0.35);
-  --lt-r-card: 14px;
-  --lt-r-inner: 10px;
-  --lt-r-small: 8px;
-  --lt-r-float: 12px;
-}
-
-html[data-appearance="light"] [data-gg-theme]:has([data-light-look]) {
+html[data-appearance="light"] [data-gg-theme] {
   background: var(--lt-bg);
   color: var(--lt-ink);
 }
 
-/* The page's own tokens (intel and leaf-intel .page) on the light ground. */
-html[data-appearance="light"] [data-light-look] {
+/* Every page's own tokens (intel and leaf-intel .page) on the light ground. */
+html[data-appearance="light"] [data-intel-page] {
   --panel: var(--lt-card);
   --raised: var(--lt-sand);
   --edge: var(--lt-edge);
@@ -1190,7 +1161,10 @@ html[data-appearance="light"] [data-light-look] {
   --ink-3: var(--lt-ink-2);
   --accent: var(--lt-accent);
   --accent-2: var(--lt-accent);
-  --on-accent: var(--lt-on-fill);
+  /* Dark-green fills (step numbers, chips, the chosen farm's pin) carry cream
+     text; buttons use the light-green --lt-fill with dark text instead. */
+  --on-accent: var(--lt-card);
+  --night: var(--lt-card);
   --healthy: var(--lt-low);
   --watch: var(--lt-mod);
   --risk: var(--lt-high);
@@ -1249,6 +1223,52 @@ html[data-appearance="light"] [data-light-look] {
   --info-border: #a9cbe8;
   --info-text: #1d5f93;
   --info-icon: #1d5f93;
+}
+
+/* Sign-in pages in light mode: the form side turns sand; the photo side
+   keeps its photographs. */
+html[data-appearance="light"] .auth-page {
+  --auth-ground: var(--lt-bg);
+  --auth-ink: var(--lt-ink);
+  --auth-accent: var(--lt-accent);
+  --auth-edge: var(--lt-edge-strong);
+}
+
+html[data-appearance="light"] .auth-main {
+  --card: var(--lt-card);
+  --muted: var(--lt-sand);
+  --muted-foreground: var(--lt-ink-2);
+  --primary: var(--lt-accent);
+  --primary-foreground: var(--lt-card);
+  --success-text: var(--lt-low);
+  --error-text: var(--lt-high);
+  --destructive: var(--lt-high);
+  background: radial-gradient(90% 60% at 60% 0%, var(--lt-card) 0%, var(--lt-bg) 65%);
+}
+
+html[data-appearance="light"] .auth-tear path {
+  stroke: color-mix(in srgb, var(--lt-accent) 45%, transparent);
+}
+
+html[data-appearance="light"] .auth-field input {
+  background: var(--lt-card);
+}
+
+html[data-appearance="light"] .auth-field input:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lt-fill) 55%, transparent);
+}
+
+html[data-appearance="light"] .auth-submit {
+  background: var(--lt-fill);
+  color: var(--lt-on-fill);
+  box-shadow: var(--lt-shadow);
+}
+
+html[data-appearance="light"] .auth-submit:not(:disabled):hover {
+  background: var(--lt-fill);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--lt-fill) 40%, transparent),
+    var(--lt-shadow);
 }
 
 /* Phones: the glass stays, without the blur (it costs battery on low-end phones). */

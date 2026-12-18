@@ -413,3 +413,31 @@
     font-size: 0.8824rem;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .row:hover {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .date input,
+:global(html[data-appearance="light"] [data-intel-page]) .pager button {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .order button[aria-pressed="true"] {
+  background: var(--lt-icon-bg);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .photo,
+:global(html[data-appearance="light"] [data-intel-page]) .skeletonRow {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .sureTrack {
+  background: var(--lt-track);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .error {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}

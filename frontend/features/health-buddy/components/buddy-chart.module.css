@@ -270,3 +270,22 @@
     font-size: 0.6765rem;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .tabs {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .tab[aria-selected="true"] {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .tip {
+  border-color: var(--lt-edge);
+  background: var(--lt-card);
+  box-shadow: var(--lt-shadow-small);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .dot {
+  stroke: var(--lt-card);
+}

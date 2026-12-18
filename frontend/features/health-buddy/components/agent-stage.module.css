@@ -358,3 +358,34 @@
     display: none;
   }
 }
+
+/* ---------- Light mode (globals.css) ---------- */
+:global(html[data-appearance="light"] [data-intel-page]) .core {
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tone) 14%, var(--lt-card)), var(--lt-card) 72%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tone) 45%, transparent),
+    var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .dot {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .tool[data-state="idle"] .dot,
+:global(html[data-appearance="light"] [data-intel-page]) .tool[data-state="past"] .dot {
+  border-color: var(--lt-edge-strong);
+  box-shadow: var(--lt-shadow-small);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .orbit {
+  stroke: var(--lt-edge-strong);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .link[data-state="idle"],
+:global(html[data-appearance="light"] [data-intel-page]) .link[data-state="past"] {
+  stroke: var(--lt-edge-strong);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .packet {
+  filter: none;
+}

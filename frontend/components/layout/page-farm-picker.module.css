@@ -35,8 +35,8 @@
   }
 }
 
-/* Light trial (globals.css): a light pill beside a light page. */
-:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .picker {
+/* Light mode (globals.css): a light pill beside a light page. */
+:global(html[data-appearance="light"] [data-gg-theme]) .picker {
   --gg-surface: var(--lt-card);
   --gg-raised: var(--lt-card);
   --gg-ink: var(--lt-ink);

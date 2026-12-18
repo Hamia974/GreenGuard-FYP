@@ -35,6 +35,8 @@ const OUTCOMES = [
 ] as const;
 const LEVEL_V: Record<Level, number> = { Low: 3, Moderate: 2, High: 1 };
 const LEVELS: Level[] = ["Low", "Moderate", "High"];
+// The ring around each point: the page's ground (light mode sets --buddy-ground).
+const GROUND = "var(--buddy-ground, #121a10)";
 // The weather module's three risks, each its own colour (checked for colour-blind separation),
 // nudged apart a little so equal levels never hide one another.
 const RISKS = [
@@ -197,7 +199,7 @@ export function BuddyChart({
             cx={cx}
             cy={cy}
             r={4.5}
-            style={dashed ? { fill: "#121a10", stroke: color } : { fill: color, stroke: "#121a10" }}
+            style={dashed ? { fill: GROUND, stroke: color } : { fill: color, stroke: GROUND }}
             strokeWidth={2}
           />
         </g>
@@ -271,9 +273,9 @@ export function BuddyChart({
                     const row = rowOf(key);
                     return row ? dayName(row.day, row.forecast) : "";
                   }}
-                  tick={{ fill: "rgba(238,242,230,0.65)", fontSize: 13 }}
+                  tick={{ fill: "var(--buddy-axis-text, rgba(238,242,230,0.65))", fontSize: 13 }}
                   tickLine={false}
-                  axisLine={{ stroke: "rgba(238,242,230,0.14)" }}
+                  axisLine={{ stroke: "var(--buddy-axis-line, rgba(238,242,230,0.14))" }}
                 />
                 <YAxis
                   domain={tab === "soil" ? [0, 100] : [0.5, 3.5]}
@@ -285,13 +287,13 @@ export function BuddyChart({
                         ? t(`level.${LEVELS[3 - v]}`)
                         : t(`outcome.${OUTCOMES.find((o) => o.v === v)?.key ?? "could_not_tell"}`)
                   }
-                  tick={{ fill: "rgba(238,242,230,0.7)", fontSize: 12, fontWeight: 600 }}
+                  tick={{ fill: "var(--buddy-axis-text, rgba(238,242,230,0.7))", fontSize: 12, fontWeight: 600 }}
                   tickLine={false}
                   axisLine={false}
                   width={tab === "soil" ? 74 : 100}
                 />
                 <Tooltip
-                  cursor={{ stroke: "rgba(238,242,230,0.2)" }}
+                  cursor={{ stroke: "var(--buddy-axis-line, rgba(238,242,230,0.2))" }}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const row = payload[0].payload as Row;
@@ -350,7 +352,7 @@ export function BuddyChart({
                   <Line
                     type="linear"
                     dataKey="v"
-                    stroke="rgba(238,242,230,0.55)"
+                    stroke="var(--buddy-line, rgba(238,242,230,0.55))"
                     strokeWidth={2}
                     dot={Dot}
                     activeDot={false}

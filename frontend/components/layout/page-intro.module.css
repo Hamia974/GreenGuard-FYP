@@ -106,12 +106,12 @@
   }
 }
 
-/* Light trial (globals.css): the title in the light page's ink. */
-:global(html[data-appearance="light"] [data-light-look]) .title {
+/* Light mode (globals.css): the title in the light page's ink. */
+:global(html[data-appearance="light"] [data-intel-page]) .title {
   color: var(--lt-ink);
 }
 
-:global(html[data-appearance="light"] [data-light-look]) .subtitle {
+:global(html[data-appearance="light"] [data-intel-page]) .subtitle {
   color: var(--lt-ink-2);
 }
 
