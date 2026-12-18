@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from farms.models import Farm
 from notifications.models import Notification
 from predictions.models import Prediction
+from predictions.serializers import PredictionSerializer
 from weather.services import (
     WeatherServiceError,
     fetch_weather_for_coordinates,
@@ -72,15 +73,18 @@ def _parse_limit(raw):
     return max(1, min(limit, MAX_RECENT_LIMIT))
 
 
-def _recent_prediction_item(prediction):
+def _recent_prediction_item(prediction, request=None):
     """One recent-predictions row. `diagnosis`/`confidence` are Module 1's
     own result read verbatim (null when Module 1 was uncertain) -- see
-    Prediction.disease_result_name."""
+    Prediction.disease_result_name. `report` is the full record, shaped as
+    GET /predictions/{id}/ returns it (photo, farm, all module results), so
+    the dashboard needs no extra request per row."""
     return {
         "prediction_id": str(prediction.id),
         "diagnosis": prediction.disease_result_name,
         "confidence": prediction.disease_result_confidence,
         "created_at": prediction.created_at,
+        "report": PredictionSerializer(prediction, context={"request": request}).data,
     }
 
 
@@ -198,7 +202,9 @@ class DashboardRecentPredictionsView(APIView):
             {
                 "success": True,
                 "message": "Recent predictions retrieved successfully.",
-                "data": [_recent_prediction_item(prediction) for prediction in predictions],
+                "data": [
+                    _recent_prediction_item(prediction, request) for prediction in predictions
+                ],
             }
         )
 

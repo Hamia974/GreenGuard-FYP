@@ -24,7 +24,7 @@ interface RawPredictionReport {
   module4?: unknown;
 }
 
-interface RawPrediction {
+export interface RawPrediction {
   prediction_id: string;
   farm_id: string;
   uploaded_image: string | null;
@@ -52,7 +52,7 @@ function isWeatherReport(value: unknown): value is RawWeatherReport {
   return isObject(value) && isObject(value.weather) && isObject(value.risk_assessment);
 }
 
-function mapPrediction(raw: RawPrediction): Prediction {
+export function mapPrediction(raw: RawPrediction): Prediction {
   const report = raw.prediction_report ?? {};
   return {
     predictionId: raw.prediction_id,

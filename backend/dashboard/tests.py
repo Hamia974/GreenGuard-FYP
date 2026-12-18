@@ -360,8 +360,14 @@ class DashboardModuleResultTests(APITestCase):
         items = response.data["data"]
         self.assertEqual(len(items), 3)
         self.assertEqual(
-            set(items[0].keys()), {"prediction_id", "diagnosis", "confidence", "created_at"}
+            set(items[0].keys()),
+            {"prediction_id", "diagnosis", "confidence", "created_at", "report"},
         )
+        report = items[0]["report"]
+        self.assertEqual(report["prediction_id"], items[0]["prediction_id"])
+        self.assertIn("farm_id", report)
+        self.assertIn("uploaded_image", report)
+        self.assertIn("prediction_report", report)
         self.assertIsNone(items[0]["diagnosis"])
         self.assertIsNone(items[0]["confidence"])
         self.assertEqual(items[2]["diagnosis"], "Yellow Rust")

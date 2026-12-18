@@ -1,3 +1,5 @@
+import type { Prediction } from "@/features/predictions/types";
+
 export interface WeatherSummary {
   temperature: number | null;
   humidity: number | null;
@@ -35,4 +37,6 @@ export interface RecentPrediction {
   /** Module 1's own confidence (0-1); null when Module 1 was uncertain. */
   confidence: number | null;
   createdAt: string;
+  /** The full record (photo, farm, all module results); null if the backend left it out. */
+  report: Prediction | null;
 }

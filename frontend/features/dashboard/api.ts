@@ -1,3 +1,7 @@
+import {
+  mapPrediction as mapPredictionRecord,
+  type RawPrediction,
+} from "@/features/predictions/api";
 import { apiClient } from "@/lib/api-client";
 
 import type {
@@ -41,6 +45,7 @@ interface RawRecentPrediction {
   diagnosis: string | null;
   confidence: number | null;
   created_at: string;
+  report?: RawPrediction | null;
 }
 
 function mapOverview(raw: RawDashboardOverview): DashboardOverview {
@@ -77,6 +82,7 @@ function mapPrediction(raw: RawRecentPrediction): RecentPrediction {
     diagnosis: raw.diagnosis,
     confidence: raw.confidence,
     createdAt: raw.created_at,
+    report: raw.report ? mapPredictionRecord(raw.report) : null,
   };
 }
 
