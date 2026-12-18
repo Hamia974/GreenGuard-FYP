@@ -68,11 +68,17 @@ def _latest_module2_payload(farm):
     is used instead. Whatever that row holds (a supported-crop result, an
     unsupported-crop result, or nothing at all) is passed straight through
     with no inspection or transformation.
+
+    Results saved by the mock orchestrator (model_version ending in "-mock")
+    are skipped: they are not real soil checks and use an older shape.
     """
-    analysis = Module2Analysis.objects.filter(farm=farm).order_by("-created_at").first()
-    if analysis is None:
-        return None, None
-    return analysis, analysis.response_payload
+    # Checked in Python: a SQL filter on the JSON key would also drop rows
+    # that have no model_version at all, such as unsupported-crop results.
+    for analysis in Module2Analysis.objects.filter(farm=farm).order_by("-created_at"):
+        model_version = (analysis.response_payload or {}).get("model_version") or ""
+        if not str(model_version).endswith("-mock"):
+            return analysis, analysis.response_payload
+    return None, None
 
 
 class PredictionAnalyzeView(APIView):

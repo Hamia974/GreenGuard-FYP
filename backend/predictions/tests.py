@@ -920,6 +920,36 @@ class PredictionAnalyzeViewTests(APITestCase):
         self.assertEqual(prediction.prediction_report["module2"], newer_payload)
         self.assertEqual(prediction.module2_analysis, newer)
 
+    def test_mock_module2_result_is_skipped(self):
+        real_payload = {"crop_supported": True, "model_version": "module2-orchestrator-v1"}
+        mock_payload = {"crop_supported": True, "model_version": "module2-orchestrator-mock"}
+        real = self._create_module2_analysis(
+            crop_supported=True,
+            response_payload=real_payload,
+            created_at=timezone.now() - timedelta(days=1),
+        )
+        self._create_module2_analysis(crop_supported=True, response_payload=mock_payload)
+        self.client.force_authenticate(user=self.user)
+
+        self._post()
+
+        prediction = Prediction.objects.get()
+        self.assertEqual(prediction.prediction_report["module2"], real_payload)
+        self.assertEqual(prediction.module2_analysis, real)
+
+    def test_only_mock_module2_result_means_no_soil_result(self):
+        self._create_module2_analysis(
+            crop_supported=True,
+            response_payload={"crop_supported": True, "model_version": "module2-orchestrator-mock"},
+        )
+        self.client.force_authenticate(user=self.user)
+
+        self._post()
+
+        prediction = Prediction.objects.get()
+        self.assertIsNone(prediction.prediction_report["module2"])
+        self.assertIsNone(prediction.module2_analysis)
+
 
 class PredictionSerializerTests(TestCase):
     """PredictionSerializer, used by both the list and detail endpoints."""
