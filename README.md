@@ -62,7 +62,7 @@ Needs Node.js 22, Python 3.12+, and PostgreSQL (local or the shared Supabase dat
 
 **Database.** `backend/.env` has two blocks; only one may be active.
 - **Local** (default in `.env.example`): an empty `greenguard_db`. Always use this for tests.
-- **Shared Supabase:** Session Pooler, port 5432, `DATABASE_SSLMODE=require`. Get the password privately from the database owner. Only one person runs migrations on it, after telling the team. Never run `flush`, `test`, `loaddata` or bulk deletes against it.
+- **Shared Supabase:** Session Pooler, port 5432, `DATABASE_SSLMODE=require`. Get the password privately from the database owner. Only one person runs migrations on it, after telling the team. Never run `flush`, `test`, `loaddata` or bulk deletes against it. Keep `ENABLE_MOCK_AI=False` while connected to it, so fake mock results are never saved as real ones.
 
 **Backend**
 ```bash
@@ -96,7 +96,7 @@ Use `localhost`, not `127.0.0.1`, for both apps; mixing them breaks the login co
 
 Every variable is listed and explained in `backend/.env.example`, `frontend/.env.local.example` and the root `.env.example` (Docker only). Never commit real values. With `DEBUG=False` the backend refuses to start if `SECRET_KEY` or `DATABASE_PASSWORD` is missing.
 
-**Mock mode:** `ENABLE_MOCK_AI=True` returns fixed responses that match the AI contracts, so no AI service needs to run.
+**Mock mode:** `ENABLE_MOCK_AI=True` returns fixed responses that match the AI contracts, so no AI service needs to run. Use it only with a local database, never the shared Supabase one.
 
 ## Checks
 
