@@ -88,7 +88,7 @@ class NotificationDetailView(APIView):
 
         notification.delete()
         logger.info(
-            "Notification %s deleted by user %s", notification_id, request.user.email
+            "Notification %s deleted by user %s", notification_id, request.user.id
         )
 
         return Response({"success": True, "message": "Notification deleted successfully."})

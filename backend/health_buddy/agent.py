@@ -186,7 +186,7 @@ def run_for_user(
         result.error = "Groq's free-tier rate limit was reached; try again later."
     except groq.BadRequestError as exc:
         # e.g. the model produced a malformed tool call, or the model name is wrong.
-        logger.warning("Health buddy request rejected for %s: %s", user.email, exc)
+        logger.warning("Health buddy request rejected for user %s: %s", user.id, exc)
         result.error = f"Groq rejected the request: {exc.message}"
     except groq.APIConnectionError:
         result.error = "Could not reach Groq. Check the internet connection."

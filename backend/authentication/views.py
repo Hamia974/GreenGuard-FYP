@@ -100,9 +100,9 @@ def _send_link_email(user, subject, intro, link, expiry_note, log_label):
         # errors can echo the message body). The API response is unchanged,
         # so forgot-password still never reveals whether an account exists.
         logger.error(
-            "Failed to send %s email to %s (%s).",
+            "Failed to send %s email to user %s (%s).",
             log_label,
-            user.email,
+            user.id,
             type(exc).__name__,
         )
 
@@ -112,9 +112,9 @@ def _send_link_email(user, subject, intro, link, expiry_note, log_label):
     # it stays copy-pasteable in dev.
     if settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
         logger.info(
-            "DEV MODE %s link for %s (copy/paste into browser): %s",
+            "DEV MODE %s link for user %s (copy/paste into browser): %s",
             log_label,
-            user.email,
+            user.id,
             link,
         )
 
@@ -164,7 +164,7 @@ class RegisterView(APIView):
             return _validation_error(serializer)
 
         user = serializer.save()
-        logger.info("New user registered: %s", user.email)
+        logger.info("New user registered: id %s", user.id)
         _send_verification_email(user)
 
         return Response(
@@ -205,7 +205,7 @@ class LoginView(APIView):
             )
 
         user = serializer.validated_data["user"]
-        logger.info("User logged in: %s", user.email)
+        logger.info("User logged in: id %s", user.id)
 
         response = Response(
             {
@@ -304,7 +304,7 @@ class ForgotPasswordView(APIView):
                 expiry_note="This link expires in 1 hour and can only be used once.",
                 log_label="reset",
             )
-            logger.info("Password reset requested for %s", user.email)
+            logger.info("Password reset requested for user %s", user.id)
 
         # Always return success to avoid leaking which emails are registered.
         return Response(
@@ -343,7 +343,7 @@ class ResetPasswordView(APIView):
         # Whoever triggered the reset may not hold the account's other
         # sessions -- sign every device out.
         revoke_all_refresh_tokens(user)
-        logger.info("Password reset completed for %s", user.email)
+        logger.info("Password reset completed for user %s", user.id)
 
         return Response({"success": True, "message": "Password reset successful."})
 
@@ -366,7 +366,7 @@ class ChangePasswordView(APIView):
         user.set_password(serializer.validated_data["new_password"])
         user.save(update_fields=["password", "updated_at"])
         revoke_all_refresh_tokens(user)
-        logger.info("Password changed for %s", user.email)
+        logger.info("Password changed for user %s", user.id)
 
         response = Response({"success": True, "message": "Password changed successfully."})
         _issue_tokens(response, user, remember_me)
@@ -398,7 +398,7 @@ class VerifyEmailView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        logger.info("Email verified for %s", user.email)
+        logger.info("Email verified for user %s", user.id)
         return Response({"success": True, "message": "Email verified successfully."})
 
 

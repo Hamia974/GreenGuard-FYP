@@ -242,7 +242,7 @@ class PredictionDetailView(APIView):
 
         prediction.delete()
         logger.info(
-            "Prediction %s deleted by user %s", prediction_id, request.user.email
+            "Prediction %s deleted by user %s", prediction_id, request.user.id
         )
 
         return Response({"success": True, "message": "Prediction deleted successfully."})

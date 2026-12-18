@@ -175,7 +175,7 @@ class AdminUserDetailView(APIView):
             )
 
         logger.info(
-            "User %s deleted via admin panel by %s", user.email, request.user.email
+            "User %s deleted via admin panel by %s", user.id, request.user.id
         )
         user.delete()
         return Response({"success": True, "message": "User deleted successfully."})
@@ -213,9 +213,9 @@ class AdminUserStatusView(APIView):
         user.save(update_fields=["is_active", "updated_at"])
         logger.info(
             "User %s status set to %s via admin panel by %s",
-            user.email,
+            user.id,
             new_status,
-            request.user.email,
+            request.user.id,
         )
 
         return Response({"success": True, "message": "User status updated successfully."})
@@ -252,9 +252,9 @@ class AdminUserRoleView(APIView):
         user.save(update_fields=["role", "updated_at"])
         logger.info(
             "User %s role set to %s via admin panel by %s",
-            user.email,
+            user.id,
             new_role,
-            request.user.email,
+            request.user.id,
         )
 
         return Response({"success": True, "message": "User role updated successfully."})
@@ -318,7 +318,7 @@ class AdminPredictionDetailView(APIView):
         logger.info(
             "Prediction %s deleted via admin panel by %s",
             prediction_id,
-            request.user.email,
+            request.user.id,
         )
         prediction.delete()
         return Response({"success": True, "message": "Prediction deleted successfully."})

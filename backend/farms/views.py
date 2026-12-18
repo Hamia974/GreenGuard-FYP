@@ -62,7 +62,7 @@ class FarmListCreateView(APIView):
             return _validation_error(serializer)
 
         farm = serializer.save(user=request.user)
-        logger.info("Farm created: %s (user %s)", farm.id, request.user.email)
+        logger.info("Farm created: %s (user %s)", farm.id, request.user.id)
 
         return Response(
             {
@@ -102,7 +102,7 @@ class FarmDetailView(APIView):
             return _validation_error(serializer)
 
         farm = serializer.save()
-        logger.info("Farm updated: %s (user %s)", farm.id, request.user.email)
+        logger.info("Farm updated: %s (user %s)", farm.id, request.user.id)
 
         return Response(
             {
@@ -118,7 +118,7 @@ class FarmDetailView(APIView):
             return _not_found()
 
         farm.delete()
-        logger.info("Farm deleted: %s (user %s)", farm_id, request.user.email)
+        logger.info("Farm deleted: %s (user %s)", farm_id, request.user.id)
 
         return Response({"success": True, "message": "Farm deleted successfully."})
 

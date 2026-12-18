@@ -133,7 +133,7 @@ class HistoryDetailView(APIView):
         logger.info(
             "Prediction %s deleted via history endpoint by user %s",
             prediction_id,
-            request.user.email,
+            request.user.id,
         )
 
         return Response({"success": True, "message": "Prediction deleted successfully."})
