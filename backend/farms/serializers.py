@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import serializers
 
 from .models import Farm
@@ -27,6 +28,28 @@ class FarmWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Farm
         fields = ["farm_name", "address", "latitude", "longitude"]
+
+    # Pakistan's bounding box, matching isInPakistan() in the frontend's
+    # features/geo/geo.ts. Applied while GEOCODING_COUNTRY_CODE is "PK".
+    PAKISTAN_LATITUDE = (23.5, 37.1)
+    PAKISTAN_LONGITUDE = (60.8, 77.9)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        latitude, longitude = attrs.get("latitude"), attrs.get("longitude")
+        if (
+            settings.GEOCODING_COUNTRY_CODE == "PK"
+            and latitude is not None
+            and longitude is not None
+            and not (
+                self.PAKISTAN_LATITUDE[0] <= float(latitude) <= self.PAKISTAN_LATITUDE[1]
+                and self.PAKISTAN_LONGITUDE[0] <= float(longitude) <= self.PAKISTAN_LONGITUDE[1]
+            )
+        ):
+            raise serializers.ValidationError(
+                {"location": ["This location is outside Pakistan. Check the farm's address."]}
+            )
+        return attrs
 
     def validate_latitude(self, value):
         if value < -90 or value > 90:

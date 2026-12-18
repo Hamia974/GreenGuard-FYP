@@ -10,6 +10,7 @@
     "setActive": "Set Active"
   },
   "form": {
+    "locationOutsidePakistan": "This location is outside Pakistan. Check the address and find the location again.",
     "farmName": "Farm Name",
     "farmNamePlaceholder": "e.g. Green Valley Farm",
     "address": "Address",

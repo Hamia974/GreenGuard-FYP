@@ -15,6 +15,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { isLocationCurrent, normalizeAddress } from "@/features/farms/location";
 import { coordinatesSchema, type FarmFormValues, farmSchema } from "@/features/farms/schemas";
+import { isInPakistan } from "@/features/geo/geo";
 import type { Farm, FarmLocation, FarmPayload } from "@/features/farms/types";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
 
@@ -71,6 +72,13 @@ export function FarmForm({ farm, onSubmit, submitLabel, submittingLabel }: FarmF
   const submit = async (values: FarmFormValues) => {
     setFormError(null);
     if (!currentCoordinates?.success) {
+      document.getElementById(FIND_LOCATION_BUTTON_ID)?.focus();
+      return;
+    }
+    // The backend refuses farms outside Pakistan; say why before sending.
+    const { latitude, longitude } = currentCoordinates.data;
+    if (!isInPakistan(latitude, longitude)) {
+      setFormError(t("locationOutsidePakistan"));
       document.getElementById(FIND_LOCATION_BUTTON_ID)?.focus();
       return;
     }

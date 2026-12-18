@@ -10,6 +10,7 @@
     "setActive": "منتخب کریں"
   },
   "form": {
+    "locationOutsidePakistan": "یہ جگہ پاکستان سے باہر ہے۔ پتہ دیکھیں اور دوبارہ جگہ تلاش کریں۔",
     "farmName": "فارم کا نام",
     "farmNamePlaceholder": "مثلاً سبز وادی فارم",
     "address": "پتہ",

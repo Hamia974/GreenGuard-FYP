@@ -199,3 +199,49 @@ class FarmGeocodeViewTests(APITestCase):
         self.client.force_authenticate(user=self.user)
         response = self.client.get(reverse("farm-detail", args=["geocode"]))
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+@override_settings(GEOCODING_COUNTRY_CODE="PK")
+class FarmLocationInPakistanTests(APITestCase):
+    """POST/PUT /api/v1/farms/ refuse locations outside Pakistan."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="farmer@example.com",
+            password="StrongPass123!",
+            first_name="Test",
+            last_name="Farmer",
+        )
+        self.client.force_authenticate(user=self.user)
+        self.url = reverse("farm-list-create")
+
+    def _payload(self, latitude, longitude):
+        return {
+            "farm_name": "Yaqub Farm",
+            "address": "Kala Gujran, Jhelum",
+            "latitude": latitude,
+            "longitude": longitude,
+        }
+
+    def test_farm_in_pakistan_is_saved(self):
+        response = self.client.post(self.url, self._payload(32.990646, 73.681114), format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_farm_outside_pakistan_is_refused(self):
+        # The wrong point once saved for a Jhelum farm, in eastern Iran.
+        response = self.client.post(self.url, self._payload(32.990646, 58.681114), format="json")
+        self.assertEqual(response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY)
+        self.assertIn("location", response.data["errors"])
+
+    def test_editing_a_farm_to_outside_pakistan_is_refused(self):
+        created = self.client.post(self.url, self._payload(31.5204, 74.3587), format="json")
+        farm_id = created.data["data"]["farm_id"]
+        response = self.client.put(
+            reverse("farm-detail", args=[farm_id]), self._payload(40.7128, -74.006), format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY)
+
+    @override_settings(GEOCODING_COUNTRY_CODE="")
+    def test_no_country_limit_when_country_code_is_unset(self):
+        response = self.client.post(self.url, self._payload(40.7128, -74.006), format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
