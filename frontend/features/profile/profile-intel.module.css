@@ -206,6 +206,66 @@
   font-size: 0.7647rem;
 }
 
+/* ---------- Appearance: Dark, Light or Same as phone ---------- */
+.appearance {
+  display: grid;
+  gap: 10px;
+}
+
+.appearanceOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.appearanceOption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.appearanceOption input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.appearanceOption svg {
+  width: 17px;
+  height: 17px;
+}
+
+.appearanceOption:hover {
+  color: var(--ink);
+}
+
+.appearanceOption:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+}
+
+.appearanceOption:has(input:checked) svg {
+  color: var(--accent);
+}
+
+.appearanceOption:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 560px) {
   .panelTitle {
     font-size: 1rem;

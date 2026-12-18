@@ -35,6 +35,16 @@
   }
 }
 
+/* Light trial (globals.css): a light pill beside a light page. */
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .picker {
+  --gg-surface: var(--lt-card);
+  --gg-raised: var(--lt-card);
+  --gg-ink: var(--lt-ink);
+  --gg-ink-muted: var(--lt-ink-2);
+  --gg-control-border: var(--lt-edge-strong);
+  color: var(--lt-ink);
+}
+
 /* A page showing one farm's finished result hides the picker. */
 :global(body:has([data-hide-farm])) .picker {
   display: none;

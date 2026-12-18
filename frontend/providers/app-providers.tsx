@@ -7,10 +7,14 @@ import { ThemeProvider } from "@/providers/theme-provider";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
+    // Appearance (Profile): dark Night Glass unless the farmer picks Light or
+    // Same as phone. Read by html[data-appearance] rules in globals.css.
     <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
+      attribute="data-appearance"
+      defaultTheme="dark"
       enableSystem
+      enableColorScheme={false}
+      storageKey="gg-appearance"
       disableTransitionOnChange
     >
       <QueryProvider>

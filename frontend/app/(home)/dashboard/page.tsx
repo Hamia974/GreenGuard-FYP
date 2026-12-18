@@ -86,7 +86,7 @@ export default function DashboardPage() {
   const report = selectedWeather?.isError ? undefined : selectedWeather?.data;
 
   return (
-    <div className={styles.page} data-intel-page="" data-home-page="">
+    <div className={styles.page} data-intel-page="" data-home-page="" data-light-look="field">
       <Greeting />
 
       <div className={styles.main}>

@@ -105,3 +105,13 @@
     display: none;
   }
 }
+
+/* Light trial (globals.css): the title in the light page's ink. */
+:global(html[data-appearance="light"] [data-light-look]) .title {
+  color: var(--lt-ink);
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .subtitle {
+  color: var(--lt-ink-2);
+}
+

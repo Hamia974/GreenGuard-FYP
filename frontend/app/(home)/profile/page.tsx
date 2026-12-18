@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, BellRing, KeyRound, MapPin, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowRight, BellRing, KeyRound, MapPin, SunMoon, TriangleAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { PageIntro } from "@/components/layout/page-intro";
 import l from "@/features/leaf-test/leaf-intel.module.css";
 import { AccountInformationCard } from "@/features/profile/components/account-information-card";
+import { AppearanceCard } from "@/features/profile/components/appearance-card";
 import { ChangePasswordForm } from "@/features/profile/components/change-password-form";
 import { DeleteAccountSection } from "@/features/profile/components/delete-account-section";
 import { EditProfileForm } from "@/features/profile/components/edit-profile-form";
@@ -87,6 +88,9 @@ export default function ProfilePage() {
           <div className={p.main}>
             <ProfilePanel icon={UserRound} title={t("sections.profileInformation")}>
               <EditProfileForm profile={profile} onSubmit={handleUpdateProfile} />
+            </ProfilePanel>
+            <ProfilePanel icon={SunMoon} title={t("appearance.title")}>
+              <AppearanceCard />
             </ProfilePanel>
             <ProfilePanel icon={BellRing} title={t("pushAlerts.title")}>
               <PhoneAlertsCard />

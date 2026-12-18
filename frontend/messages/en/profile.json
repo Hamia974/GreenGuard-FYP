@@ -70,5 +70,13 @@
     "testSent": "Test alert sent. It should appear in a few seconds.",
     "testFailed": "The test alert couldn't be delivered. Try turning alerts off and on again.",
     "browserFailed": "This browser couldn't turn on alerts. Private or incognito windows can't get them; try a normal window."
+  },
+  "appearance": {
+    "title": "Appearance",
+    "label": "Choose how the app looks",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "Same as phone",
+    "help": "Light is a trial for now: only Home and Leaf test turn light. Other pages stay dark."
   }
 }

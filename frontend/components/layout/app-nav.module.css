@@ -624,3 +624,93 @@
     stroke-dasharray: none;
   }
 }
+
+/* ---------- Light trial (globals.css): light beside a light page ---------- */
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .rail,
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .top,
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .tabbar {
+  --night: var(--lt-bg);
+  --ink: var(--lt-ink);
+  --ink-2: var(--lt-ink-2);
+  --ink-3: var(--lt-ink-2);
+  --edge: var(--lt-rail-edge);
+  --edge-strong: var(--lt-edge-strong);
+  --accent: var(--lt-accent);
+  --on-accent: var(--lt-on-fill);
+  --ng-edge: var(--lt-rail-edge);
+  --ng-accent: var(--lt-accent);
+  /* Each place's own hue, deep enough to read on the light rail. */
+  --mod-home: var(--lt-ink);
+  --mod-leaf: var(--lt-accent);
+  --mod-soil: #8a5300;
+  --mod-weather: #1d5f93;
+  --mod-farms: #17705a;
+  --mod-history: #5b45a6;
+  --mod-admin: var(--lt-ink);
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .rail {
+  background: var(--lt-rail);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .top {
+  --gg-surface: var(--lt-card);
+  --gg-raised: var(--lt-card);
+  --gg-control-border: var(--lt-edge-strong);
+  --background: var(--lt-card);
+  --border: var(--lt-edge);
+  --muted: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .railBrand:hover,
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .place:hover .placeIcon,
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .personal > a:hover,
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .menuItem:hover {
+  background: var(--lt-hover);
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .place[aria-current="page"] .placeIcon {
+  background: color-mix(in srgb, var(--m, var(--accent)) 14%, var(--lt-card));
+  color: var(--m, var(--accent));
+  box-shadow: none;
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .crumbSep {
+  color: var(--lt-edge-strong);
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .roleTag {
+  border-color: var(--lt-accent);
+  color: var(--lt-accent);
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .menu {
+  border-color: var(--lt-edge);
+  background: var(--lt-card);
+  box-shadow: var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .avatar {
+  background: var(--lt-fill);
+  color: var(--lt-on-fill);
+}
+
+@media (max-width: 900px) {
+  :global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .tabbar {
+    background: var(--lt-rail);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .tab {
+    color: var(--lt-ink-2);
+  }
+
+  :global(html[data-appearance="light"] [data-gg-theme]:has([data-light-look])) .tab[aria-current="page"] {
+    background: color-mix(in srgb, var(--m, var(--accent)) 14%, var(--lt-card));
+    color: var(--lt-ink);
+  }
+}

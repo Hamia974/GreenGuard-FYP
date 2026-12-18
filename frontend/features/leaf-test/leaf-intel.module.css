@@ -433,3 +433,40 @@
     font-size: 1.2941rem;
   }
 }
+
+/* ---------- Light trial (globals.css): Clean Paper ---------- */
+/* White panels with a 1px edge, no blur; only pages marked data-light-look. */
+:global(html[data-appearance="light"] [data-light-look]) .skeleton {
+  background: linear-gradient(90deg, var(--lt-sand), var(--lt-track), var(--lt-sand));
+  background-size: 200% 100%;
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .btnPrimary {
+  background: var(--lt-fill);
+  color: var(--lt-on-fill);
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .btnPrimary:hover {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--lt-fill) 35%, transparent),
+    var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .btnGlass {
+  background: var(--lt-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .btnGlass:hover {
+  background: var(--lt-sand);
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .error {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+:global(html[data-appearance="light"] [data-light-look]) .shield img {
+  filter: none;
+}

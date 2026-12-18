@@ -1110,6 +1110,147 @@
   --mod-admin: #f1f5e9;
 }
 
+/* Light trial (chosen 2026-12-19): Profile > Appearance > Light turns two
+   pages light; every other page stays Night Glass. Home wears Warm Field,
+   the Leaf test wears Clean Paper (design system: LightModeOptions). A page
+   joins with data-light-look="field" | "paper"; next-themes sets
+   html[data-appearance]. Every text colour is at least 4.5:1 on its ground
+   and its cards. */
+html[data-appearance="light"] [data-gg-theme]:has([data-light-look="field"]) {
+  --lt-bg: #f3ede1;
+  --lt-card: #fbf8f1;
+  --lt-sand: #ebe3d1;
+  --lt-edge: #e2d8c3;
+  --lt-edge-strong: #d3c7ad;
+  --lt-card-edge: transparent;
+  --lt-track: #e4dbc8;
+  --lt-rail: #ede5d5;
+  --lt-rail-edge: #ddd2bb;
+  --lt-hover: rgba(80, 60, 20, 0.07);
+  --lt-ink: #1f2a18;
+  --lt-ink-2: #5d5747;
+  --lt-accent: #47711f;
+  --lt-fill: #b8e986;
+  --lt-on-fill: #1f2a18;
+  --lt-icon-bg: #dfeacb;
+  --lt-icon: #3b6418;
+  --lt-high: #a8402b;
+  --lt-mod: #7f5b00;
+  --lt-low: #36702a;
+  --lt-shadow: 0 22px 44px -28px rgba(80, 60, 20, 0.45);
+  --lt-shadow-small: 0 10px 24px -16px rgba(80, 60, 20, 0.45);
+  --lt-r-card: 24px;
+  --lt-r-inner: 14px;
+  --lt-r-small: 10px;
+  --lt-r-float: 18px;
+}
+
+html[data-appearance="light"] [data-gg-theme]:has([data-light-look="paper"]) {
+  --lt-bg: #f5f6f3;
+  --lt-card: #ffffff;
+  --lt-sand: #f5f6f3;
+  --lt-edge: #e0e4dc;
+  --lt-edge-strong: #c9d0c2;
+  --lt-card-edge: #e0e4dc;
+  --lt-track: #e8ebe5;
+  --lt-rail: #ffffff;
+  --lt-rail-edge: #e0e4dc;
+  --lt-hover: rgba(15, 23, 12, 0.05);
+  --lt-ink: #0f170c;
+  --lt-ink-2: #525d4e;
+  --lt-accent: #2f6a16;
+  --lt-fill: #9ed866;
+  --lt-on-fill: #0f170c;
+  --lt-icon-bg: #eef7e4;
+  --lt-icon: #2f6a16;
+  --lt-high: #b42318;
+  --lt-mod: #835400;
+  --lt-low: #1e6e31;
+  --lt-shadow: 0 6px 18px -10px rgba(15, 23, 12, 0.35);
+  --lt-shadow-small: 0 6px 18px -10px rgba(15, 23, 12, 0.35);
+  --lt-r-card: 14px;
+  --lt-r-inner: 10px;
+  --lt-r-small: 8px;
+  --lt-r-float: 12px;
+}
+
+html[data-appearance="light"] [data-gg-theme]:has([data-light-look]) {
+  background: var(--lt-bg);
+  color: var(--lt-ink);
+}
+
+/* The page's own tokens (intel and leaf-intel .page) on the light ground. */
+html[data-appearance="light"] [data-light-look] {
+  --panel: var(--lt-card);
+  --raised: var(--lt-sand);
+  --edge: var(--lt-edge);
+  --edge-strong: var(--lt-edge-strong);
+  --ink: var(--lt-ink);
+  --ink-2: var(--lt-ink-2);
+  --ink-3: var(--lt-ink-2);
+  --accent: var(--lt-accent);
+  --accent-2: var(--lt-accent);
+  --on-accent: var(--lt-on-fill);
+  --healthy: var(--lt-low);
+  --watch: var(--lt-mod);
+  --risk: var(--lt-high);
+  --critical: var(--lt-high);
+  --r-card: var(--lt-r-card);
+  --r-inner: var(--lt-r-inner);
+  --r-small: var(--lt-r-small);
+  --ng-glass: var(--lt-card);
+  --ng-glass-2: var(--lt-sand);
+  --ng-edge: var(--lt-card-edge);
+  --ng-edge-strong: var(--lt-edge-strong);
+  --ng-hi: var(--lt-shadow);
+  --ng-blur: none;
+  --ng-accent: var(--lt-accent);
+
+  /* Shared controls (shadcn and the gg header pieces) read these. */
+  --gg-surface: var(--lt-card);
+  --gg-raised: var(--lt-card);
+  --gg-ink: var(--lt-ink);
+  --gg-ink-strong: var(--lt-ink);
+  --gg-ink-muted: var(--lt-ink-2);
+  --gg-control-border: var(--lt-edge-strong);
+  --gg-hairline: var(--lt-edge);
+  --gg-brand-2: var(--lt-accent);
+  --gg-focus-ring: var(--lt-accent);
+  --background: var(--lt-card);
+  --foreground: var(--lt-ink);
+  --border: var(--lt-edge);
+  --muted: var(--lt-sand);
+  --muted-foreground: var(--lt-ink-2);
+  --primary: var(--lt-fill);
+  --primary-foreground: var(--lt-on-fill);
+  --card: var(--lt-card);
+  --card-foreground: var(--lt-ink);
+  --popover: var(--lt-card);
+  --popover-foreground: var(--lt-ink);
+  --input: var(--lt-edge-strong);
+  --ring: var(--lt-accent);
+  --secondary: var(--lt-icon-bg);
+  --secondary-foreground: var(--lt-accent);
+  --destructive: var(--lt-high);
+  --destructive-foreground: #fff;
+  --success-bg: color-mix(in srgb, var(--lt-low) 10%, var(--lt-card));
+  --success-border: color-mix(in srgb, var(--lt-low) 40%, var(--lt-card));
+  --success-text: var(--lt-low);
+  --success-icon: var(--lt-low);
+  --warning-bg: color-mix(in srgb, var(--lt-mod) 10%, var(--lt-card));
+  --warning-border: color-mix(in srgb, var(--lt-mod) 40%, var(--lt-card));
+  --warning-text: var(--lt-mod);
+  --warning-icon: var(--lt-mod);
+  --error-bg: color-mix(in srgb, var(--lt-high) 10%, var(--lt-card));
+  --error-border: color-mix(in srgb, var(--lt-high) 40%, var(--lt-card));
+  --error-text: var(--lt-high);
+  --error-icon: var(--lt-high);
+  --info-bg: #eaf3fb;
+  --info-border: #a9cbe8;
+  --info-text: #1d5f93;
+  --info-icon: #1d5f93;
+}
+
 /* Phones: the glass stays, without the blur (it costs battery on low-end phones). */
 @media (max-width: 640px) {
   :root {
