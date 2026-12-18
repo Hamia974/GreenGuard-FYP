@@ -31,4 +31,4 @@ export const TERMS_SECTION_IDS = [
 export const LEGAL_CONTACT_EMAIL = "greenguard56@gmail.com";
 
 /** Date the legal text was last revised (December 15, 2026). */
-export const LEGAL_LAST_UPDATED = new Date(2026, 11, 15);
+export const LEGAL_LAST_UPDATED = new Date(2026, 11, 19);

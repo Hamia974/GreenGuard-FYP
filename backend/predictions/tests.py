@@ -248,6 +248,43 @@ class PredictionModelTests(TestCase):
         self.assertEqual(prediction.farm, self.farm)
         self.assertIsNotNone(prediction.created_at)
 
+    def _make_prediction(self):
+        return Prediction.objects.create(
+            user=self.user,
+            farm=self.farm,
+            uploaded_image=make_image_file(),
+            prediction_report={"module1": None},
+        )
+
+    def test_deleting_prediction_removes_its_photo_from_storage(self):
+        prediction = self._make_prediction()
+        storage, name = prediction.uploaded_image.storage, prediction.uploaded_image.name
+        self.assertTrue(storage.exists(name))
+
+        with self.captureOnCommitCallbacks(execute=True):
+            prediction.delete()
+
+        self.assertFalse(storage.exists(name))
+
+    def test_deleting_account_removes_its_photos_from_storage(self):
+        prediction = self._make_prediction()
+        storage, name = prediction.uploaded_image.storage, prediction.uploaded_image.name
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.user.delete()
+
+        self.assertFalse(storage.exists(name))
+
+    def test_photo_is_kept_when_deletion_is_rolled_back(self):
+        prediction = self._make_prediction()
+        storage, name = prediction.uploaded_image.storage, prediction.uploaded_image.name
+
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            prediction.delete()
+
+        self.assertEqual(len(callbacks), 1)
+        self.assertTrue(storage.exists(name))
+
     def test_predictions_ordered_newest_first(self):
         older = Prediction.objects.create(
             user=self.user,

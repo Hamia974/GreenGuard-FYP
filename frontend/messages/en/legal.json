@@ -56,7 +56,7 @@
       },
       "keep": {
         "title": "How long we keep it",
-        "body": "We keep your information while you have an account. When you delete your account in Profile, we delete your account, farms, tests, reports and alerts. Deleting your account does not yet remove your uploaded photo files from storage. Email us at <mail>{email}</mail> and we will delete them for you."
+        "body": "We keep your information while you have an account. When you delete your account in Profile, we delete your account, farms, tests, reports, alerts and the photos you uploaded. When you delete a single test, its leaf photo is deleted too."
       },
       "choices": {
         "title": "Your choices",

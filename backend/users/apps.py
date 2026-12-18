@@ -1,5 +1,5 @@
 from django.apps import AppConfig
-from django.db.models.signals import post_migrate
+from django.db.models.signals import post_delete, post_migrate
 
 
 def enable_row_level_security(using="default", **kwargs):
@@ -44,4 +44,13 @@ class UsersConfig(AppConfig):
         post_migrate.connect(
             enable_row_level_security,
             dispatch_uid="greenguard_enable_row_level_security",
+        )
+
+        from .stored_files import delete_files_of
+
+        post_delete.connect(
+            delete_files_of("profile_image"),
+            sender="users.User",
+            weak=False,
+            dispatch_uid="greenguard_delete_profile_image",
         )
