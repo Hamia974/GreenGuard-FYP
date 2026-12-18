@@ -2,6 +2,7 @@
 // `Messages` shape from this object, and messages/ur/index.ts must match it.
 // A new screen = a new <namespace>.json here (and in ur/), listed below.
 import admin from "./admin.json";
+import aiText from "./aiText.json";
 import auth from "./auth.json";
 import common from "./common.json";
 import crops from "./crops.json";
@@ -31,6 +32,7 @@ import weather from "./weather.json";
 
 const messages = {
   admin,
+  aiText,
   auth,
   common,
   crops,

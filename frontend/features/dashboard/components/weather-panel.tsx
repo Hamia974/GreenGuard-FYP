@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFormatter, useMessages, useTranslations } from "next-intl";
 
 import type { RiskLevel, WeatherReport } from "@/features/weather/types";
+import { useAiText } from "@/lib/i18n/ai-text";
 import { labelFor } from "@/lib/i18n/labels";
 
 import styles from "../intel.module.css";
@@ -32,6 +33,7 @@ export function WeatherPanel({ hasFarm, report, isLoading, isError, onRetry }: W
   const t = useTranslations("dashboard.weather");
   const tIntel = useTranslations("dashboard.intel.weather");
   const tUnits = useTranslations("units");
+  const aiText = useAiText();
   const format = useFormatter();
   const messages = useMessages();
   const risks = weatherRisks(report);
@@ -133,9 +135,9 @@ export function WeatherPanel({ hasFarm, report, isLoading, isError, onRetry }: W
                   <span className={styles.riskBadge}>
                     <Badge status={risk.status} label={labelFor(messages.weather.riskLevels, risk.level)} />
                   </span>
-                  {/* Module 3's own reason for each level, as delivered (English only). */}
-                  <p className={styles.riskReason} dir="auto" lang="en">
-                    {risk.reason}
+                  {/* Module 3's own reason for each level, in the farmer's language. */}
+                  <p className={styles.riskReason} dir="auto" lang={aiText(risk.reason).lang}>
+                    {aiText(risk.reason).text}
                   </p>
                 </li>
               ))}

@@ -3,6 +3,7 @@
 // same gaps plus mismatched {placeholders} in plain language.
 import type en from "../en";
 import admin from "./admin.json";
+import aiText from "./aiText.json";
 import auth from "./auth.json";
 import common from "./common.json";
 import crops from "./crops.json";
@@ -32,6 +33,7 @@ import weather from "./weather.json";
 
 const messages: typeof en = {
   admin,
+  aiText,
   auth,
   common,
   crops,

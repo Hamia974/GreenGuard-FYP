@@ -7,6 +7,7 @@ import { Badge } from "@/features/dashboard/components/intel";
 import type { Status } from "@/features/dashboard/lib/home-status";
 import l from "@/features/leaf-test/leaf-intel.module.css";
 import type { ComparisonMetric, Module2Result } from "@/features/module2/types";
+import { useAiText } from "@/lib/i18n/ai-text";
 import { labelFor } from "@/lib/i18n/labels";
 
 import s from "../soil-intel.module.css";
@@ -75,6 +76,7 @@ function Reading({
 }) {
   const t = useTranslations("soil.results.plain");
   const tResults = useTranslations("soil.results");
+  const aiText = useAiText();
   const messages = useMessages();
   const format = useFormatter();
   const [low, high] = metric.idealRange;
@@ -149,7 +151,9 @@ function Reading({
       {metric.nutrientLockoutNote && metric.nutrientLockoutNote.trim() !== shownAbove?.trim() && (
         <details className={s.readingMore}>
           <summary>{t("whatThisMeans")}</summary>
-          <p dir="auto">{metric.nutrientLockoutNote}</p>
+          <p dir="auto" lang={aiText(metric.nutrientLockoutNote).lang}>
+            {aiText(metric.nutrientLockoutNote).text}
+          </p>
         </details>
       )}
     </li>
@@ -175,6 +179,7 @@ interface SoilReportProps {
 export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProps) {
   const tResults = useTranslations("soil.results");
   const tPlain = useTranslations("soil.results.plain");
+  const aiText = useAiText();
   const messages = useMessages();
 
   const eyebrowLine = eyebrow ? <p className={l.eyebrow}>{eyebrow}</p> : null;
@@ -214,15 +219,16 @@ export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProp
           <div className={s.summaryLabel}>
             {label && <Badge status={status} label={labelFor(messages.soil.results.healthLabels, label)} />}
           </div>
-          <h2 className={s.headline} dir={notes ? "auto" : undefined}>
-            {notes ? notes.headline : tResults("soilHealth")}
+          <h2 className={s.headline} dir={notes ? "auto" : undefined} lang={notes ? aiText(notes.headline).lang : undefined}>
+            {notes ? aiText(notes.headline).text : tResults("soilHealth")}
           </h2>
           {/* The one action in Module 2's answer, shown once and in full. */}
           {notes?.soilConditionNote && (
             <div className={s.important}>
               <TriangleAlert strokeWidth={SW} aria-hidden="true" />
               <p dir="auto">
-                <b>{tPlain("important")}</b> {notes.soilConditionNote}
+                <b>{tPlain("important")}</b>{" "}
+                <span lang={aiText(notes.soilConditionNote).lang}>{aiText(notes.soilConditionNote).text}</span>
               </p>
             </div>
           )}
@@ -230,7 +236,7 @@ export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProp
           {notes?.reliabilityNote && (
             <p className={s.reliability} dir="auto">
               <Info strokeWidth={SW} aria-hidden="true" />
-              <span>{notes.reliabilityNote}</span>
+              <span lang={aiText(notes.reliabilityNote).lang}>{aiText(notes.reliabilityNote).text}</span>
             </p>
           )}
         </div>
@@ -255,8 +261,8 @@ export function SoilReport({ result, eyebrow, answers, actions }: SoilReportProp
       </div>
 
       {notes?.caveat && (
-        <p className={s.foot} dir="auto">
-          {notes.caveat}
+        <p className={s.foot} dir="auto" lang={aiText(notes.caveat).lang}>
+          {aiText(notes.caveat).text}
         </p>
       )}
     </div>

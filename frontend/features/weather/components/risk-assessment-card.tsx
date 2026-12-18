@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAiText } from "@/lib/i18n/ai-text";
 import type { RiskAssessment, RiskLevel } from "@/features/weather/types";
 
 const RISK_BADGE_VARIANT: Record<RiskLevel, "success" | "warning" | "error"> = {
@@ -23,6 +24,7 @@ function RiskRow({
   reason: string;
 }) {
   const t = useTranslations("weather");
+  const reasonText = useAiText()(reason);
 
   return (
     <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-muted/40 p-4">
@@ -33,9 +35,9 @@ function RiskRow({
         </div>
         <Badge variant={RISK_BADGE_VARIANT[level]}>{t(`riskLevels.${level}`)}</Badge>
       </div>
-      {/* Module 3's own explanation sentence -- shown exactly as delivered (English only). */}
-      <p dir="auto" lang="en" className="text-xs text-muted-foreground">
-        {reason}
+      {/* Module 3's own explanation sentence, in the farmer's language. */}
+      <p dir="auto" lang={reasonText.lang} className="text-xs text-muted-foreground">
+        {reasonText.text}
       </p>
     </div>
   );

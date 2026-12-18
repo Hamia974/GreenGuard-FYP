@@ -21,6 +21,7 @@ import { weatherRisks, type RiskKey, type Status } from "@/features/dashboard/li
 import { useCountUp } from "@/features/dashboard/lib/use-count-up";
 import type { Farm } from "@/features/farms/types";
 import { SatelliteMap } from "@/features/geo/satellite-map";
+import { useAiText } from "@/lib/i18n/ai-text";
 import type { RiskAssessment, RiskLevel, WeatherReport } from "@/features/weather/types";
 
 import s from "../weather-intel.module.css";
@@ -58,6 +59,7 @@ interface WeatherViewProps {
 /** One farm's weather: today, what it means for the crops, and tomorrow. */
 export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
   const t = useTranslations("weather.page");
+  const aiText = useAiText();
   const tUnits = useTranslations("units");
   const risks = weatherRisks(report);
   const worst = risks[0];
@@ -127,8 +129,8 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
             {!worst || worst.status === "healthy" ? (
               <p>{t("verdict.allLowText")}</p>
             ) : (
-              <p dir="auto" lang="en">
-                {worst.reason}
+              <p dir="auto" lang={aiText(worst.reason).lang}>
+                {aiText(worst.reason).text}
               </p>
             )}
           </div>
@@ -224,6 +226,7 @@ interface RiskCardProps {
 
 function RiskCard({ riskKey, level, status, reason, tomorrow, index }: RiskCardProps) {
   const t = useTranslations("weather.page");
+  const reasonText = useAiText()(reason);
   const Icon = RISK_ICON[riskKey];
   const change = tomorrow ? Math.sign(LEVEL_RANK[tomorrow] - LEVEL_RANK[level]) : 0;
   const TrendIcon = change > 0 ? TrendingUp : change < 0 ? TrendingDown : Minus;
@@ -243,8 +246,8 @@ function RiskCard({ riskKey, level, status, reason, tomorrow, index }: RiskCardP
           <i key={step} data-on={step <= LEVEL_RANK[level] || undefined} />
         ))}
       </span>
-      <p className={s.reason} dir="auto" lang="en">
-        {reason}
+      <p className={s.reason} dir="auto" lang={reasonText.lang}>
+        {reasonText.text}
       </p>
       <p className={s.next}>
         {tomorrow ? (

@@ -7,6 +7,7 @@ import type {
   NutrientNote,
   RecommendationNotes,
 } from "@/features/module2/types";
+import { useAiText } from "@/lib/i18n/ai-text";
 import { labelFor } from "@/lib/i18n/labels";
 
 import s from "../soil-intel.module.css";
@@ -45,6 +46,7 @@ interface NutrientChartProps {
 export function NutrientChart({ module2a, notes }: NutrientChartProps) {
   const t = useTranslations("soil.results.nutrientOverview");
   const tResults = useTranslations("soil.results");
+  const aiText = useAiText();
   const messages = useMessages();
 
   const fromModel: Row[] = (
@@ -66,7 +68,8 @@ export function NutrientChart({ module2a, notes }: NutrientChartProps) {
     nutrient: note.nutrient,
     level: note.level,
     pct: note.confidencePct,
-    why: note.why,
+    // Module 2's reason, in the farmer's language.
+    why: note.why ? aiText(note.why).text : undefined,
   });
   const byLevel = (rows: Row[]) =>
     [...rows].sort(
