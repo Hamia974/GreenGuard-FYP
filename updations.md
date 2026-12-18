@@ -2,13 +2,13 @@
 
 Issues found during frontend work. These are for the backend/database owner to review and fix. The frontend work does not change any of them.
 
-Last updated: 2026-12-15
+Last updated: 2026-12-19
 
 | # | Priority | Area | Issue | Suggested action | Status |
 |---|---|---|---|---|---|
 | 1 | Done | Supabase security | The Supabase Data API was enabled while `users` holds password hashes. The user reports having disabled it on 2026-10-30. Any access while it was enabled has not been investigated. | Confirm the setting stays off, and review project logs if earlier exposure matters. | Reported fixed |
 | 2 | Done | Data migration | Row counts on Supabase were compared with the original database and are the same: 13 users, 13 farms, 28 predictions, 23 disease checks, 18 soil analyses and 27 notifications. | None. | Confirmed |
-| 3 | Deferred | Media | Uploaded images are stored in `backend/media/` on the machine that handled the upload, not in Supabase. Records in the shared database can therefore point to images missing from other machines. | Share the folder or move uploads to shared storage, such as Supabase Storage, when this is picked up again. | Deferred |
+| 3 | Done | Media | Uploaded images are stored in `backend/media/` on the machine that handled the upload, not in Supabase. Records in the shared database can therefore point to images missing from other machines. | Done: uploads now go to the shared Supabase Storage bucket (`STORAGES` in `config/settings.py`), so every machine and the live site see the same photos. Photos uploaded before the switch that exist only on one machine's `backend/media/` are not in the bucket. | Done |
 | 4 | Medium | Real AI on shared data | Mock AI is now off in the frontend developer's `backend/.env`, so scans call the real services and save real results to the shared database. Mock results could still be saved by anyone running with `ENABLE_MOCK_AI=True`. | Keep `ENABLE_MOCK_AI=False` when pointing at Supabase, and add this to the README's shared database rules. | Open |
 | 5 | Medium | Email | `EMAIL_BACKEND` uses the console backend, so verification and password reset emails are printed to the backend log and not sent. | Configure SMTP or an email service for shared and deployed environments. | Open |
 | 6 | Medium | Account enumeration | `POST /auth/register/` returns "Email already exists.", which reveals whether an email is registered. `forgot-password` deliberately avoids revealing this. | Decide whether to accept this for registration, and whether to add a neutral response. | To review |
