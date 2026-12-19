@@ -36,8 +36,9 @@ SUPPORTED_CROPS = ["wheat", "rice", "cotton", "maize", "sugarcane", "tomato", "p
 # Error codes the module documents as retried once (cold start / transient
 # model load), per "Integration notes": "Use a 60 s timeout, retry once on
 # timeout or 503." Every other documented error code (400s, 401, 413, 422,
-# 500) is not retried.
-_RETRYABLE_STATUS_CODES = {503}
+# 500) is not retried. 502 and 504 come from the host's gateway (not the
+# module) while a sleeping service wakes up, so they are retried the same way.
+_RETRYABLE_STATUS_CODES = {502, 503, 504}
 
 
 class DiseaseModuleServiceError(Exception):
@@ -50,14 +51,17 @@ class DiseaseModuleServiceError(Exception):
     status and a friendly, non-technical message -- never forwarding a raw
     server error to the farmer, per CLAUDE.md. All three are None for
     network-level failures (timeout, connection error, malformed response)
-    that never got a documented error body.
+    that never got a documented error body. `unreachable` is True when the
+    service never answered at all (connection error, or a timeout after the
+    retry), as opposed to answering with something unusable.
     """
 
-    def __init__(self, message, *, http_status=None, error_code=None, upstream_message=None):
+    def __init__(self, message, *, http_status=None, error_code=None, upstream_message=None, unreachable=False):
         super().__init__(message)
         self.http_status = http_status
         self.error_code = error_code
         self.upstream_message = upstream_message
+        self.unreachable = unreachable
 
 
 # Fixed mock response, matching ai/API_CONTRACT.md's "confident" example
@@ -216,10 +220,10 @@ def call_disease_module_predict(image_file, *, crop=None, farm_id=None) -> dict:
             if attempts_left > 0:
                 continue
             logger.error("Disease Module request timed out after retry: %s", exc)
-            raise DiseaseModuleServiceError("Disease Module is unavailable.") from exc
+            raise DiseaseModuleServiceError("Disease Module is unavailable.", unreachable=True) from exc
         except requests.RequestException as exc:
             logger.error("Disease Module request failed: %s", exc)
-            raise DiseaseModuleServiceError("Disease Module is unavailable.") from exc
+            raise DiseaseModuleServiceError("Disease Module is unavailable.", unreachable=True) from exc
 
         if response.status_code in _RETRYABLE_STATUS_CODES and attempts_left > 0:
             logger.warning(

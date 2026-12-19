@@ -69,6 +69,13 @@ export function mapPrediction(raw: RawPrediction): Prediction {
 }
 
 /**
+ * The leaf test may wait for a sleeping leaf service to wake up (the backend
+ * gives it 60 s and one retry), then the weather. The default 30 s would give
+ * up first, so this matches the soil test's limit.
+ */
+const ANALYZE_TIMEOUT_MS = 120_000;
+
+/**
  * POST /api/v1/predictions/analyze/ (Quick Scan) per REST_API_SPEC.md
  * section 3. Returns the saved analysis -- Module 1, 2 and 3 results side
  * by side -- in the same shape as GET /api/v1/predictions/{id}/.
@@ -88,7 +95,7 @@ export async function analyzePrediction(
   const { data } = await apiClient.post<ApiEnvelope<RawPrediction>>(
     "/predictions/analyze/",
     formData,
-    { headers: { "Content-Type": "multipart/form-data" } }
+    { headers: { "Content-Type": "multipart/form-data" }, timeout: ANALYZE_TIMEOUT_MS }
   );
   return mapPrediction(data.data as RawPrediction);
 }

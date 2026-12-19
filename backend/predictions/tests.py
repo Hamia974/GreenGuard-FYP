@@ -809,11 +809,11 @@ class PredictionAnalyzeViewTests(APITestCase):
 
     def test_module1_unavailable_returns_friendly_error(self):
         self.client.force_authenticate(user=self.user)
-        self.mock_module1.side_effect = DiseaseModuleServiceError("unavailable")
+        self.mock_module1.side_effect = DiseaseModuleServiceError("unavailable", unreachable=True)
 
         response = self._post()
 
-        self.assertEqual(response.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
         self.assertFalse(response.data["success"])
         self.assertEqual(Prediction.objects.count(), 0)
 

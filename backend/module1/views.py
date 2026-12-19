@@ -61,8 +61,21 @@ def _get_owned_farm(user, farm_id):
         return None
 
 
+# The service could not be reached at all: no answer, a timeout after the
+# retry, or the host's gateway errors while it wakes (REST_API_SPEC.md:
+# "unreachable, timed out (after one retry)" is a 503, not a 500).
+_UNREACHABLE_RESPONSE = (
+    status.HTTP_503_SERVICE_UNAVAILABLE,
+    "Disease detection service is currently unavailable. Please try again later.",
+)
+_GATEWAY_STATUSES = {502, 503, 504}
+
+
 def _error_response(exc: DiseaseModuleServiceError) -> Response:
-    http_status, message = _ERROR_RESPONSE_MAP.get(exc.error_code, _DEFAULT_ERROR_RESPONSE)
+    if exc.unreachable or (exc.error_code is None and exc.http_status in _GATEWAY_STATUSES):
+        http_status, message = _UNREACHABLE_RESPONSE
+    else:
+        http_status, message = _ERROR_RESPONSE_MAP.get(exc.error_code, _DEFAULT_ERROR_RESPONSE)
     if message is None:
         # INVALID_CROP: the module's own message is already farmer-facing
         # text listing the valid crops (ai/API_CONTRACT.md), not a raw

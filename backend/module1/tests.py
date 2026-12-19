@@ -274,6 +274,27 @@ class CallDiseaseModulePredictRealModeTests(SimpleTestCase):
         self.assertEqual(mock_post.call_count, 2)
 
     @patch("ai_services.disease_module_client.requests.post")
+    def test_retries_once_on_gateway_502_then_succeeds(self, mock_post):
+        # The host answers 502 while a sleeping service wakes up.
+        mock_post.side_effect = [
+            self._mock_response(502, text="<html>Bad Gateway</html>"),
+            self._mock_response(200, CONFIDENT_RESPONSE),
+        ]
+
+        result = call_disease_module_predict(make_image_file(), farm_id="farm_001")
+
+        self.assertEqual(result, CONFIDENT_RESPONSE)
+        self.assertEqual(mock_post.call_count, 2)
+
+    @patch("ai_services.disease_module_client.requests.post")
+    def test_connection_failure_is_marked_unreachable(self, mock_post):
+        mock_post.side_effect = requests.ConnectionError("boom")
+
+        with self.assertRaises(DiseaseModuleServiceError) as ctx:
+            call_disease_module_predict(make_image_file(), farm_id="farm_001")
+        self.assertTrue(ctx.exception.unreachable)
+
+    @patch("ai_services.disease_module_client.requests.post")
     def test_does_not_retry_on_400(self, mock_post):
         mock_post.return_value = self._mock_response(
             400,
@@ -568,6 +589,38 @@ class DiseaseAnalyzeViewTests(APITestCase):
         mock_call.side_effect = DiseaseModuleServiceError(
             "Disease Module returned an error.", http_status=500, error_code="INTERNAL_ERROR"
         )
+        self.client.force_authenticate(user=self.user)
+
+        response = self._post(crop="wheat")
+
+        self.assertEqual(response.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(response.data["message"], "Prediction Failed")
+
+    @patch("module1.views.call_disease_module_predict")
+    def test_unreachable_service_returns_503_unavailable(self, mock_call):
+        mock_call.side_effect = DiseaseModuleServiceError("Disease Module is unavailable.", unreachable=True)
+        self.client.force_authenticate(user=self.user)
+
+        response = self._post(crop="wheat")
+
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(
+            response.data["message"],
+            "Disease detection service is currently unavailable. Please try again later.",
+        )
+
+    @patch("module1.views.call_disease_module_predict")
+    def test_gateway_error_without_code_returns_503_unavailable(self, mock_call):
+        mock_call.side_effect = DiseaseModuleServiceError("Disease Module returned an error.", http_status=502)
+        self.client.force_authenticate(user=self.user)
+
+        response = self._post(crop="wheat")
+
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+
+    @patch("module1.views.call_disease_module_predict")
+    def test_unexpected_response_stays_500_prediction_failed(self, mock_call):
+        mock_call.side_effect = DiseaseModuleServiceError("Disease Module returned an unexpected response.")
         self.client.force_authenticate(user=self.user)
 
         response = self._post(crop="wheat")
