@@ -470,3 +470,13 @@
 :global(html[data-appearance="light"] [data-intel-page]) .shield img {
   filter: none;
 }
+
+
+/* The leaf, soil and weather checks cover the screen: sand in light mode. */
+:global(html[data-appearance="light"]) .page.checkingWrap {
+  background: var(--lt-bg);
+}
+
+:global(html[data-appearance="light"]) .page.checkingWrap .checking {
+  background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--lt-fill) 22%, transparent), transparent 70%);
+}

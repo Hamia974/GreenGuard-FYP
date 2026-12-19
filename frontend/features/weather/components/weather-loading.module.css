@@ -77,6 +77,28 @@
   }
 }
 
+/* Light mode (globals.css): deeper sun and rain, a light cloud, on sand. */
+:global(html[data-appearance="light"]) .sky {
+  filter: none;
+}
+
+:global(html[data-appearance="light"]) .sun circle {
+  fill: #e0a526;
+}
+
+:global(html[data-appearance="light"]) .rays {
+  stroke: #c98a12;
+}
+
+:global(html[data-appearance="light"]) .cloud path {
+  fill: var(--lt-card);
+  stroke: #1d5f93;
+}
+
+:global(html[data-appearance="light"]) .rain line {
+  stroke: #1d5f93;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rays,
   .cloud,
