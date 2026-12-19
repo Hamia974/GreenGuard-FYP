@@ -2091,3 +2091,195 @@
     transition: none;
   }
 }
+
+
+/* ---------- Light mode (globals.css: Warm Field) ---------- */
+/* The page turns sand; the hero and the last call stay photographs with
+   their own dark shade and light words, fading into the sand. */
+:global(html[data-appearance="light"]) .root {
+  --bg: var(--lt-bg);
+  --panel: var(--lt-card);
+  --edge: var(--lt-edge);
+  --edge-2: var(--lt-edge-strong);
+  --ink: var(--lt-ink);
+  --ink-2: var(--lt-ink-2);
+  --ink-3: var(--lt-ink-2);
+  --accent: var(--lt-accent);
+  --on-accent: var(--lt-card);
+  --leaf: var(--lt-accent);
+  --soil: #8a5300;
+  --weather: #1d5f93;
+  --heart: var(--lt-high);
+  --base: rgb(31 42 24 / 0.34);
+  --far: rgb(31 42 24 / 0.16);
+}
+
+/* Over the photographs: the night tokens again. */
+:global(html[data-appearance="light"]) .hero,
+:global(html[data-appearance="light"]) .ctaBand {
+  --bg: #070d08;
+  --panel: rgb(255 255 255 / 0.05);
+  --edge: rgb(255 255 255 / 0.12);
+  --edge-2: rgb(255 255 255 / 0.22);
+  --ink: #eef2e6;
+  --ink-2: rgb(238 242 230 / 0.74);
+  --ink-3: rgb(238 242 230 / 0.56);
+  --accent: #b8e986;
+  --on-accent: #0d1a08;
+}
+
+/* Main buttons: the light-green fill with dark words, as in the app. */
+:global(html[data-appearance="light"]) .btn {
+  background: var(--lt-fill);
+  color: var(--lt-on-fill);
+}
+
+:global(html[data-appearance="light"]) .btnGlass {
+  border-color: var(--edge-2);
+  background: var(--lt-card);
+  color: var(--ink);
+}
+
+:global(html[data-appearance="light"]) .hero .btnGlass,
+:global(html[data-appearance="light"]) .ctaBand .btnGlass {
+  background: rgb(10 14 8 / 0.45);
+}
+
+/* The bar: solid sand with dark words, readable over every section. */
+:global(html[data-appearance="light"]) .navWrap {
+  background: rgb(243 237 225 / 0.92);
+  box-shadow: 0 1px 0 var(--lt-edge);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: none;
+}
+
+:global(html[data-appearance="light"]) .tools {
+  --border: var(--lt-edge-strong);
+  --muted: var(--lt-sand);
+}
+
+/* The hero's shade still keeps its words readable; only its foot fades to sand. */
+:global(html[data-appearance="light"]) .veil {
+  background:
+    linear-gradient(to top, var(--lt-bg) 0%, rgb(7 13 8 / 0.62) 12%, rgb(7 13 8 / 0.4) 36%, rgb(7 13 8 / 0) 62%),
+    linear-gradient(to right, rgb(7 13 8 / 0.55), transparent 60%);
+}
+
+:global(html[data-appearance="light"]) .veil:dir(rtl) {
+  background:
+    linear-gradient(to top, var(--lt-bg) 0%, rgb(7 13 8 / 0.62) 12%, rgb(7 13 8 / 0.4) 36%, rgb(7 13 8 / 0) 62%),
+    linear-gradient(to left, rgb(7 13 8 / 0.55), transparent 60%);
+}
+
+:global(html[data-appearance="light"]) .root::before {
+  opacity: 0;
+}
+
+:global(html[data-appearance="light"]) .section + .section::before {
+  background: linear-gradient(90deg, transparent, var(--lt-edge-strong) 20%, var(--lt-edge-strong) 80%, transparent);
+}
+
+:global(html[data-appearance="light"]) .card,
+:global(html[data-appearance="light"]) .results li {
+  border-color: transparent;
+  background: var(--lt-card);
+  box-shadow: var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"]) .results li {
+  background: var(--lt-sand);
+  box-shadow: none;
+}
+
+:global(html[data-appearance="light"]) .qFrame,
+:global(html[data-appearance="light"]) .monitorScreen,
+:global(html[data-appearance="light"]) .phoneScreen {
+  box-shadow: 0 30px 60px -36px rgb(80 60 20 / 0.55);
+}
+
+/* The big words sit on the photo's foot: dark ink with a sand glow. */
+:global(html[data-appearance="light"]) .qWord {
+  color: var(--lt-ink);
+  text-shadow:
+    0 0 18px var(--lt-bg),
+    0 0 6px var(--lt-bg);
+}
+
+:global(html[data-appearance="light"]) .question:hover .qWord,
+:global(html[data-appearance="light"]) .question:focus-visible .qWord {
+  color: var(--c);
+}
+
+/* Buddy's alert is a phone notice over the photo: keep it dark glass. */
+:global(html[data-appearance="light"]) .qAlert {
+  --ink: #eef2e6;
+  --ink-3: rgb(238 242 230 / 0.66);
+  --accent: #b8e986;
+  --on-accent: #0d1a08;
+}
+
+/* Headlines over the photos take the light ink set above. */
+:global(html[data-appearance="light"]) .hero,
+:global(html[data-appearance="light"]) .ctaBand {
+  color: var(--ink);
+}
+
+:global(html[data-appearance="light"]) .orbitNode {
+  border-color: var(--lt-edge-strong);
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"]) .orbitScreen {
+  border-color: transparent;
+  background: var(--lt-card);
+  box-shadow: var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"]) .orbitRings rect,
+:global(html[data-appearance="light"]) .orbitCurve path {
+  stroke: rgb(31 42 24 / 0.28);
+}
+
+:global(html[data-appearance="light"]) .orbitRings .ringFaint {
+  stroke: rgb(31 42 24 / 0.12);
+}
+
+:global(html[data-appearance="light"]) .orbitRings .ringDotSoft,
+:global(html[data-appearance="light"]) .orbitCurve circle {
+  fill: rgb(31 42 24 / 0.35);
+}
+
+:global(html[data-appearance="light"]) .orbitCore {
+  border-color: color-mix(in srgb, var(--lt-accent) 30%, transparent);
+  background: radial-gradient(circle at 50% 35%, var(--lt-icon-bg), var(--lt-card) 70%);
+  box-shadow: var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"]) .stats div {
+  border-bottom-color: var(--lt-edge-strong);
+}
+
+:global(html[data-appearance="light"]) .chip {
+  border-color: var(--lt-edge-strong);
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"]) .frame {
+  border-color: var(--lt-edge);
+  background: var(--lt-card);
+  box-shadow: var(--lt-shadow);
+}
+
+:global(html[data-appearance="light"]) .nutrients li {
+  border-color: color-mix(in srgb, #8a5300 45%, transparent);
+}
+
+:global(html[data-appearance="light"]) .track {
+  background: var(--lt-track);
+}
+
+:global(html[data-appearance="light"]) .faq details,
+:global(html[data-appearance="light"]) .faq details:last-child {
+  border-color: var(--lt-edge-strong);
+}
