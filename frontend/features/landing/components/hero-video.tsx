@@ -10,6 +10,9 @@ const VIDEO_SRC_SMALL = "/videos/farm-drone-720.mp4";
 const POSTER_SRC = "/videos/farm-drone-poster.jpg";
 const CROSSFADE_SECONDS = 0.9;
 
+/** Fired once, when the hero video reaches its end for the first time. */
+export const HERO_VIDEO_END = "gg:hero-video-end";
+
 interface NetworkConnection {
   saveData?: boolean;
   effectiveType?: string;
@@ -24,8 +27,9 @@ function isConstrainedConnection() {
 /**
  * The hero's background: a drone flight over farm fields graded to sunset (warm
  * filter, sky gradient and a glowing sun). Two stacked copies crossfade at the
- * end so the loop point never shows. Slow connections and reduced motion get
- * the still poster with the same grade.
+ * end so the loop point never shows. The first time it reaches the end it
+ * fires HERO_VIDEO_END, so the page can glide on to the next section. Slow
+ * connections and reduced motion get the still poster with the same grade.
  */
 export function HeroVideo() {
   const firstRef = useRef<HTMLVideoElement>(null);
@@ -48,6 +52,7 @@ export function HeroVideo() {
     let current = first;
     let next = second;
     let swapping = false;
+    let announced = false;
     let frame = 0;
     let timer: number | undefined;
     second.style.opacity = "0";
@@ -58,6 +63,10 @@ export function HeroVideo() {
       const { duration, currentTime } = current;
       if (!duration || swapping || currentTime <= duration - CROSSFADE_SECONDS) return;
       swapping = true;
+      if (!announced) {
+        announced = true;
+        window.dispatchEvent(new Event(HERO_VIDEO_END));
+      }
       const outgoing = current;
       next.currentTime = 0;
       void next.play().catch(() => {});

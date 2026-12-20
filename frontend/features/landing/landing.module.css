@@ -2408,3 +2408,48 @@
     display: none;
   }
 }
+
+/* A small "Scroll" cue at the foot of the hero. */
+.scrollCue {
+  position: absolute;
+  bottom: clamp(12px, 2.6vh, 26px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font: 500 0.7059rem/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  transition: color 200ms ease;
+}
+
+.scrollCue:dir(rtl) {
+  font: 500 0.8235rem/1.2 var(--text);
+  letter-spacing: normal;
+}
+
+.scrollCue:hover,
+.scrollCue:focus-visible {
+  color: var(--ink);
+}
+
+.scrollCue svg {
+  width: 18px;
+  height: 18px;
+  animation: cueBob 1.8s ease-in-out infinite;
+}
+
+@keyframes cueBob {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollCue svg {
+    animation: none;
+  }
+}

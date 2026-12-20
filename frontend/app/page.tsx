@@ -1,4 +1,4 @@
-import { ArrowRight, BellRing, Phone, Plus } from "lucide-react";
+import { ArrowRight, BellRing, ChevronDown, Phone, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -217,6 +217,10 @@ export default async function Home() {
               </a>
             </div>
           </div>
+          <a href="#what" className={styles.scrollCue}>
+            {t("hero.scroll")}
+            <ChevronDown aria-hidden="true" />
+          </a>
         </section>
 
         {/* What can it do for you? */}
