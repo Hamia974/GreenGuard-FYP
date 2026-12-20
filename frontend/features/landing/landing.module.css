@@ -376,15 +376,14 @@
 }
 
 /* A faint rule between sections, so the end of one never reads as the start of the next. */
-/* Between sections: a slim gold dune crest instead of a straight hairline. */
 .section + .section::before {
   content: "";
   position: absolute;
-  top: -14px;
+  top: 0;
   left: 0;
   right: 0;
-  height: 28px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 36' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffc472' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23ffd59a' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23ffc472' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 30C80 30 120 14 190 12S260 28 300 22S380 4 450 8S540 28 600 28' fill='none' stroke='url(%23g)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(238 242 230 / 0.1) 20%, rgb(238 242 230 / 0.1) 80%, transparent);
 }
 
 
@@ -2210,7 +2209,7 @@
 }
 
 :global(html[data-appearance="light"]) .section + .section::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 36' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%239a6808' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%239a6808' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%239a6808' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 30C80 30 120 14 190 12S260 28 300 22S380 4 450 8S540 28 600 28' fill='none' stroke='url(%23g)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background: linear-gradient(90deg, transparent, var(--lt-edge-strong) 20%, var(--lt-edge-strong) 80%, transparent);
 }
 
 :global(html[data-appearance="light"]) .card,
