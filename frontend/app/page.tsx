@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { WakeServices } from "@/components/wake-services";
 import { HeroVideo } from "@/features/landing/components/hero-video";
 import { SandIntro } from "@/features/landing/components/sand-intro";
+import { SandTitle } from "@/features/landing/components/sand-title";
 import { SmoothScroll } from "@/features/landing/components/smooth-scroll";
 import { Steps } from "@/features/landing/components/steps";
 import styles from "@/features/landing/landing.module.css";
@@ -19,6 +20,11 @@ const SHIELD = "/images/brand/shield.png";
 const POSTER = "/videos/farm-drone-poster.jpg";
 
 const NAV = ["what", "how", "results", "faq"] as const;
+
+/** Sand grains that trickle from the Scroll cue: start delay (s), sideways drift (px). */
+const CUE_GRAINS = [
+  [0, -3], [0.3, 4], [0.6, -1], [0.9, 5], [1.2, -5], [1.5, 2], [1.8, -2], [2.1, 3],
+] as const;
 
 /** The four questions a farmer brings, each with a photo and its place's colour from the app. */
 const QUESTIONS: {
@@ -224,6 +230,13 @@ export default async function Home() {
           <a href="#what" className={styles.scrollCue}>
             {t("hero.scroll")}
             <ChevronDown aria-hidden="true" />
+            {CUE_GRAINS.map(([delay, drift], i) => (
+              <i
+                key={i}
+                aria-hidden="true"
+                style={{ "--delay": `${delay}s`, "--drift": `${drift}px` } as CSSProperties}
+              />
+            ))}
           </a>
         </section>
 
@@ -233,12 +246,11 @@ export default async function Home() {
           id="what"
           aria-labelledby="what-title"
         >
-          <h2
+          <SandTitle
             id="what-title"
-            className={`${styles.h2} ${styles.center} ${styles.reveal}`}
-          >
-            {t("what.title")}
-          </h2>
+            className={`${styles.h2} ${styles.center}`}
+            text={t("what.title")}
+          />
           <ul className={styles.questions}>
             {QUESTIONS.map(({ key, photo, href }, i) => (
               <li key={key} className={styles.qCard} data-i={i + 1}>
@@ -315,12 +327,11 @@ export default async function Home() {
           className={`${styles.wrap} ${styles.section}`}
           aria-labelledby="screens-title"
         >
-          <h2
+          <SandTitle
             id="screens-title"
-            className={`${styles.h2} ${styles.center} ${styles.reveal}`}
-          >
-            {t("screens.title")}
-          </h2>
+            className={`${styles.h2} ${styles.center}`}
+            text={t("screens.title")}
+          />
           <div className={styles.screens}>
             <dl className={`${styles.stats} ${styles.rise}`}>
               {STATS.map(({ value, key }) => (
@@ -448,9 +459,7 @@ export default async function Home() {
         >
           <div className={styles.faqSplit}>
             <div>
-              <h2 id="faq-title" className={`${styles.h2} ${styles.reveal}`}>
-                {t("faq.title")}
-              </h2>
+              <SandTitle id="faq-title" className={styles.h2} text={t("faq.title")} />
               <div className={styles.faq}>
                 {FAQ.map((key) => (
                   <details key={key} className={styles.rise}>
@@ -487,12 +496,11 @@ export default async function Home() {
           style={{ backgroundImage: `url(${POSTER})` }}
           aria-labelledby="cta-title"
         >
-          <h2
+          <SandTitle
             id="cta-title"
-            className={`${styles.h2} ${styles.ctaTitle} ${styles.reveal}`}
-          >
-            {t("cta.title")}
-          </h2>
+            className={`${styles.h2} ${styles.ctaTitle}`}
+            text={t("cta.title")}
+          />
           <div className={`${styles.actions} ${styles.rise}`}>
             <Link href="/register" className={styles.btn}>
               {t("signUp")}

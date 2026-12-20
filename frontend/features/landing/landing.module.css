@@ -257,12 +257,19 @@
   mix-blend-mode: multiply;
 }
 
-/* The sun half sunk behind the treeline, its glow spread wide along the sky. */
+/* The sun half sunk behind the treeline, its glow spread wide along the sky.
+   --sun-y moves it lower as the page scrolls (see the scroll animations). */
+@property --sun-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 26%;
+}
+
 .sun {
   background:
-    radial-gradient(circle clamp(54px, 6vw, 96px) at 50% 26%, #fff7e0 0%, #ffe6a8 46%, #ffc472 62%, rgb(255 150 60 / 0.55) 76%, rgb(255 120 40 / 0) 100%),
-    radial-gradient(ellipse 34% 30% at 50% 26%, rgb(255 175 85 / 0.6) 0%, rgb(255 125 50 / 0.2) 55%, rgb(255 90 30 / 0) 100%),
-    radial-gradient(ellipse 90% 22% at 50% 26%, rgb(255 140 60 / 0.38) 0%, rgb(255 100 40 / 0) 100%);
+    radial-gradient(circle clamp(54px, 6vw, 96px) at 50% var(--sun-y), #fff7e0 0%, #ffe6a8 46%, #ffc472 62%, rgb(255 150 60 / 0.55) 76%, rgb(255 120 40 / 0) 100%),
+    radial-gradient(ellipse 34% 30% at 50% var(--sun-y), rgb(255 175 85 / 0.6) 0%, rgb(255 125 50 / 0.2) 55%, rgb(255 90 30 / 0) 100%),
+    radial-gradient(ellipse 90% 22% at 50% var(--sun-y), rgb(255 140 60 / 0.38) 0%, rgb(255 100 40 / 0) 100%);
   mix-blend-mode: screen;
   mask-image: linear-gradient(180deg, #000 0%, #000 24.6%, transparent 26.2%);
 }
@@ -369,14 +376,15 @@
 }
 
 /* A faint rule between sections, so the end of one never reads as the start of the next. */
+/* Between sections: a slim gold dune crest instead of a straight hairline. */
 .section + .section::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: -14px;
   left: 0;
   right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(238 242 230 / 0.1) 20%, rgb(238 242 230 / 0.1) 80%, transparent);
+  height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 36' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffc472' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23ffd59a' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23ffc472' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 30C80 30 120 14 190 12S260 28 300 22S380 4 450 8S540 28 600 28' fill='none' stroke='url(%23g)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 
@@ -1668,6 +1676,18 @@
   }
 }
 
+@keyframes sunSet {
+  to {
+    --sun-y: 35%;
+  }
+}
+
+@keyframes glareFade {
+  to {
+    opacity: 0.35;
+  }
+}
+
 @keyframes heroSink {
   to {
     translate: 0 22%;
@@ -1806,6 +1826,19 @@
       animation: heroSink linear both;
       animation-timeline: scroll(root);
       animation-range: 0 100vh;
+    }
+
+    /* The sun sets as the visitor scrolls down. */
+    .sun {
+      animation: sunSet linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80vh;
+    }
+
+    .glare {
+      animation: glareFade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80vh;
     }
 
     .rise {
@@ -2177,7 +2210,7 @@
 }
 
 :global(html[data-appearance="light"]) .section + .section::before {
-  background: linear-gradient(90deg, transparent, var(--lt-edge-strong) 20%, var(--lt-edge-strong) 80%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 36' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%239a6808' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%239a6808' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%239a6808' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M0 30C80 30 120 14 190 12S260 28 300 22S380 4 450 8S540 28 600 28' fill='none' stroke='url(%23g)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
 :global(html[data-appearance="light"]) .card,
@@ -2485,4 +2518,61 @@
 .themeToggle svg {
   width: 16px;
   height: 16px;
+}
+
+/* Grains of sand that trickle from the Scroll cue. */
+.scrollCue i {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ffd59a;
+  opacity: 0;
+  animation: cueGrain 2.4s cubic-bezier(0.5, 0, 1, 0.6) var(--delay) infinite;
+}
+
+@keyframes cueGrain {
+  5% {
+    opacity: 0.9;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 22px);
+  }
+}
+
+/* Section titles that settle out of gold sand (SandTitle). */
+.sandWord {
+  display: inline-block;
+  transition:
+    opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 1400ms ease;
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+[data-sand="armed"] .sandWord {
+  color: var(--sand-gold, #ffd59a);
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate(var(--x), var(--y));
+}
+
+:global(html[data-appearance="light"]) .root {
+  --sand-gold: #9a6808;
+}
+
+/* Over the photos the light look keeps the bright gold. */
+:global(html[data-appearance="light"]) .ctaBand {
+  --sand-gold: #ffd59a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollCue i {
+    display: none;
+  }
 }

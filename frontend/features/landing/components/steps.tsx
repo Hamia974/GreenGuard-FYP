@@ -20,6 +20,7 @@ import {
 } from "react";
 
 import styles from "../landing.module.css";
+import { SandTitle } from "./sand-title";
 
 type StepKey = "leaf" | "soil" | "weather" | "next";
 type Level = "high" | "medium" | "low";
@@ -228,7 +229,7 @@ export function Steps() {
           <i />
         </div>
         <div className={styles.orbitCore}>
-          <h2 id="how-title">{t("title")}</h2>
+          <SandTitle id="how-title" text={t("title")} />
         </div>
       </div>
 
