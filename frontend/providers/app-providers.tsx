@@ -1,6 +1,5 @@
 "use client";
 
-import { PageDust } from "@/components/layout/page-dust";
 import { ActiveFarmProvider } from "@/providers/active-farm-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { QueryProvider } from "@/providers/query-provider";
@@ -20,10 +19,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     >
       <QueryProvider>
         <AuthProvider>
-          <ActiveFarmProvider>
-            {children}
-            <PageDust />
-          </ActiveFarmProvider>
+          <ActiveFarmProvider>{children}</ActiveFarmProvider>
         </AuthProvider>
       </QueryProvider>
     </ThemeProvider>
