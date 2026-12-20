@@ -81,15 +81,16 @@ def start_farmer_check(user, farm_id: str) -> str:
     return recorder.run_id
 
 
-def start_in_background(*, dry_run: bool, farm_id: str | None = None) -> str:
-    """Start a run in a background thread (the admin's "Run now"); returns its run id."""
+def start_in_background(*, dry_run: bool, farm_id: str | None = None, trigger: str = "admin") -> str:
+    """Start a run in a background thread (the admin's "Run now", or the daily
+    schedule with trigger="schedule"); returns its run id."""
     recorder = RunRecorder(
-        dry_run=dry_run, model=settings.HEALTH_BUDDY_MODEL, trigger="admin", farm_id=farm_id
+        dry_run=dry_run, model=settings.HEALTH_BUDDY_MODEL, trigger=trigger, farm_id=farm_id
     )
 
     def target():
         try:
-            run_all(dry_run=dry_run, trigger="admin", farm_id=farm_id, recorder=recorder)
+            run_all(dry_run=dry_run, trigger=trigger, farm_id=farm_id, recorder=recorder)
         finally:
             close_old_connections()
 

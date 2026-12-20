@@ -4590,6 +4590,14 @@ Added December 2026. Details: `docs/HEALTH_BUDDY.md`. All endpoints need a signe
 | `GET /api/v1/admin/health-buddy/runs/{run_id}/` | Full event log of a run |
 | `PUT /api/v1/admin/users/{user_id}/role/` | Body `{"role": "Admin" | "Farmer"}`. An admin cannot remove their own admin role |
 
+## Daily schedule
+
+| Method and path | What it does |
+|---|---|
+| `POST /api/v1/health-buddy/scheduled-run/` | Starts the daily check of every farm (live, trigger `schedule`), `202 {run_id}`; `409` if a run is already going |
+
+Called by the 7:00 AM cron (Vercel Cron, `frontend/vercel.json`), not by people. No login: the request must carry the shared secret in the `X-Cron-Secret` header, equal to the backend's `HEALTH_BUDDY_CRON_SECRET`. Wrong or missing secret: `403`. While `HEALTH_BUDDY_CRON_SECRET` is empty the endpoint answers `404`.
+
 ---
 
 # 18. API Best Practices
@@ -5075,6 +5083,8 @@ GET /api/v1/health-buddy/summary/
 POST /api/v1/health-buddy/check/
 
 GET /api/v1/health-buddy/runs/{run_id}/
+
+POST /api/v1/health-buddy/scheduled-run/
 
 ---
 

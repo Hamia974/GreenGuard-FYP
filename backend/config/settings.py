@@ -546,6 +546,11 @@ LOGGING = {
 # the Groq SDK from GROQ_API_KEY in the environment (.env), never stored here.
 HEALTH_BUDDY_MODEL = os.environ.get("HEALTH_BUDDY_MODEL", "openai/gpt-oss-120b")
 
+# Shared secret for the daily 7:00 AM check started from outside (the Vercel
+# cron calls POST /api/v1/health-buddy/scheduled-run/ with it in the
+# X-Cron-Secret header). Empty turns that endpoint off. Never commit it.
+HEALTH_BUDDY_CRON_SECRET = os.environ.get("HEALTH_BUDDY_CRON_SECRET", "")
+
 # Web push (Health buddy alerts on farmers' phones). VAPID keys live in .env;
 # the private key is secret and is never sent to the frontend.
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")

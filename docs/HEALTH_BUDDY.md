@@ -66,6 +66,8 @@ python manage.py run_health_buddy --list-models                # models the Groq
 ```
 The weather service (port 8001) must be running. **Daily:** Windows Task Scheduler runs `backend/scripts/run_health_buddy_daily.bat`. It wakes the weather service in `WEATHER_MODULE_URL` (or starts the local one on port 8001 when that URL is local and down, logging it to `backend/logs/weather_service.log`), runs the agent with `--scheduled`, and appends to `backend/logs/health_buddy_schedule.log`. Commands to check or recreate the task are in `cheatsheet.md`.
 
+**Daily, hosted (Vercel + Render):** Vercel Cron calls the website's `/api/cron/health-buddy` route every day at 02:00 UTC (7:00 AM in Pakistan; on Vercel's free plan it can start any time in that hour). The route calls the backend's `POST /api/v1/health-buddy/scheduled-run/` with a shared secret, and the backend runs the check in the background. Setup: the same random secret as `CRON_SECRET` on Vercel and `HEALTH_BUDDY_CRON_SECRET` on Render, plus `GROQ_API_KEY` (and the VAPID keys for phone alerts) on Render. Turn off the Windows task once the hosted one works, so farms are not checked twice. Note: Render's free plan keeps run logs only until the server sleeps, so the admin monitor shows recent runs only.
+
 ## Limits and next steps
 - **Groq's free tier** limits tokens per minute; a full run over many farmers will be slow. Farm data (without names or addresses) is sent to Groq.
 - **Alerts are English only;** the modules' reason texts are English too (see `updations.md` rows 13 and 15).

@@ -1,11 +1,13 @@
 """Health buddy API: the admin monitor (list runs, follow one live, start one) and the
 farmer's own page (how their farms are, and "Check my farms now")."""
 
+import hmac
 from datetime import timedelta
 
+from django.conf import settings
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -47,6 +49,36 @@ class HealthBuddyRunListView(APIView):
         run_id = start_in_background(dry_run=dry_run, farm_id=farm_id)
         return Response(
             {"success": True, "message": "Health buddy run started.", "data": {"run_id": run_id}},
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+
+class HealthBuddyScheduledRunView(APIView):
+    """POST: start the daily check of every farm (the 7:00 AM schedule).
+
+    Called by a cron job (the Vercel cron), not by people: there is no login,
+    only the shared secret in the X-Cron-Secret header. Answers 404 while no
+    secret is configured, so the endpoint stays off by default.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        secret = settings.HEALTH_BUDDY_CRON_SECRET
+        if not secret:
+            return Response({"success": False, "message": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        given = request.headers.get("X-Cron-Secret", "")
+        if not hmac.compare_digest(given.encode(), secret.encode()):
+            return Response({"success": False, "message": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+        if runlog.running_run():
+            return Response(
+                {"success": False, "message": "A Health buddy run is already in progress."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        run_id = start_in_background(dry_run=False, trigger="schedule")
+        return Response(
+            {"success": True, "message": "Daily Health buddy check started.", "data": {"run_id": run_id}},
             status=status.HTTP_202_ACCEPTED,
         )
 
