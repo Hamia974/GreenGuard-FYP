@@ -191,6 +191,11 @@ DATABASES = {
         "DISABLE_SERVER_SIDE_CURSORS": env_bool(
             "DATABASE_DISABLE_SERVER_SIDE_CURSORS", DATABASE_PORT == "6543"
         ),
+        # Keep each worker's database connection open between requests
+        # instead of opening a new SSL connection to Supabase every time,
+        # and check it is still alive before reusing it. 0 turns this off.
+        "CONN_MAX_AGE": int(os.getenv("DATABASE_CONN_MAX_AGE", "60")),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 

@@ -1124,6 +1124,24 @@ Logout
 
 Session Ends
 
+## Wake Endpoint
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | /api/v1/wake/ | None | Wake the hosted services before the visitor needs them |
+
+The website calls this once when someone opens the landing page or a sign-in page. On the free hosting plan the backend and each AI module sleep when idle and take 30–60 seconds to wake; this request wakes the backend at once, and the backend sends each module's own `GET /health` a request in the background (results ignored) so they wake while the visitor reads or types. The modules are pinged at most once every 5 minutes per backend worker, however many visitors arrive. No cookies are read and nothing is stored.
+
+Success Response (200)
+
+```json
+{
+  "status": "awake"
+}
+```
+
+Unlike `GET /health/` (the host's liveness probe, which must never wake the modules), this endpoint is only called by the website.
+
 # 2. Farm APIs
 
 Farm APIs allow authenticated users to manage the farms they own.
