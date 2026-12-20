@@ -29,4 +29,6 @@ EXPOSE 8000
 
 # Migrations are run as a separate deploy step, not baked into the image
 # start command, so a container restart never silently re-runs them.
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+# --no-control-socket: gunicorn 25+ otherwise tries to create its control
+# socket under $HOME, which the "app" user does not have ("/nonexistent").
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--no-control-socket"]
