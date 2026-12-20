@@ -63,6 +63,8 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
   const tUnits = useTranslations("units");
   const risks = weatherRisks(report);
   const worst = risks[0];
+  // The sun over the farm sits lower, bigger and deeper gold the higher the heat risk.
+  const heat = risks.find((risk) => risk.key === "heat");
   const temperature = useCountUp(Math.round(report.weather.temperature));
   const action = worst && worst.status !== "healthy" ? RISK_ACTION[worst.key] : undefined;
 
@@ -86,6 +88,7 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
           label={t("mapLabel", { farm: farm.farmName })}
         />
         <div className={s.heroShade} aria-hidden="true" />
+        {heat && <span className={s.heroSun} data-heat={heat.level} aria-hidden="true" />}
         <span className={s.heroScan} aria-hidden="true" />
 
         <div className={s.today}>
