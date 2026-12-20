@@ -2409,7 +2409,7 @@
   }
 }
 
-/* A small "Scroll" cue at the foot of the hero. */
+/* A small "Scroll" cue at the foot of the hero, in the sand opening's gold. */
 .scrollCue {
   position: absolute;
   bottom: clamp(12px, 2.6vh, 26px);
@@ -2417,7 +2417,7 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  color: var(--ink-2);
+  color: #ffd59a;
   font: 500 0.7059rem/1 var(--mono);
   letter-spacing: 0.16em;
   text-decoration: none;
@@ -2433,7 +2433,7 @@
 
 .scrollCue:hover,
 .scrollCue:focus-visible {
-  color: var(--ink);
+  color: #ffe6b0;
 }
 
 .scrollCue svg {

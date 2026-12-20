@@ -9,6 +9,8 @@ const VIDEO_SRC = "/videos/farm-drone-1080.mp4";
 const VIDEO_SRC_SMALL = "/videos/farm-drone-720.mp4";
 const POSTER_SRC = "/videos/farm-drone-poster.jpg";
 const CROSSFADE_SECONDS = 0.9;
+/** The drone flight plays a little faster than filmed. */
+const PLAYBACK_RATE = 1.25;
 
 /** Fired once, when the hero video reaches its end for the first time. */
 export const HERO_VIDEO_END = "gg:hero-video-end";
@@ -56,6 +58,10 @@ export function HeroVideo() {
     let frame = 0;
     let timer: number | undefined;
     second.style.opacity = "0";
+    for (const video of [first, second]) {
+      video.defaultPlaybackRate = PLAYBACK_RATE;
+      video.playbackRate = PLAYBACK_RATE;
+    }
     void first.play().catch(() => {});
 
     const watch = () => {
