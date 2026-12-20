@@ -21,6 +21,8 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
 import { useFarms } from "@/features/farms/hooks";
 import { useActiveFarm } from "@/providers/active-farm-provider";
 import { useAuth } from "@/providers/auth-provider";
@@ -178,6 +180,7 @@ function PageHeader({ pathname, pageTitle }: { pathname: string; pageTitle: stri
         <span className={s.wide}>
           <LanguageSwitcher className="h-7" />
         </span>
+        <ThemeToggle className={buttonVariants({ variant: "ghost", size: "icon" })} />
         <NotificationBell />
         <AccountMenu />
       </div>

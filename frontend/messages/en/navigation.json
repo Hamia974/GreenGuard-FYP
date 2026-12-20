@@ -13,6 +13,8 @@
   "menu": "Menu",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
+  "toDark": "Switch to dark look",
+  "toLight": "Switch to light look",
   "notifications": "Notifications",
   "notificationsWithCount": "Notifications, {count} unread",
   "backToDashboard": "Back to Dashboard",

@@ -5,12 +5,12 @@ import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { WakeServices } from "@/components/wake-services";
 import { HeroVideo } from "@/features/landing/components/hero-video";
 import { SandIntro } from "@/features/landing/components/sand-intro";
 import { SmoothScroll } from "@/features/landing/components/smooth-scroll";
 import { Steps } from "@/features/landing/components/steps";
-import { ThemeToggle } from "@/features/landing/components/theme-toggle";
 import styles from "@/features/landing/landing.module.css";
 
 /** The product name reads the same in every language. */
@@ -186,7 +186,7 @@ export default async function Home() {
             ))}
           </div>
           <div className={styles.tools}>
-            <ThemeToggle toDark={t("nav.toDark")} toLight={t("nav.toLight")} />
+            <ThemeToggle className={styles.themeToggle} />
             <LanguageSwitcher />
             <Link href="/login" className={styles.login}>
               {t("logIn")}
