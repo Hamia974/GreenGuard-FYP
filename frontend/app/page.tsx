@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { WakeServices } from "@/components/wake-services";
 import { HeroVideo } from "@/features/landing/components/hero-video";
 import { SandIntro } from "@/features/landing/components/sand-intro";
 import { SmoothScroll } from "@/features/landing/components/smooth-scroll";
@@ -164,6 +165,7 @@ export default async function Home() {
     <div className={styles.root}>
       <SmoothScroll />
       <SandIntro />
+      <WakeServices />
       <header className={styles.navWrap}>
         <nav className={styles.nav} aria-label={t("nav.label")}>
           <Link

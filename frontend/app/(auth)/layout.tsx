@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { WakeServices } from "@/components/wake-services";
 import { getRedirectFromLocation } from "@/features/auth/lib/safe-redirect";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -19,5 +20,10 @@ export default function AuthRouteLayout({ children }: { children: React.ReactNod
     }
   }, [isLoading, isAuthenticated, router]);
 
-  return <>{children}</>;
+  return (
+    <>
+      <WakeServices />
+      {children}
+    </>
+  );
 }
