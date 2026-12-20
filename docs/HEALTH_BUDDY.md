@@ -64,7 +64,7 @@ python manage.py run_health_buddy                               # all farmers, s
 python manage.py run_health_buddy --show-data --farm <farm_id> # print what the agent sees (no AI call)
 python manage.py run_health_buddy --list-models                # models the Groq key can use
 ```
-The weather service (port 8001) must be running. **Daily:** Windows Task Scheduler runs `backend/scripts/run_health_buddy_daily.bat`. It starts the weather service if needed, runs the agent with `--scheduled`, and appends to `backend/logs/health_buddy_schedule.log`.
+The weather service (port 8001) must be running. **Daily:** Windows Task Scheduler runs `backend/scripts/run_health_buddy_daily.bat`. It wakes the weather service in `WEATHER_MODULE_URL` (or starts the local one on port 8001 when that URL is local and down, logging it to `backend/logs/weather_service.log`), runs the agent with `--scheduled`, and appends to `backend/logs/health_buddy_schedule.log`. Commands to check or recreate the task are in `cheatsheet.md`.
 
 ## Limits and next steps
 - **Groq's free tier** limits tokens per minute; a full run over many farmers will be slow. Farm data (without names or addresses) is sent to Groq.
