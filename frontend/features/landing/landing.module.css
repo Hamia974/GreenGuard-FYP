@@ -2283,3 +2283,112 @@
 :global(html[data-appearance="light"]) .faq details:last-child {
   border-color: var(--lt-edge-strong);
 }
+
+/* ---------- Opening: sand pours, piles into a dune, then the dark lifts ---------- */
+.sandIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  cursor: pointer;
+  animation: sandDone 0s linear 3.2s forwards;
+}
+
+.sandCurtain {
+  position: absolute;
+  inset: 0;
+  background: #030604;
+  animation: sandFade 800ms ease-in 2.3s forwards;
+}
+
+/* The stream lands on the dune's crest, 89% down the screen. */
+.sandStream {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 0;
+  background: linear-gradient(180deg, transparent, rgb(240 183 98 / 0.7) 35%, #ffe6a8);
+  transform: translateX(-50%);
+  animation:
+    sandPour 1.1s cubic-bezier(0.5, 0, 0.9, 0.6) 0.2s forwards,
+    sandFade 500ms ease 1.9s forwards;
+}
+
+.sandGrain {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ffe6a8;
+  opacity: 0;
+  animation: sandFall 1s cubic-bezier(0.5, 0, 1, 0.5) var(--delay) 2 forwards;
+}
+
+.sandMound {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 44%;
+  transform: scale(0.04, 0);
+  transform-origin: 50% 100%;
+  animation:
+    sandMound 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 1s forwards,
+    sandFade 800ms ease-in 2.3s forwards;
+}
+
+.sandMound svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes sandDone {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes sandFade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sandPour {
+  to {
+    height: 89%;
+  }
+}
+
+@keyframes sandFall {
+  from {
+    opacity: 1;
+    transform: translate(var(--drift), 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(var(--drift), 89vh);
+  }
+}
+
+@keyframes sandMound {
+  40% {
+    transform: scale(0.35, 0.5);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sandIntro {
+    display: none;
+  }
+}

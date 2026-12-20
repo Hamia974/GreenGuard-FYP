@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { HeroVideo } from "@/features/landing/components/hero-video";
+import { SandIntro } from "@/features/landing/components/sand-intro";
 import { SmoothScroll } from "@/features/landing/components/smooth-scroll";
 import { Steps } from "@/features/landing/components/steps";
 import styles from "@/features/landing/landing.module.css";
@@ -162,6 +163,7 @@ export default async function Home() {
   return (
     <div className={styles.root}>
       <SmoothScroll />
+      <SandIntro />
       <header className={styles.navWrap}>
         <nav className={styles.nav} aria-label={t("nav.label")}>
           <Link
