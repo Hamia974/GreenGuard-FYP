@@ -2453,3 +2453,36 @@
     animation: none;
   }
 }
+
+/* The moon / sun button in the bar: dark <-> light look. */
+.themeToggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--edge-2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.themeToggle:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.themeToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.themeToggle svg {
+  width: 16px;
+  height: 16px;
+}

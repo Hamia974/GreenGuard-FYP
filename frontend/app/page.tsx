@@ -10,6 +10,7 @@ import { HeroVideo } from "@/features/landing/components/hero-video";
 import { SandIntro } from "@/features/landing/components/sand-intro";
 import { SmoothScroll } from "@/features/landing/components/smooth-scroll";
 import { Steps } from "@/features/landing/components/steps";
+import { ThemeToggle } from "@/features/landing/components/theme-toggle";
 import styles from "@/features/landing/landing.module.css";
 
 /** The product name reads the same in every language. */
@@ -185,6 +186,7 @@ export default async function Home() {
             ))}
           </div>
           <div className={styles.tools}>
+            <ThemeToggle toDark={t("nav.toDark")} toLight={t("nav.toLight")} />
             <LanguageSwitcher />
             <Link href="/login" className={styles.login}>
               {t("logIn")}
