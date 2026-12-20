@@ -671,21 +671,21 @@
 .orbitRings circle,
 .orbitRings rect {
   fill: none;
-  stroke: rgb(238 242 230 / 0.28);
+  stroke: rgb(255 213 154 / 0.36);
   stroke-width: 1;
 }
 
 .orbitRings .ringFaint {
-  stroke: rgb(238 242 230 / 0.1);
+  stroke: rgb(255 213 154 / 0.14);
 }
 
 .orbitRings .ringDot {
-  fill: var(--ink);
+  fill: #ffd59a;
   stroke: none;
 }
 
 .orbitRings .ringDotSoft {
-  fill: rgb(238 242 230 / 0.3);
+  fill: rgb(255 196 114 / 0.4);
   stroke: none;
 }
 
@@ -716,8 +716,8 @@
   height: 12px;
   margin: -6px -6px 0 0;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 16px var(--accent);
+  background: #ffc472;
+  box-shadow: 0 0 16px #ffc472;
 }
 
 .orbitCore {
@@ -726,12 +726,12 @@
   width: 64%;
   aspect-ratio: 1;
   padding: 18px;
-  border: 1px solid rgb(184 233 134 / 0.3);
+  border: 1px solid rgb(255 196 114 / 0.34);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 35%, rgb(184 233 134 / 0.16), transparent 70%),
+    radial-gradient(circle at 50% 35%, rgb(255 196 114 / 0.15), transparent 70%),
     #0c160d;
-  box-shadow: 0 30px 80px -30px rgb(150 210 90 / 0.35);
+  box-shadow: 0 30px 80px -30px rgb(255 170 80 / 0.35);
   text-align: center;
 }
 
@@ -2236,23 +2236,39 @@
   box-shadow: var(--lt-shadow);
 }
 
-:global(html[data-appearance="light"]) .orbitRings rect,
 :global(html[data-appearance="light"]) .orbitCurve path {
   stroke: rgb(31 42 24 / 0.28);
 }
 
-:global(html[data-appearance="light"]) .orbitRings .ringFaint {
-  stroke: rgb(31 42 24 / 0.12);
+:global(html[data-appearance="light"]) .orbitRings circle,
+:global(html[data-appearance="light"]) .orbitRings rect {
+  stroke: rgb(154 104 8 / 0.5);
 }
 
-:global(html[data-appearance="light"]) .orbitRings .ringDotSoft,
+:global(html[data-appearance="light"]) .orbitRings .ringFaint {
+  stroke: rgb(154 104 8 / 0.2);
+}
+
+:global(html[data-appearance="light"]) .orbitRings .ringDot {
+  fill: #9a6808;
+}
+
+:global(html[data-appearance="light"]) .orbitRings .ringDotSoft {
+  fill: rgb(154 104 8 / 0.4);
+}
+
 :global(html[data-appearance="light"]) .orbitCurve circle {
   fill: rgb(31 42 24 / 0.35);
 }
 
+:global(html[data-appearance="light"]) .orbitArm i {
+  background: #c98a12;
+  box-shadow: 0 0 14px rgb(201 138 18 / 0.7);
+}
+
 :global(html[data-appearance="light"]) .orbitCore {
-  border-color: color-mix(in srgb, var(--lt-accent) 30%, transparent);
-  background: radial-gradient(circle at 50% 35%, var(--lt-icon-bg), var(--lt-card) 70%);
+  border-color: rgb(154 104 8 / 0.3);
+  background: radial-gradient(circle at 50% 35%, #f1e2bd, var(--lt-card) 70%);
   box-shadow: var(--lt-shadow);
 }
 
