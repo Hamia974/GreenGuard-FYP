@@ -109,7 +109,49 @@ Save, then restart the backend (Ctrl+C in Window 1, run it again).
 
 ## 4. Health buddy 7:00 AM daily check
 
-Windows Task Scheduler runs `backend\scripts\run_health_buddy_daily.bat` every day at 7:00 AM. It wakes the weather service, checks every farm, and sends alerts. It only runs when the laptop is **on and you are logged in**. If the laptop was off at 7:00, it runs as soon as you log in.
+### On Vercel + Render (use this one)
+
+Every day at 7:00 AM (Pakistan time) Vercel calls the website's `/api/cron/health-buddy`, which asks the backend on Render to check every farm. On Vercel's free plan it can start any time between 7:00 and 7:59. It works with the laptop off.
+
+**One-time setup:**
+
+1. Make a random secret (copy what it prints, keep it private):
+
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+2. **Render** → backend service → **Environment** → add:
+   - `HEALTH_BUDDY_CRON_SECRET` = the secret
+   - `GROQ_API_KEY` = same value as in `backend\.env` (if not there yet)
+   - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` = same as in `backend\.env` (for phone alerts; if not there yet)
+
+   Save, and wait for Render to redeploy.
+3. **Vercel** → project → **Settings → Environment Variables** → add `CRON_SECRET` = the same secret (Production). Then **Deployments → Redeploy** the latest one.
+4. Check: Vercel → project → **Settings → Cron Jobs** should list `/api/cron/health-buddy` at `0 2 * * *` (02:00 UTC = 7:00 AM Pakistan). Its **Run** button starts a check now (sends real alerts).
+5. Once it works, turn off the laptop task so farms aren't checked twice:
+
+   ```powershell
+   schtasks /change /tn "GreenGuard Health Buddy" /disable
+   ```
+
+**Start the hosted check by hand** (sends real alerts; put your secret in place of `SECRET`):
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "https://greenguard-api-zch1.onrender.com/api/v1/health-buddy/scheduled-run/" -Headers @{ "X-Cron-Secret" = "SECRET" } -TimeoutSec 90
+```
+
+The run shows on the admin's **Health buddy** page. Render's free plan forgets old runs when the server sleeps, so that page only shows recent ones. The alerts themselves are saved for good.
+
+### On the laptop (backup)
+
+Windows Task Scheduler runs `backend\scripts\run_health_buddy_daily.bat` every day at 7:00 AM. It only runs when the laptop is **on and you are logged in**; if the laptop was off at 7:00, it runs as soon as you log in. A black window opens while it runs: **don't close it**, or the check stops.
+
+**Turn it back on** (if you turned it off above):
+
+```powershell
+schtasks /change /tn "GreenGuard Health Buddy" /enable
+```
 
 **See when it runs next and if the last run worked** (`Last Result: 0` means it worked):
 
@@ -143,7 +185,7 @@ $env:PYTHONUTF8 = 1
 Get-Content D:\Python\nnn\GreenGuard-FYP\backend\logs\health_buddy_schedule.log -Tail 30
 ```
 
-Every run also shows on the admin's **Health buddy** page. Farmers can also press **Check now** on their own Health buddy page (once every 10 minutes).
+Farmers can also press **Check now** on their own Health buddy page (once every 10 minutes).
 
 ---
 
