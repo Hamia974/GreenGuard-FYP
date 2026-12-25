@@ -1,4 +1,0 @@
-
-tests/test_model_behaviour.py::test_reported_metrics_come_from_a_leak_free_split PASSED [100%]
-
-======================== 1 passed in 195.04s (0:03:15) ========================

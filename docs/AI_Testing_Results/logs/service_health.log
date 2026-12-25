@@ -1,5 +1,0 @@
-2026-12-25T17:56:27Z https://gg-module1.onrender.com/health -> {"status":"ok","model_version":"efficientnet_b0-1.0","num_classes":38} HTTP 200 12.758198s
-2026-12-25T17:57:03Z https://greenguardai-gba4.onrender.com/health -> {"status":"ok","service":"soil-nutrient-module"} HTTP 200 35.716737s
-2026-12-25T17:57:05Z https://greenguard-weather.onrender.com/health -> HTTP 502 (Render "waking up" page; HTML body omitted)
-2026-12-25T17:57:36Z https://greenguard-weather.onrender.com/health (retry 1) -> HTTP 502 (Render "waking up" page; HTML body omitted)
-2026-12-25T17:58:29Z https://greenguard-weather.onrender.com/health (retry 2) -> {"status":"ok","service":"weather-risk-module"} HTTP 200 32.435140s
