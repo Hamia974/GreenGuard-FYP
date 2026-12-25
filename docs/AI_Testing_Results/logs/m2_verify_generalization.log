@@ -1,0 +1,76 @@
+
+==============================================================================
+1. HELD-OUT TEST SET  (the model never trained on these rows)
+==============================================================================
+nutrient     test rows  accuracy  precision  recall  macro-F1  high-risk recall
+nitrogen          7500     62.5%      0.619   0.620     0.618             65.3%
+phosphorus        7500     63.4%      0.627   0.623     0.624             61.4%
+potassium         7500     65.8%      0.659   0.654     0.656             66.5%
+magnesium         7501     54.0%      0.525   0.531     0.524             54.8%
+zinc              7500     64.6%      0.641   0.657     0.646             71.5%
+boron             7500     56.1%      0.554   0.563     0.556             63.8%
+
+precision / recall / F1 are macro averages over the three risk levels.
+high-risk recall = of the rows that truly were HIGH risk, how many the model caught.
+
+==============================================================================
+2. LEAKAGE GUARD  (no test row's answer-combination may appear in training)
+==============================================================================
+nutrient      test rows  seen in training
+nitrogen           7500                 0
+phosphorus         7500                 0
+potassium          7500                 0
+magnesium          7501                 0
+zinc               7500                 0
+boron              7500                 0
+
+PASS: every held-out score above is measured on answer-combinations the model has never been shown.
+
+==============================================================================
+3. MEASUREMENT-NOISE ROBUSTNESS  (weather API jitter on held-out rows)
+==============================================================================
+noise: temperature ±1°C, humidity ±3%, rainfall ±2mm (1 standard deviation)
+nutrient       predictions flipped
+nitrogen                      2.4%
+phosphorus                    2.2%
+potassium                     2.1%
+magnesium                     4.7%
+zinc                          5.3%
+boron                         4.3%
+
+Low flip rates mean a slightly-off weather reading won't change the diagnosis.
+
+==============================================================================
+4. TEXTBOOK DEFICIENCY PRESENTATIONS  (hand-written, not from the dataset)
+==============================================================================
+  [AGREE   ] N: older-leaf yellowing + stunting, sandy, unfertilised
+             -> nitrogen: HIGH (87%)  typicality: typical
+  [AGREE   ] N: older-leaf yellowing, urea 3+ months ago, over-watered (leaching)
+             -> nitrogen: HIGH (45%)  typicality: typical
+  [AGREE   ] P: purple tint + stunting + poor flowering
+             -> phosphorus: MEDIUM (44%)  typicality: typical
+  [DISAGREE] P: purple tint in cool weather (cold slows P uptake)
+             -> phosphorus: LOW (49%)  typicality: typical
+  [AGREE   ] K: scorched leaf margins + weak stems
+             -> potassium: MEDIUM (55%)  typicality: typical
+  [DISAGREE] K: scorched margins on sandy soil
+             -> potassium: LOW (47%)  typicality: typical
+  [AGREE   ] Mg: interveinal chlorosis on older leaves
+             -> magnesium: MEDIUM (39%)  typicality: typical
+  [AGREE   ] Mg: interveinal chlorosis, sandy soil, long since fertilised
+             -> magnesium: HIGH (68%)  typicality: typical
+  [AGREE   ] Zn: young-leaf interveinal chlorosis + small bunched leaves
+             -> zinc: HIGH (39%)  typicality: typical
+  [AGREE   ] Zn: same, on salt-affected soil
+             -> zinc: HIGH (96%)  typicality: typical
+  [AGREE   ] B: brittle curled leaves + poor fruit set
+             -> boron: MEDIUM (41%)  typicality: typical
+  [AGREE   ] B: brittle leaves, sandy soil, under-watered
+             -> boron: HIGH (55%)  typicality: typical
+  [AGREE   ] Control: healthy, just fertilised, no symptoms -> all six low: True
+
+Textbook agreement: 10/12 deficiency cases flagged at medium or high, control passed.
+Caveat: the dataset's symptom rules were built from this same agronomy knowledge, so
+agreement confirms the model learned the RIGHT relationships -- it is not an
+independent measurement of real-world accuracy.
+verify exit=0

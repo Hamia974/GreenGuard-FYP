@@ -1,0 +1,18 @@
+Aggregate counts from the database backup of 19 Dec 2026 (no personal data).
+
+prediction fields ['user', 'farm', 'module2_analysis', 'uploaded_image', 'final_diagnosis', 'confidence_score', 'prediction_report', 'recommendation_summary', 'prediction_status', 'created_at', 'updated_at']
+n predictions 62 dates 2026-08-30 2026-12-12
+module1 status {'uncertain': 27, 'ok': 29, None: 6}
+crop_source {'user': 28, 'model': 28, None: 6}
+mock model_version 6
+warnings {}
+top crop {'tomato': 14, 'potato': 3, 'cotton': 7, 'wheat': 11, 'rice': 8, 'sugarcane': 9, None: 6, 'maize': 4}
+crop disagreement (detected_crop != chosen crop, status any) 10
+inference_ms n 56 median 237.1 p90 383.6 max 696.9
+confidence ok n 29 median 0.892 min 0.3653
+predicted classes {'wheat_septoria': 6, 'sugarcane_rust': 7, 'rice_sheath_blight': 5, 'rice_healthy': 2, 'cotton_bacterial_blight': 1, 'sugarcane_red_rot': 1, 'maize_common_rust': 2, 'wheat_healthy': 2, 'maize_northern_leaf_blight': 2, 'sugarcane_mosaic': 1}
+module3 with forecast 60
+module3 risks {('fungal_disease_risk', 'Moderate'): 37, ('heat_stress_risk', 'Low'): 60, ('drought_risk', 'High'): 58, ('fungal_disease_risk', 'Low'): 23, ('drought_risk', 'Moderate'): 2}
+module2 fields ['farm', 'crop_supported', 'request_payload', 'response_payload', 'created_at']
+module2 n 44 supported {True: 43, False: 1} label {'moderate': 34, 'poor': 4, 'good': 5, None: 1} typicality {None: 2, 'typical': 42} versions {None: 2, 'module2a-v5': 42} nutrient levels {'high': 23, 'medium': 125, 'low': 110}
+diseasecheck n 23 fields ['farm', 'crop_requested', 'status_result', 'response_payload', 'created_at']
