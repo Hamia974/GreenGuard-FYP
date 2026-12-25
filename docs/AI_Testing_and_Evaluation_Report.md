@@ -9,7 +9,7 @@ This report covers how Green Guard's AI parts were tested and evaluated:
 - Module 3: Weather and Environmental Risk
 - The Health Buddy agent
 
-It is separate from the general software testing report (574 automated tests). Every number here comes from a file in the project, a script that was run on 25 December 2026, or a saved log. When a result does not exist, the report says **Not Available** or **Not Evaluated**. No model was retrained or changed for this report.
+It is separate from the general software testing report (574 automated tests). Every number here comes from a file in the project, a script that was run on 25 December 2026, a saved log, or the team's research paper. Numbers taken only from the paper are marked **(paper)**; section 2.4 lists which of them could be checked against project files. When a result does not exist, the report says **Not Available** or **Not Evaluated**. No model was retrained or changed for this report.
 
 Supporting files are in [`AI_Testing_Results/`](AI_Testing_Results/), and every test case is listed in [`AI_Test_Cases.md`](AI_Test_Cases.md).
 
@@ -37,7 +37,7 @@ Supporting files are in [`AI_Testing_Results/`](AI_Testing_Results/), and every 
 
 | AI component | What it is | Main result | Main limitation |
 |---|---|---|---|
-| Plant Disease Detection | EfficientNet-B0 image classifier, 38 diseases on 7 crops | On 508 web photos with the crop given, the right disease is in the top-3 list for **84%** of photos and is the confident first answer for **64%** (AI team's evaluation) | Training dataset, confusion matrix, precision/recall/F1 and training graphs are **Not Available** in the project files. Rice is barely better than chance. |
+| Plant Disease Detection | EfficientNet-B0 image classifier, 38 diseases on 7 crops | **97.1%** top-1 on the held-out split of its training data (paper). On 508 independent web photos with the crop given: right disease first **58.1%**, in the top-3 list **84.1%**, macro F1 **0.531** (re-computed from the AI team's per-photo results) | Accuracy drops sharply on photos from new sources. Rice and wheat are barely better than chance. Training data and training graphs are not in the project files. No healthy leaves in the web test set. |
 | Soil and Nutrient Analysis | 6 XGBoost classifiers (one per nutrient) plus a rule engine | Test accuracy **54.0–65.8%** and macro F1 **0.524–0.656** per nutrient, against 33% for a random guess. Confidence is well calibrated (ECE 0.012–0.023). | Trained and tested on **synthetic** (rule-generated) data, not on real farm data. |
 | Weather and Environmental Risk | Live weather from Open-Meteo, a rule engine for risk, and an LSTM for tomorrow's weather | LSTM next-day error (MAE): temperature **1.40 °C**, humidity **5.25%**, rainfall **2.31 mm**. It beats the "same as today" baseline on humidity and rain but **not on temperature**. | Risk rules are not validated by an agronomist. The forecast misses extreme days (sudden heat, heavy rain). |
 | Health Buddy agent | Groq `openai/gpt-oss-120b` with 6 tools; checks farms daily and sends alerts | In 31 real runs (283 tool calls): every tool call had valid JSON arguments, the required tool order was followed in 40 of 40 checks, and every alert used an allowed next step | It is not a chat assistant, so chat-type tests (questions, follow-ups) **do not apply**. Farmers with many farms hit the 12-step limit. |
@@ -61,6 +61,9 @@ Supporting files are in [`AI_Testing_Results/`](AI_Testing_Results/), and every 
 | Evidence | Source | Produced by | Date |
 |---|---|---|---|
 | Module 1 contract and evaluation summary | `ai/API_CONTRACT.md` | AI team | Sept–Nov 2026 |
+| Module 1 per-photo test results and evaluation report | AI team repository `Minahil501/gg-module1`: `test_results/` (528 photos, 6 settings), `docs/EVALUATION_REPORT.pdf`, `model/config.json` | AI team | 26 Sept 2026 |
+| Module 1 re-scoring (precision, recall, F1, confusion matrices) | `AI_Testing_Results/data/m1_results.json` | **New for this report**: per-photo results scored again (`scripts/m1_eval.py`) | 26 Dec 2026 |
+| Research paper | *A multi-module AI approach to plant health assessment for smallholder farms in Pakistan* (preprint submitted to *Agriculture Communications*, 18 Dec 2026) | Project team and co-authors | Dec 2026 |
 | Module 1 manual photo checks | `screenshots/leaf-results/results.md` and the photos next to it | Project team, using the live app | 4–29 Nov 2026 |
 | Module 2 model card, model comparison | `ai/Stress_Module/models/module2a_model_card.json`, `model_comparison.csv` | AI team | Sept 2026 |
 | Module 2 training notebook, data and scripts | AI team repository `Minahil501/GreenGuardAI` (`Stress_Module/`) | AI team | Sept 2026 |
@@ -82,6 +85,31 @@ Supporting files are in [`AI_Testing_Results/`](AI_Testing_Results/), and every 
 - The shared (Supabase) database was not written to. Backend tests ran on a temporary local database, and the final run also used local file storage (section 8.1).
 - Names of farmers and farms are removed from all evidence in this report.
 - API keys and passwords are not shown anywhere.
+
+### 2.4 Figures from the team's paper, and how they were checked
+
+The paper adds information that is not in the project files, mainly how the disease model was trained and its held-out test results. Each figure taken from it was compared with the project files where possible.
+
+| Paper says | Project files say | Used in this report |
+|---|---|---|
+| Module 1 dataset, cleaning, split, training settings and held-out results (97.1% top-1, macro F1 0.972) | Nothing to compare: training code, data and held-out predictions are not in any repository | Used, marked **(paper)**; not checked |
+| Module 1 model comparison (EfficientNet-B0, ConvNeXt-Tiny, YOLO11s-cls) | Nothing to compare | Used, marked **(paper)**; not checked |
+| Healthy-versus-diseased test on 600 photos (82% correct) | Nothing to compare | Used, marked **(paper)**; not checked |
+| Web-photo test: top-1 58%, top-3 84%, 56% of uncertain answers still right in the top 3, crop guess wrong on 38% | Per-photo files give 58.1%, 84.1%, 56.2% and 38.4% | **Agrees.** Re-computed values used |
+| Web-photo test has **528** photos | 528 photos in the files, but 20 are of two wheat classes the service never reports; the AI team's figures use the other **508** | 508 used; difference explained in 3.4 |
+| Top-3 accuracy, tomato **85%** | 79.5% (`stats.json`, per-photo files, evaluation report) | **Disagrees.** 79.5% used |
+| Potato top-1 **92%** | 77.1% (same files) | **Disagrees.** 77.1% used |
+| "Uncertain" below confidence **0.45** | `model/config.json`: **0.35** when the crop is given, 0.70 without | **Disagrees.** The live setting (0.35) is used |
+| Module 2 nutrient models: cross-validated macro F1 **0.800–0.875** (five nutrients) | Model card of the shipped `module2a-v5` models: cross-validated **0.523–0.665**; test set **0.524–0.656**, re-computed exactly in 4.5. The standard deviations in the paper (0.002–0.003, Mg < 0.001) equal the model card's. No 0.80–0.875 values exist in any project file or its history | **Disagrees.** Measured values used. The paper's figures may come from an earlier model or dataset version; this should be checked with the AI team before submission |
+| Module 2: ECE 0.012–0.023, 10 of 12 textbook cases, 12 behaviour checks pass, 2–5% of predictions change under weather noise | Same values | **Agrees** |
+| Module 2B thresholds reviewed by a biotechnology co-author and a farmer | Agronomy review notes GG-M2-AR-01 and GG-M2-AR-02 are referenced in the model documentation | Used (section 4.14) |
+| Module 3 persistence error: temperature **1.14 °C**, rainfall **1.80 mm**; LSTM worse than persistence on rainfall | `eval_report.json` and the re-run: persistence **1.24 °C** and **2.64 mm**; LSTM **better** than persistence on rainfall (2.31 mm) | **Disagrees.** Measured values used |
+| Module 3 training data 1 Aug 2024 – 1 Aug 2026 | `train_lstm.py`: 25 Aug 2024 – 25 Aug 2026 | **Disagrees** (dates only). Script dates used |
+| Module 3 LSTM trained without a fixed seed | `train_lstm.py` sets no seed | **Agrees** |
+| Health Buddy: 27 runs (22 farmer, 3 admin, 1 command line, 1 scheduled), 1 error | Run logs before 18 Dec: the same 27 runs, 1 error. Dry runs: paper 4, logs 5 | **Agrees** (except 1 dry run) |
+| Health Buddy: 12 alerts to 11 farm accounts on 4–6 Dec, all confirmed by the farmers | Run logs: 11 live alerts to 10 farms on 4–6 Dec. Farmer confirmation is not recorded in any project file | Log count used; the confirmation is reported as **(paper)** |
+
+**Action before submission:** the paper and this report should not disagree. The Module 2 macro F1, the Module 3 persistence values, the Module 1 threshold and the tomato and potato figures in the paper should be corrected, or the reason for the difference stated.
 
 ---
 
@@ -110,59 +138,145 @@ Supporting files are in [`AI_Testing_Results/`](AI_Testing_Results/), and every 
 | Rice | 6 | | Potato | 3 |
 | Sugarcane | 5 | | **Total** | **38** |
 
-### 3.2 Dataset, split and preprocessing
+### 3.2 Dataset, cleaning and split (paper)
 
-| Item | Status |
+The training code and images are not in any project repository. Everything in this subsection comes from the team's paper and **could not be checked** against project files.
+
+| Item | Value (paper) |
 |---|---|
-| Dataset name and source | **Not Available.** The training code and data belong to the AI team and are not in either project repository. |
-| Total dataset size | **Not Available** |
-| Training / validation / test split | **Not Available** |
-| Training augmentation | **Not Available** |
-| Preprocessing at prediction time (from the contract) | EXIF rotation applied · transparency flattened onto white · 16-bit and float images rescaled · first frame of animated images used · photo-quality checks for blur, low light and over-exposure |
-| Independent test set | 508 photos collected from the web, with the crop supplied (AI team). Raw per-photo results are in the AI team's `test_results/` folder, which is **not** in this repository. |
+| Sources | 8 public datasets: two wheat sets (Mendeley *Disease Dataset of Wheat*; CerealConv), rice (Kaggle *Rice Disease Dataset*), cotton (SAR-CLD-2024), maize (Kaggle *Corn or Maize Leaf Disease*), sugarcane (Mendeley *Sugarcane Leaf Disease*), tomato (Kaggle *Tomato Leaf Disease Detection*), potato (PlantVillage subset) |
+| Raw size | 260,165 images in 282 class folders |
+| After class mapping | 48,013 images in 40 classes. Disease names from different sources merged (e.g. leaf rust and brown rust); classes not visible on leaves and non-disease classes (e.g. herbicide injury) removed; images smaller than 100 px on a side removed |
+| Duplicate removal | Perceptual hash of each image and its 6 rotations and flips, Hamming distance ≤ 6 bits. 13,624 duplicates removed; all 922 images in groups with conflicting labels discarded |
+| Class cap | At most 1,500 images per class, field photos preferred over plain-background photos: **28,105 images** |
+| Split | By class, 70 / 15 / 15, seed 42: **19,673 training / 4,216 validation / 4,216 test**. The same split was used for every model |
+| Class balance | Classes with fewer than 300 training images oversampled to 300 (training split only) |
+| Augmentation (training only) | Random resized crop (scale 0.5–1.0), horizontal and vertical flips, rotation up to 20°, colour jitter, random erasing |
 
-### 3.3 Evaluation results (AI team, 508 web photos, crop supplied)
+### 3.3 Training and held-out test results (paper)
 
-| What the app shows the farmer | How often the right disease is shown |
+| Setting | Value (paper) |
+|---|---|
+| Initial weights | ImageNet-1k (`efficientnet_b0.ra_in1k`); classifier replaced by a 40-way layer |
+| Trainable parameters | 4.06 M (all layers fine-tuned) |
+| Input | 256 × 256 px, RGB. At prediction time: shorter side to 256, centre crop 256, ImageNet mean and standard deviation (matches `model/config.json`) |
+| Optimiser schedule | Learning rate 5 × 10⁻⁴, 1-epoch linear warm-up, then cosine decay |
+| Loss | Cross-entropy with label smoothing 0.1 |
+| Batch size, epochs | 64; 25 epochs maximum, early stopping (paper: "25 (maximum) / 7 (early stopping)") |
+| Regularisation | Dropout 0.2, weight decay, label smoothing, random erasing |
+| Precision, hardware | Mixed precision (FP16), NVIDIA Tesla T4 |
+| Checkpoint kept | Highest validation macro F1 (not the last epoch) |
+| Export check | ONNX (opset 17). On 64 test images the ONNX and PyTorch models predicted the same class every time; largest probability difference 0.0019 |
+| Speed | About 12.7 ms per image and 46 ms per complete request on two CPU threads |
+| Training and validation graphs | **Not Available** (not in the paper or the project files) |
+
+**Held-out test split** (4,216 images, all 40 classes, crop **not** supplied):
+
+| Crop | Classes | Test images | Top-1 accuracy, % (95% CI) | Mean class F1 | Lowest class F1 |
+|---|---:|---:|---|---:|---|
+| Cotton | 4 | 223 | 99.1 (96.8–99.8) | 0.987 | 0.974 (bacterial blight) |
+| Wheat | 9 | 411 | 98.5 (96.9–99.3) | 0.979 | 0.917 (powdery mildew) |
+| Sugarcane | 5 | 344 | 97.7 (95.5–98.8) | 0.977 | 0.967 (red rot) |
+| Rice | 6 | 550 | 97.5 (95.8–98.5) | 0.975 | 0.957 (leaf blast) |
+| Maize | 4 | 635 | 97.0 (95.4–98.1) | 0.961 | 0.906 (grey leaf spot) |
+| Tomato | 9 | 1,703 | 96.4 (95.4–97.2) | 0.959 | 0.902 (mosaic virus) |
+| Potato | 3 | 350 | 96.0 (93.4–97.6) | 0.974 | 0.958 (early blight) |
+| **All** | **40** | **4,216** | **97.1 (96.5–97.5)** | **0.972** (macro F1) | |
+
+- 124 test images were wrong. 51 of these fall in ten pairs of similar classes, for example tomato bacterial spot → Septoria leaf spot (11) and maize grey leaf spot → northern leaf blight (9). Three of the pairs cross between tomato and potato blights; these cannot happen in the app, because the farmer picks the crop.
+- The confusion matrix and per-image results for this split are **Not Available** in the project files.
+- **Caution:** this split comes from the same public collections as the training images. Section 3.4 shows that accuracy on photos from other sources is much lower.
+
+### 3.4 Results on independent web photos (re-computed for this report)
+
+The AI team tested the model on photos downloaded from the web, from sources outside the training data. Their per-photo results are public in the `gg-module1` repository (`test_results/`). For this report they were scored again with `scripts/m1_eval.py`.
+
+| Item | Value |
+|---|---|
+| Photos in the file | 528 (33 disease classes, **no healthy leaves**), true class taken from folder and file name |
+| Photos scored | **508**. The other 20 are wheat black point and wheat Fusarium foot rot, which the service never reports (not visible on a leaf), so they can never be right |
+| Settings | Crop supplied for every photo, threshold 0.35, two wheat classes switched off: the live configuration (`t035_crop_suppressed.csv`). The file named `t035_crop_DEPLOYED.csv` was saved before the wheat classes were switched off |
+| Scored answer | The first item of the top-3 list, so `uncertain` answers are scored too |
+
+**Overall:**
+
+| Measure | Result | Random guessing |
+|---|---:|---:|
+| First answer correct (top-1) | **58.1%** | 20% |
+| Right disease in the top 2 | 74.6% | |
+| Right disease in the top 3 | **84.1%** | |
+| Marked `uncertain` | 12.6% (64 photos) | |
+| Macro precision / recall / **F1** | 0.595 / 0.547 / **0.531** | |
+| Weighted precision / recall / F1 | 0.656 / 0.581 / 0.573 | |
+| Diseased photos whose first answer was "healthy" | 26 (5.1%) | |
+| Model's own crop guess wrong (crop not used) | 38.4% | |
+
+These match the AI team's own summary (58% / 75% / 84%, `stats.json`) exactly.
+
+**What the farmer sees, by display choice:**
+
+| What the app shows | Right disease shown |
 |---|---:|
-| Only the first answer, and only when `status = ok` | **64%** |
-| The top-3 list, only when `status = ok` | 77% |
-| The top-3 list, always (what Green Guard does) | **84%** |
+| Only the first answer, only when `status = ok` | **64.4%** of answered photos (56.3% of all photos) |
+| The top-3 list, only when `status = ok` | 77.0% |
+| The top-3 list, always (what Green Guard does) | **84.1%** |
+| Among `uncertain` answers: right disease still in the top 3 | 56.2% |
 
-Other reported figures:
+**By crop:**
 
-- The model says `uncertain` for about **13%** of photos. In **56%** of those, the right disease is still in the top-3 list.
-- Top-1 accuracy: rice **34%**, potato **77%**. Other crops were not reported separately.
-- The model's own guess of the crop disagreed with the farmer's choice on **38%** of test photos. Because of this, the crop-mismatch check was switched off (see 6.3).
+| Crop | Photos | Classes | Top-1 | Top-3 | Top-3 by chance | Uncertain |
+|---|---:|---:|---:|---:|---:|---:|
+| Potato | 48 | 3 | 77.1% | 100% | 100% | 0 |
+| Cotton | 75 | 4 | 73.3% | 93.3% | 75% | 6 |
+| Maize | 74 | 4 | 73.0% | 95.9% | 75% | 0 |
+| Sugarcane | 98 | 5 | 61.2% | 91.8% | 60% | 12 |
+| Tomato | 88 | 9 | 47.7% | 79.5% | 33% | 11 |
+| Wheat | 60 | 7 | 41.7% | 63.3% | 43% | 22 |
+| Rice | 65 | 6 | 33.8% | 61.5% | 50% | 13 |
 
-**Top-3 accuracy per crop:**
-
-| Crop | Classes | Top-3 accuracy | By chance alone | Useful? |
-|---|---:|---:|---:|---|
-| Maize | 4 | 96% | 75% | Some value |
-| Cotton | 4 | 93% | 75% | Some value |
-| Sugarcane | 5 | 92% | 60% | Yes |
-| Tomato | 9 | 80% | 33% | Yes |
-| Wheat | 7 | 63% | 43% | Some value |
-| Rice | 6 | 62% | 50% | **Barely better than chance** |
-| Potato | 3 | 100% | 100% | No (the list always holds all 3 classes) |
+- Potato's 100% top-3 is arithmetic: there are only 3 potato classes. Its useful measure is top-1 (77.1%).
+- Rice and wheat are barely above chance on the top-3 list. The AI team's own verdict: "do not ship" for both until retrained.
 
 ![Module 1 top-3 accuracy by crop](AI_Testing_Results/figures/m1_top3_by_crop.png)
 
 ![Module 1 display strategy](AI_Testing_Results/figures/m1_display_strategy.png)
 
-| Metric | Status |
+**Confusion matrices and class-wise results** (rows: actual disease; columns: first answer within the chosen crop):
+
+![Module 1 confusion matrices](AI_Testing_Results/figures/m1_confusion_matrices.png)
+
+![Module 1 F1 per class](AI_Testing_Results/figures/m1_per_class_f1.png)
+
+- Best classes (F1): maize common rust 0.92, tomato leaf mold 0.89, tomato yellow leaf curl virus 0.87, cotton leaf redding 0.87.
+- Worst classes: tomato target spot and wheat leaf blight (F1 **0.00**: never right), tomato bacterial spot 0.19, rice bacterial blight 0.21 (recall 0.12: almost always called sheath blight).
+- Full per-class precision, recall and F1: `AI_Testing_Results/data/m1_results.json`.
+
+**Confidence threshold** (AI team, `stats.json`; raw model, crop supplied):
+
+| Threshold | Photos answered | First answer right | Top-3 has it | Wrong first answers |
+|---|---:|---:|---:|---:|
+| 0.00 | 100% | 58% | 84% | 213 |
+| 0.25 | 97% | 59% | 85% | 201 |
+| **0.35 (live)** | **87%** | **64%** | **88%** | **158** |
+| 0.50 | 75% | 68% | 90% | 123 |
+| 0.70 | 58% | 73% | 92% | 79 |
+| 0.95 | 26% | 82% | 94% | 24 |
+
+The threshold changes how often the service answers, not how good the model is.
+
+### 3.5 Healthy versus diseased leaves (paper)
+
+A second set of 600 leaf photos (50 healthy, 550 diseased; the team's own photos and online images) was used to test whether the model tells healthy from diseased. The per-photo results are **not** in the project files, so these figures were not checked.
+
+| Measure (paper) | Result |
 |---|---|
-| Accuracy (top-1 over all photos) | Not reported as one number. "Confident and correct" = 64%. |
-| Precision, recall, F1 | **Not Available** |
-| Macro and weighted F1 | **Not Available** |
-| Confusion matrix | **Not Available** |
-| Class-wise performance | **Not Available** (only the per-crop top-3 table above) |
-| Training and validation graphs | **Not Available** |
+| Correct healthy/diseased call, all 600 | 82% (95% CI 78.7–84.9) |
+| Healthy leaves recognised as healthy | 34 of 50 (68%; 95% CI 54.2–79.2) |
+| Diseased leaves recognised as diseased | about 458 of 550 (83%), worked out by subtraction |
+| Balanced accuracy | about 76% (50% for always giving the same answer) |
+| Diseased leaves called healthy | about 17%: a real infection would go unflagged |
 
-These could not be calculated for this report: that needs the labelled test photos and the per-photo predictions, and neither is in the project files.
-
-### 3.4 Manual photo checks in the live app
+### 3.6 Manual photo checks in the live app
 
 Five leaf photos were checked through the Green Guard leaf test in November 2026 (`screenshots/leaf-results/results.md`).
 
@@ -176,7 +290,7 @@ Five leaf photos were checked through the Green Guard leaf test in November 2026
 
 Result: 3 of 5 correct in first place, 4 of 5 in the top 3, 1 complete miss. A sixth photo (`maize-northern-leaf-blight-CHECK.jpg`) has no recorded result and is counted as **Not Tested**. Five photos are far too few to measure accuracy; they are examples only.
 
-### 3.5 Behaviour in real use (no ground truth)
+### 3.7 Behaviour in real use (no ground truth)
 
 From the 19 Dec 2026 database backup: 62 leaf-test reports, of which 6 were made in mock mode and are excluded.
 
@@ -190,14 +304,17 @@ From the 19 Dec 2026 database backup: 62 leaf-test reports, of which 6 were made
 
 Real users got `uncertain` far more often (48%) than on the AI team's test photos (13%). Real photos are probably harder: whole plants, poor light, crops the model was not trained on. Without the true disease for these photos, accuracy in real use **cannot be measured**.
 
-### 3.6 Known limitations
+### 3.8 Known limitations
 
-1. Training data, split and full metrics are not available to the project team, so the model cannot be checked independently.
-2. Rice (top-1 34%) is not reliable. Wheat is weak.
-3. A photo of a plant outside the 7 crops still gets an answer; only the thresholds protect against this.
-4. With a crop selected, confidence is a share within that crop, not a true probability (a raw 0.30 can be shown as 0.95).
-5. Confident wrong answers happen (M1-P04: 82.8% for the wrong crop).
-6. The free hosting needs a cold start of 30 s or more after idle time.
+1. The training code, images and held-out predictions are not in the project files. The training details and held-out results (97.1%) come from the paper and cannot be checked independently.
+2. Accuracy on photos from new sources (58.1% top-1) is far below the held-out result (97.1%): the training images are mostly from public collections, many on plain backgrounds.
+3. Rice (top-1 33.8%) and wheat (41.7%) are not reliable.
+4. The web test set has no healthy leaves. The paper's 600-photo test found about 17% of diseased leaves called healthy, and 32% of healthy leaves called diseased.
+5. Images of random noise were returned as confident diagnoses in a short AI-team check: the model has no "not a leaf" class.
+6. A photo of a plant outside the 7 crops still gets an answer; only the thresholds protect against this.
+7. With a crop selected, confidence is a share within that crop, not a true probability (a raw 0.30 can be shown as 0.95).
+8. Confident wrong answers happen (M1-P04: 82.8% for the wrong crop).
+9. The free hosting needs a cold start of 30 s or more after idle time.
 
 ---
 
@@ -398,6 +515,16 @@ Accuracy in real use **cannot be measured**: no lab soil tests exist for these f
 4. The 7 horticultural crops' Module 2B ranges are provisional (agronomy review GG-M2-AR-01).
 5. The textbook cases share the same agronomy knowledge as the data generator, so they are not an independent test.
 
+### 4.14 Expert review of the Module 2B rules (paper)
+
+Module 2B is a rule engine, so it was reviewed rather than measured. According to the paper:
+
+- A biotechnology co-author reviewed the ideal pH and moisture range for each of the 15 crops, the moderate and critical rules, the pH bands and their nutrient-availability messages, the score weights and the leaf symptom linked to each nutrient.
+- Changes made: chickpea pH range widened to 6.0–7.0; scorched leaf margins replaced weak stems as the potassium sign; pH below 5.0 or above 8.0 now advises a laboratory soil test; the 7 vegetable crops are marked preliminary.
+- A farmer with 10 years of experience also checked the ranges; his pH and moisture corrections were adopted.
+- Still open: moisture and light rules are not yet calibrated by soil type, crop and growth stage. The 3-in-1 soil meter was not calibrated against a standard instrument.
+- The Module 2A training rules were compiled from the literature and, per the paper, checked in laboratory tests by the biotechnology co-authors. The models' predictions have **not** been compared with laboratory tests of samples from real farms.
+
 ---
 
 ## 5. Weather and Environmental Risk (Module 3)
@@ -426,7 +553,7 @@ Hosted on Render (`WEATHER_MODULE_URL`). Live check on 25 Dec 2026: two `502` "w
 | Labels | Self-supervised: the next real day is the label; no manual labelling |
 | Split | **Chronological**: first 80% of each location's days for training, last 20% held out. 8,078 training windows, 2,058 test windows. Test days are 1 Apr – 25 Aug 2026 (147 per location). |
 | Preprocessing | Each feature standardised with mean and standard deviation from the training data only |
-| Training | 60 epochs, Adam, learning rate 0.01, MSE loss, full batch |
+| Training | 60 epochs, Adam, learning rate 0.01, MSE loss, full batch, **no fixed random seed** (one run only, so run-to-run variation is unknown) |
 | Validation set | None (a single chronological train/test split) |
 | Training and validation graphs | **Not Available.** The training script only prints the loss every 10 epochs and does not save it. |
 
@@ -554,14 +681,19 @@ Three model types were trained per nutrient on the **same** grouped split (`mode
 
 Only one model type (LSTM) was trained. It was compared with two simple baselines (section 5.3): it wins on humidity and rainfall and loses on temperature. **No other neural network or forecasting model was compared.**
 
-### 6.3 Module 1: model comparison
+### 6.3 Module 1: model comparison (paper)
 
-**Not Available.** No record of other architectures or training runs is in the project files.
+Three architectures were trained on the same images, split and seed, all fine-tuned from ImageNet-1k weights. The training runs are not in the project files, so these figures were **not checked**.
 
-The AI team did compare two **decision settings**, but these are not model comparisons:
+| Model | Parameters | ONNX file | CPU time per image | Macro F1 (held-out) |
+|---|---:|---:|---:|---|
+| **EfficientNet-B0 (served)** | 4.06 M | Not reported | about 1/6 of ConvNeXt-Tiny | 0.972 |
+| ConvNeXt-Tiny | 27.85 M | 111.5 MB | 73.8 ms | 0.006 higher than EfficientNet-B0 |
+| YOLO11s-cls | Not reported | Not reported | Not reported | Not reported |
 
-- three ways of displaying the result (64% / 77% / 84%, section 3.3)
-- the crop-mismatch check on or off. It was switched off because the model's crop guess disagreed with the farmer on 38% of photos; numbers for "on" are not reported.
+**Why EfficientNet-B0 was kept:** ConvNeXt-Tiny was only 0.006 macro F1 better, but needed about 7 times the parameters and 6 times the CPU time. The service runs on CPU-only hosting.
+
+The AI team also compared **decision settings** on the web photos (section 3.4): six threshold values, three display choices (64% / 77% / 84%), and the crop-mismatch check on or off. It was switched off because the model's crop guess was wrong on 38% of photos.
 
 ### 6.4 Ablation studies
 
@@ -611,7 +743,9 @@ Negative = the model is worse without that input. The held-out test set agrees: 
 | Common error | Possible reason (where known) |
 |---|---|
 | Wrong crop chosen when no crop is given | The model's crop guess disagreed with farmers on 38% of test photos (AI team) |
-| Rice and wheat diseases confused | Many similar-looking leaf spots and rusts within those crops (AI team: rice top-3 only 62%) |
+| Similar diseases within one crop confused | The most common mistakes on the web photos: maize grey leaf spot → northern leaf blight (15 photos), rice bacterial blight → sheath blight (12), sugarcane red rot → rust (9), tomato bacterial spot → Septoria leaf spot (9). Two of these pairs are also among the top held-out errors in the paper, so they are a real weakness of the model, not just of the web photos |
+| Rice and wheat weak | Rice bacterial blight, leaf scald and leaf blast are mostly called sheath blight; wheat leaf blight is never right (F1 0.00). The AI team and the paper both trace this to training images that differ from real photos |
+| Accuracy falls on new photos | 97.1% top-1 on the held-out split (paper) against 58.1% on web photos: the training images are mostly from public collections on plain backgrounds |
 | Many `uncertain` results in real use (48%) | Real photos differ from the web test photos. Not investigated further. |
 
 | Improvements made | Effect |
@@ -788,6 +922,7 @@ Screenshots: `screenshots/english/02-health-buddy.png` (the agent and its six to
 | Alert said nutrients were at risk "due to insufficient water" while the soil meter showed 89% moisture (above ideal) | Run `6147429cacc0` | The phrase probably comes from the soil module's own reason (the farmer reported insufficient irrigation), but next to a high moisture reading it can mislead. **Partial pass.** |
 | Alert cited "Northern Leaf Blight on maize, 1 day ago" while the log's one-line summary shows the latest leaf test as "rice, could not tell" | Run `ef4c15172fb3` | **Could not be verified.** The log keeps only a one-line summary of each tool result; the disease may be from an earlier test of the same day. |
 | Run crashed with `PermissionError` | Run `5a3495b3b7c9` | Happened once, on the first admin run; not reproduced |
+| Farmers confirmed that the alerts of 4–6 Dec matched conditions on their farms | Paper, section 3.5 (12 alerts to 11 farm accounts). The run logs show 11 live alerts to 10 farms in those days. The confirmations are not recorded in any project file | Qualitative evidence **(paper)**. Whether the alerts helped farmers make decisions was not measured |
 
 **Improvements made during development:** waits and retries on Groq rate limits · reconnects to the database after long waits · UTF-8 output on Windows · stricter instructions after the irrigation suggestion · a code-enforced list of allowed next steps · one alert per farm per day.
 
@@ -813,7 +948,7 @@ Tests already counted in the existing automated-test records are kept apart from
 
 | AI component | Tests performed | Passed | Failed | Skipped | Not tested | Remarks |
 |---|---:|---:|---:|---:|---:|---|
-| Plant Disease Detection | 5 | 3 | 2 | 0 | 1 | 5 manual photo checks (M1-P01…P05); 1 photo with no recorded result. Model metrics are from the AI team's 508-photo evaluation and are not counted as tests here. |
+| Plant Disease Detection | 5 | 3 | 2 | 0 | 1 | 5 manual photo checks (M1-P01…P05); 1 photo with no recorded result. Model metrics (held-out results from the paper; web-photo results re-computed from the AI team's per-photo files) are reported in section 3 and are not counted as tests here. |
 | Soil and Nutrient Analysis | 31 | 29 | 2 | 0 | 0 | M2-E01–E06 test-set evaluations (pass = above the 33% random guess), M2-L01–L06 leakage checks (pass = 0 leaked rows), M2-C01–C06 calibration (pass = ECE < 0.08), M2-T01–T13 textbook cases (12 + 1 control). The 2 failures are textbook cases M2-T04 and M2-T06. The 6 noise-robustness checks (M2-N01–N06) have no pass mark and are reported as measurements only. |
 | Weather and Environmental Risk | 6 | 5 | 1 | 0 | 0 | M3-E01–E06: the LSTM against two baselines for 3 features, on MAE. It beats climatology 3 of 3 and persistence 2 of 3. The failure is M3-E04: temperature, where "same as today" is better. Forecast-risk agreement (M3-R01–R03) has no pass mark and is reported as measurements only. |
 | Health Buddy Agent | 18 | 15 | 1 | 0 | 5 | HB-01 to HB-17 and HB-19 from the run logs. 15 pass, plus HB-03 and HB-16 as **partial** (counted in neither column). The failure is HB-19 (the 12-step limit). Not tested: HB-20 to HB-24 (3 do not apply because there is no chat input; Groq outage and weather outage not tested). HB-18 (endpoint tests) is in table B. |
@@ -839,7 +974,7 @@ The 574-test report itself is not in the repository, so it cannot be checked exa
 
 **Performed:**
 
-- Module 1: AI team's 508-photo evaluation (summary figures only) · 5 manual photo checks · live health check · real-use statistics
+- Module 1: web-photo evaluation re-scored from the AI team's per-photo results (precision, recall, F1, confusion matrices, class-wise results) · held-out results, model comparison and healthy-versus-diseased test taken from the paper · 5 manual photo checks · live health check · real-use statistics
 - Module 2: test-set evaluation with confusion matrices and class-wise scores (re-computed, matching the model card) · calibration · leakage check · noise robustness · textbook cases · model comparison (AI team) · feature ablation (AI team, re-run) · 89 service tests
 - Module 3: LSTM against two baselines (re-computed, matching the saved report) · forecast-risk agreement (new) · forecast examples · 29 service tests · live health check
 - Integration: 278 automated backend tests covering the AI connection (all passed) · display checks for weather and Health Buddy (screenshots)
@@ -849,13 +984,15 @@ The 574-test report itself is not in the repository, so it cannot be checked exa
 
 | Item | Reason |
 |---|---|
-| Module 1 dataset details, precision/recall/F1, confusion matrix, class-wise results, training graphs | The training code, data and per-photo results are not in the project files |
-| Module 1 model comparison and ablation | No record exists |
+| Module 1 training graphs; confusion matrix and per-image results for the held-out split | Not in the paper or the project files |
+| Independent check of the Module 1 dataset, training and held-out figures | Taken from the paper; training code and images are not in the project files |
+| Module 1 ablation | Not performed |
+| Module 1 false alarms on healthy leaves (web test set) | No healthy leaves in the web test set; only the paper's 600-photo test covers this |
 | Module 2 accuracy on real farms | No lab soil tests exist; the dataset is synthetic |
 | Module 2 training curves | The notebook was saved without outputs; boosted trees were not trained with an epoch-by-epoch validation curve |
 | Module 3 training and validation graphs | Loss was printed, not saved |
 | Module 3 winter performance | The test period is April–August only |
-| Module 3 rule thresholds, agronomic validity | Not reviewed by an agronomist |
+| Module 3 rule thresholds, agronomic validity | Based on published pathogen conditions; not reviewed by an agronomist |
 | Module 3 and Health Buddy ablation | Not performed |
 | Health Buddy: general questions, unclear questions, follow-ups | The agent has no chat input; not applicable |
 | Health Buddy: behaviour when Groq or the weather service is down (live agent) | Not tested; the code has handlers (`agent.py`), but no run log shows them |
@@ -869,7 +1006,7 @@ The 574-test report itself is not in the repository, so it cannot be checked exa
 
 **Conclusions**
 
-1. **Disease detection** gives useful guidance when the farmer picks the crop and sees the top-3 list (84% on the AI team's test photos), but it is weak for rice and wheat, and real photos are often `uncertain` (48%). Its full evaluation could not be checked by the project team.
+1. **Disease detection** scores 97.1% on held-out images from its training collections (paper) but only 58.1% top-1 (84.1% top-3, macro F1 0.531) on independent web photos. The top-3 list makes it useful when the farmer picks the crop, but it is weak for rice and wheat, and real photos are often `uncertain` (48%).
 2. **Soil and nutrient analysis** is clearly better than chance (macro F1 0.52–0.66), its confidence values are honest, and serious high↔low mistakes are rare except for magnesium and boron. Its numbers describe synthetic data only.
 3. **Weather risk** relies mostly on live weather data and fixed rules, which behave as tested. The LSTM forecast adds value for humidity and rainfall, not for temperature, and misses extreme days.
 4. **The Health Buddy** consistently picks sensible tools, produces valid arguments, follows its safety rules in code, and stays within the allowed next steps. Its main weaknesses are the 12-step limit for farmers with many farms and occasional wording that can mislead.
@@ -877,7 +1014,8 @@ The 574-test report itself is not in the repository, so it cannot be checked exa
 
 **Limitations of this testing**
 
-- Module 2's evaluation uses synthetic data, and Module 1's raw evaluation data is not available.
+- Module 2's evaluation uses synthetic data. Module 1's training and held-out figures come from the paper and could not be checked; its web-photo test has no healthy leaves.
+- Several figures in the team's paper disagree with the project files (section 2.4) and should be corrected before submission.
 - No real-world ground truth exists for any module.
 - Integration tests use mocked AI services. Live end-to-end runs are covered only by the real-use statistics and the Health Buddy logs.
 - The backend tests ran on SQLite instead of PostgreSQL.
@@ -894,6 +1032,7 @@ All scripts are in `AI_Testing_Results/scripts/`. None of them change a model or
 
 | What | Command (run from the folder shown) |
 |---|---|
+| Module 1 re-scoring | `python <scripts>/m1_eval.py <gg-module1 repo> out.json <figures folder>` (uses the AI team's `test_results/`) |
 | Module 2 re-evaluation | `ai/Stress_Module`: `.venv/Scripts/python <scripts>/m2_eval.py <data>/module2_farmer.csv models out.json` (data from the AI team repository) |
 | Module 2 generalisation, ablation | AI team repository `Stress_Module`: `python scripts/verify_generalization.py`, `python scripts/feature_ablation.py` |
 | Module 3 re-evaluation | `ai/Weather_Module/Weather_Module`: `.venv/Scripts/python <scripts>/m3_eval.py . out.json` (needs internet for the Open-Meteo archive) |

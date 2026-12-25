@@ -1,6 +1,6 @@
 # Green Guard — AI Test Cases
 
-Companion to [`AI_Testing_and_Evaluation_Report.md`](AI_Testing_and_Evaluation_Report.md). Report date: 25 December 2026.
+Companion to [`AI_Testing_and_Evaluation_Report.md`](AI_Testing_and_Evaluation_Report.md). Report date: 25 December 2026; Module 1 figures updated 26 December 2026.
 
 **Status values:**
 
@@ -27,7 +27,9 @@ Manual checks through the live leaf test, November 2026. Evidence: `screenshots/
 | M1-P04 | Second wheat Septoria photo | `wrong-wheat-septoria-as-maize-rust.jpg` | Wheat Septoria first | `ok`: Maize Common rust 82.8%; right answer not in top 3 | Fail |
 | M1-P05 | Second tomato leaf-curl photo | `second-tomato-virus.jpg` | Tomato leaf curl virus first | `uncertain`: Tomato Late blight 29.0%; right answer 2nd (15.6%) | Fail (in top 3) |
 | M1-P06 | Maize Northern leaf blight photo | `maize-northern-leaf-blight-CHECK.jpg` | Maize Northern leaf blight first | No result recorded | Not Tested |
-| M1-E01 | AI team evaluation, 508 web photos, crop supplied | 508 photos | Not stated | Top-3 always shown: 84%; first answer when `ok`: 64%; abstains about 13% | Reported by the AI team; raw data not available |
+| M1-E01 | Independent web photos, crop supplied (AI team's per-photo results, re-scored) | 508 photos (528 minus 20 of the two switched-off wheat classes) | No pass mark set | Top-1 58.1%, top-3 84.1%, macro F1 0.531; uncertain 12.6% | Measured only |
+| M1-E02 | Held-out split of the training collections, crop not supplied | 4,216 images | No pass mark set | Top-1 97.1% (95% CI 96.5–97.5), macro F1 0.972 | Reported in the paper; not checked |
+| M1-E03 | Healthy versus diseased leaves | 600 photos (50 healthy) | No pass mark set | 82% correct; 68% of healthy and about 83% of diseased recognised | Reported in the paper; not checked |
 
 ### A.2 Soil and Nutrient Analysis (Module 2)
 
