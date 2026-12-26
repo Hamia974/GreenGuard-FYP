@@ -152,7 +152,18 @@
     "detailTitle": "More detail",
     "aboutTitle": "About this test",
     "healthyNext": "Nothing to do for this leaf. You can check another leaf at any time.",
-    "notSure": "Could not tell"
+    "notSure": "Could not tell",
+    "looked": {
+      "title": "Where the AI looked",
+      "yourPhoto": "Your photo",
+      "aiLooked": "AI focus",
+      "photoAlt": "Centre of your leaf photo",
+      "heatAlt": "Your leaf photo with the areas the AI looked at shown in warm colours",
+      "lineAnswer": "The warm areas are the parts of the photo that made the AI choose <name></name>.",
+      "linePossible": "The warm areas are the parts of the photo that made the AI think of <name></name> first.",
+      "lineNoName": "The warm areas are the parts of the photo the AI looked at most.",
+      "caveat": "This shows where the AI looked, not proof that it is right. If the warm area is on soil, a hand or the background, take a closer photo of the leaf."
+    }
   },
   "scene": {
     "ready": "Ready",

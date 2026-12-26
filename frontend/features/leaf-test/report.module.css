@@ -652,6 +652,59 @@
   font-weight: 600;
 }
 
+/* ---------- Where the AI looked (Module 1 heatmap) ---------- */
+.looked {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.lookedFigure {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.lookedFigure figcaption {
+  color: var(--ink-3);
+  font: 700 0.6471rem/1.3 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A square showing the centre of the photo: the part Module 1 sees, so the grid lines up. */
+.lookedPhoto {
+  position: relative;
+  width: 168px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--night);
+}
+
+.lookedPhoto img,
+.lookedPhoto canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lookedPhoto img {
+  object-fit: cover;
+}
+
+.lookedText {
+  display: grid;
+  align-self: center;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 /* ---------- Narrower screens ---------- */
 @media (max-width: 1023px) {
   .band {
@@ -678,6 +731,18 @@
 }
 
 @media (max-width: 640px) {
+  .looked {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lookedPhoto {
+    width: 100%;
+  }
+
+  .lookedText {
+    grid-column: 1 / -1;
+  }
+
   .band {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;

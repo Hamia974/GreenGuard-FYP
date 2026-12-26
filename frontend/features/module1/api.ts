@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api-client";
 
-import type { DiseaseCheckResult, DiseasePredictionItem } from "./types";
+import type { DiseaseCheckResult, DiseaseHeatmap, DiseasePredictionItem } from "./types";
 
 interface ApiEnvelope<T> {
   success: boolean;
@@ -30,6 +30,28 @@ export interface RawDiseaseCheckResult {
   model_version: string;
   inference_ms: number;
   request_id: string;
+  /** Added to Module 1 later: absent on older saved reports. */
+  heatmap?: RawDiseaseHeatmap | null;
+}
+
+interface RawDiseaseHeatmap {
+  class_id: string;
+  rows: number;
+  cols: number;
+  area: string;
+  values: number[][];
+}
+
+/** The heatmap only when its grid is complete; anything else is treated as none. */
+function mapHeatmap(raw: RawDiseaseHeatmap | null | undefined): DiseaseHeatmap | null {
+  if (!raw || raw.area !== "centre_square" || !Array.isArray(raw.values)) return null;
+  const { rows, cols, values } = raw;
+  const complete =
+    rows > 0 &&
+    cols > 0 &&
+    values.length === rows &&
+    values.every((row) => Array.isArray(row) && row.length === cols && row.every((v) => typeof v === "number"));
+  return complete ? { classId: raw.class_id, rows, cols, values } : null;
 }
 
 function mapItem(raw: RawDiseasePredictionItem): DiseasePredictionItem {
@@ -58,6 +80,7 @@ export function mapDiseaseCheckResult(raw: RawDiseaseCheckResult): DiseaseCheckR
     message: raw.message,
     modelVersion: raw.model_version,
     requestId: raw.request_id,
+    heatmap: mapHeatmap(raw.heatmap),
   };
 }
 

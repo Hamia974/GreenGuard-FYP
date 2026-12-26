@@ -30,6 +30,19 @@ export interface DiseasePredictionItem {
   confidence: number;
 }
 
+/**
+ * Where on the photo the model looked for its first answer (top3[0]): a rows x cols
+ * grid of 0-1 values, top row first, covering the centre square of the photo
+ * (the part the model sees). 1 = the area that added most to that answer.
+ * Shows where the model looked; it is not proof the answer is right.
+ */
+export interface DiseaseHeatmap {
+  classId: string;
+  rows: number;
+  cols: number;
+  values: number[][];
+}
+
 export interface DiseaseCheckResult {
   status: DiseaseCheckStatus;
   farmId: string | null;
@@ -44,4 +57,6 @@ export interface DiseaseCheckResult {
   message: string | null;
   modelVersion: string;
   requestId: string;
+  /** Null for tests saved before Module 1 sent one, or when it found no evidence. */
+  heatmap: DiseaseHeatmap | null;
 }

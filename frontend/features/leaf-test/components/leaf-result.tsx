@@ -30,6 +30,7 @@ import { labelFor } from "@/lib/i18n/labels";
 import { printAsPdf } from "@/lib/print-pdf";
 
 import r from "../report.module.css";
+import { LeafHeatmap } from "./leaf-heatmap";
 import { LeafGuide } from "./leaf-test-flow";
 
 const SW = 1.75;
@@ -107,6 +108,8 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
   const warnings = disease?.warnings.filter((code) => code.trim() !== "") ?? [];
   const message = disease?.message?.trim() || null;
   const cropName = disease ? labelFor(messages.crops, disease.detectedCrop) : null;
+  const heatmap = disease?.heatmap ?? null;
+  const heatmapItem = heatmap ? disease?.top3.find((item) => item.classId === heatmap.classId) : undefined;
   const crop = cropName ? cropName.toLowerCase() : null;
 
   const soilScore = soilNutrient?.overallSoilHealthScore ?? null;
@@ -272,6 +275,9 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
           </span>
           {t("detailTitle")}
         </h3>
+        {photo && heatmap && (
+          <LeafHeatmap photo={photo} heatmap={heatmap} item={heatmapItem} isAnswer={main?.classId === heatmap.classId} />
+        )}
         <div className={r.detailGrid}>
           <div className={r.detailPart}>
             <p className={r.label}>{main ? t("alsoBe") : t("mayBe")}</p>
