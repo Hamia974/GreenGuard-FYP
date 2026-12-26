@@ -191,3 +191,66 @@ export async function submitModule2Analysis(
   );
   return mapModule2Result(data.data as RawModule2Result);
 }
+
+// ---------- Voice answers: POST /api/v1/module2/voice-fill/ ----------
+
+// Speech-to-text and the language model on Groq, plus a sleeping backend.
+const VOICE_FILL_TIMEOUT_MS = 90_000;
+
+interface RawVoiceFill {
+  transcript: string;
+  answers: {
+    crop?: string;
+    growth_stage?: string;
+    soil_type?: string;
+    last_fertilizer_type?: string;
+    days_since_fertilizer?: string;
+    irrigation_source?: string;
+    irrigation_adequacy?: string;
+    symptoms?: string[];
+    ph_value?: number;
+    soil_moisture_pct?: number;
+    light_intensity_lux?: number;
+  };
+  missing: string[];
+}
+
+/** The soil test answers heard in the farmer's voice, in the form's own field names. */
+export interface VoiceFillResult {
+  transcript: string;
+  answers: Partial<Omit<Module2FormValues, "symptoms">> & { symptoms?: string[] };
+}
+
+/**
+ * Sends a recording of the farmer describing the field; returns the answers
+ * found (only values the form offers). It runs no soil test: the farmer checks
+ * the filled form and sends it as usual.
+ */
+export async function voiceFillSoilTest(audio: Blob, language: string): Promise<VoiceFillResult> {
+  const extension = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";
+  const formData = new FormData();
+  formData.append("audio", audio, `answers.${extension}`);
+  formData.append("language", language);
+  const { data } = await apiClient.post<ApiEnvelope<RawVoiceFill>>("/module2/voice-fill/", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+    timeout: VOICE_FILL_TIMEOUT_MS,
+  });
+  const raw = data.data!;
+  const a = raw.answers ?? {};
+  return {
+    transcript: raw.transcript,
+    answers: {
+      crop: a.crop,
+      growthStage: a.growth_stage,
+      soilType: a.soil_type,
+      lastFertilizerType: a.last_fertilizer_type,
+      daysSinceFertilizer: a.days_since_fertilizer,
+      irrigationSource: a.irrigation_source,
+      irrigationAdequacy: a.irrigation_adequacy,
+      symptoms: a.symptoms,
+      phValue: a.ph_value,
+      soilMoisturePct: a.soil_moisture_pct,
+      lightIntensityLux: a.light_intensity_lux,
+    },
+  };
+}

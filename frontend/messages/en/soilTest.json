@@ -55,5 +55,20 @@
     "reading": "Your reading",
     "download": "Download as PDF",
     "pdfName": "Green Guard soil test {date}"
+  },
+  "voice": {
+    "title": "Speak your answers",
+    "start": "Speak your answers",
+    "stop": "Stop",
+    "again": "Speak again",
+    "working": "Listening…",
+    "intro": "Tap and tell us about your crop, soil, fertilizer, water and leaves, in Urdu, Punjabi or English. The form fills itself; you check it before sending.",
+    "recording": "Recording {time} · tap Stop when you finish",
+    "sending": "Reading your answers…",
+    "filled": "{count, plural, one {Filled # answer.} other {Filled # answers.}} Please check each layer before you send.",
+    "noneFilled": "No answers were found. Try again, or fill the form by tapping.",
+    "heard": "We heard:",
+    "micBlocked": "Allow the microphone to speak your answers, or fill the form by tapping.",
+    "nothingRecorded": "Nothing was recorded. Please try again."
   }
 }

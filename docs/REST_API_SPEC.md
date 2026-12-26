@@ -3244,6 +3244,7 @@ Module 2's latest persisted result for a farm is also included, verbatim, as the
 | Method | Endpoint | Authentication | Description |
 |--------|-----------------------------|-----------------|--------------------------------------------|
 | POST | /api/v1/module2/analyze/ | Required | Run a Soil & Nutrient Health Check for a farm |
+| POST | /api/v1/module2/voice-fill/ | Required | Read the soil test form's answers from the farmer's voice (fills the form only; runs no check) |
 
 ---
 
@@ -3481,6 +3482,62 @@ Validation rules:
 • The backend must not invent, rename, or restructure any field in the Module 2 request or response beyond what is documented here and in `module2_field_options.json` / `module2_io_examples.json`.
 
 • A Soil & Nutrient Health Check is not automatically stored as a `predictions` row — see DATABASE_SPECIFICATION.md; no schema change accompanies this endpoint.
+
+---
+
+## Fill the Soil Test Form by Voice
+
+```http
+POST /api/v1/module2/voice-fill/
+```
+
+Added 2026-12-27. Helps farmers who find typing hard: the farmer describes the field out loud (Urdu, Punjabi, English or a mix) and the soil test form fills itself. **It only fills the form.** The farmer checks every answer and sends the form with `POST /api/v1/module2/analyze/` as usual. Nothing is stored: not the recording, not the text.
+
+How it works: Groq's Whisper model (`VOICE_TRANSCRIBE_MODEL`, default `whisper-large-v3`) turns the recording into text; a Groq-hosted language model (`VOICE_FILL_MODEL`, default the Health buddy's model) picks out only the answers the farmer clearly gave. The backend then keeps only values that exist in `module2_field_options.json` (and the numeric limits of the analyze request) and drops everything else, so the reply can never hold a value the form does not offer. Uses the same `GROQ_API_KEY` as the Health buddy. Throttle scope `voice` (`THROTTLE_RATE_VOICE`, default 10/min).
+
+**Request** — `multipart/form-data`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `audio` | file | Yes | A short recording (`audio/*`, `video/webm` or `video/mp4` as browsers record it), at most `VOICE_MAX_AUDIO_BYTES` (default 5 MB, about one minute) |
+| `language` | string | No | `ur` or `en`: the language the farmer is likely to speak. Anything else is auto-detected |
+
+**Response 200**
+
+```json
+{
+  "success": true,
+  "message": "Answers read from your voice.",
+  "data": {
+    "transcript": "I grow maize. The plants are flowering now. My soil is clay loam. I used urea 10 days ago. ...",
+    "answers": {
+      "crop": "maize",
+      "growth_stage": "flowering",
+      "soil_type": "clay_loam",
+      "last_fertilizer_type": "Urea",
+      "days_since_fertilizer": "lt_15_days",
+      "irrigation_source": "canal",
+      "irrigation_adequacy": "adequate",
+      "symptoms": ["yellowing_older_leaves", "stunted_growth"],
+      "ph_value": 6.8
+    },
+    "missing": ["soil_moisture_pct", "light_intensity_lux"]
+  }
+}
+```
+
+`answers` uses the analyze request's field names and values; any key may be absent (the farmer did not say it). `symptoms` is a **list of the true keys** (not the analyze request's object of booleans). The form rule is kept: `days_since_fertilizer` is `not_applicable` exactly when `last_fertilizer_type` is `No_Fertilizer`. `missing` lists the analyze request's required fields that were not found.
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 400 | No recording, or the file is not audio |
+| 401 | Not signed in |
+| 413 | Recording larger than `VOICE_MAX_AUDIO_BYTES` |
+| 422 | No words could be heard in the recording |
+| 429 | Too many voice requests (throttle scope `voice`) |
+| 503 | The speech or language service is unavailable — the farmer can still fill the form by tapping |
 
 # 8B. Module 1 — Disease Detection APIs
 

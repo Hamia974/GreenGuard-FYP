@@ -30,11 +30,13 @@ import {
   symptomImageSrc,
 } from "@/features/module2/field-options";
 import { type Module2FormValues, module2Schema } from "@/features/module2/schemas";
+import type { VoiceFillResult } from "@/features/module2/api";
 import type { Module2Result } from "@/features/module2/types";
 import { labelFor } from "@/lib/i18n/labels";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
 
 import s from "../soil-intel.module.css";
+import { VoiceFill } from "./voice-fill";
 
 const SW = 1.75;
 
@@ -151,6 +153,44 @@ export function SoilTestFlow({ farm, onSubmit, onComplete }: SoilTestFlowProps) 
     }
   };
 
+  // Answers heard in the farmer's voice go into the form; nothing is sent until
+  // the farmer checks each layer and taps the last button, as when tapping.
+  const applyVoiceAnswers = (answers: VoiceFillResult["answers"]): number => {
+    let count = 0;
+    const fields = [
+      "crop",
+      "growthStage",
+      "soilType",
+      "lastFertilizerType",
+      "daysSinceFertilizer",
+      "irrigationSource",
+      "irrigationAdequacy",
+      "phValue",
+      "soilMoisturePct",
+      "lightIntensityLux",
+    ] as const;
+    for (const field of fields) {
+      const value = answers[field];
+      if (value === undefined || value === null) continue;
+      setValue(field, value as never, { shouldValidate: false });
+      count += 1;
+    }
+    if (answers.symptoms?.length) {
+      const next = defaultSymptoms();
+      for (const key of answers.symptoms) if (key in next) next[key] = true;
+      setValue("symptoms", next, { shouldValidate: false });
+      count += 1;
+    }
+    // Open the first layer that still needs an answer, so the farmer goes on from there.
+    const now = { ...values, ...answers } as Partial<Module2FormValues> & { symptoms?: unknown };
+    const symptomsNow = answers.symptoms?.length ? answers.symptoms : SYMPTOM_KEYS.filter((key) => symptoms[key]);
+    const needs = (index: number) =>
+      index === 5 ? symptomsNow.length === 0 : STEP_FIELDS[index].some((field) => now[field] === undefined || now[field] === "");
+    const first = [1, 2, 3, 4, 5, 7].find(needs);
+    setStep(first ?? STEP_COUNT);
+    return count;
+  };
+
   const toggleSymptom = (key: string) => {
     const checked = !symptoms[key];
     const next =
@@ -250,6 +290,7 @@ export function SoilTestFlow({ farm, onSubmit, onComplete }: SoilTestFlowProps) 
   // ---------- Questions ----------
   return (
     <form className={s.card} onSubmit={handleSubmit(submit)} noValidate>
+      <VoiceFill onAnswers={applyVoiceAnswers} />
       <LayerStrip step={step} summaries={summaries} />
 
       <div className={s.body}>

@@ -324,6 +324,8 @@ REST_FRAMEWORK = {
         "auth_refresh": os.getenv("THROTTLE_RATE_AUTH_REFRESH", "30/min"),
         # Farm-form address lookup -- see farms/views.py FarmGeocodeView.
         "geocode": os.getenv("THROTTLE_RATE_GEOCODE", "20/min"),
+        # Soil test voice answers (each call uses Groq) -- see module2/views.py.
+        "voice": os.getenv("THROTTLE_RATE_VOICE", "10/min"),
     },
 }
 
@@ -545,6 +547,14 @@ LOGGING = {
 # Health buddy agent (health_buddy app). Uses Groq's API; the key is read by
 # the Groq SDK from GROQ_API_KEY in the environment (.env), never stored here.
 HEALTH_BUDDY_MODEL = os.environ.get("HEALTH_BUDDY_MODEL", "openai/gpt-oss-120b")
+
+# Soil test voice answers (module2/voice.py): Groq's Whisper turns the
+# recording into text, then a Groq-hosted model picks out the form's answers.
+# Same GROQ_API_KEY as the Health buddy. Recordings are never stored.
+VOICE_TRANSCRIBE_MODEL = os.environ.get("VOICE_TRANSCRIBE_MODEL", "whisper-large-v3")
+VOICE_FILL_MODEL = os.environ.get("VOICE_FILL_MODEL", HEALTH_BUDDY_MODEL)
+VOICE_FILL_TIMEOUT_SECONDS = int(os.environ.get("VOICE_FILL_TIMEOUT_SECONDS", "40"))
+VOICE_MAX_AUDIO_BYTES = int(os.environ.get("VOICE_MAX_AUDIO_BYTES", str(5 * 1024 * 1024)))
 
 # Shared secret for the daily 7:00 AM check started from outside (the Vercel
 # cron calls POST /api/v1/health-buddy/scheduled-run/ with it in the

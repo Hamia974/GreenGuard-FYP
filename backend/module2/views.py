@@ -1,9 +1,12 @@
 import logging
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.conf import settings
 from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from ai_services.module2_client import Module2ServiceError, call_module2_orchestrator
@@ -13,6 +16,7 @@ from weather.services import WeatherServiceError, fetch_weather_for_coordinates
 from .field_options import crop_model_support
 from .models import Module2Analysis
 from .serializers import Module2RequestSerializer
+from .voice import VoiceFillError, fill_from_speech
 
 logger = logging.getLogger("greenguard")
 
@@ -177,3 +181,69 @@ class Module2AnalyzeView(APIView):
                 "data": result,
             }
         )
+
+
+# Whisper language codes for the app's two languages; anything else is auto-detected.
+_VOICE_LANGUAGES = {"ur": "ur", "en": "en"}
+_VOICE_ERRORS = {
+    "no_speech": (
+        status.HTTP_422_UNPROCESSABLE_ENTITY,
+        "We could not hear any words. Please speak closer to the phone and try again.",
+    ),
+}
+_VOICE_UNAVAILABLE = (
+    status.HTTP_503_SERVICE_UNAVAILABLE,
+    "Voice answers are not available right now. Please fill the form by tapping.",
+)
+
+
+class Module2VoiceFillView(APIView):
+    """POST /api/v1/module2/voice-fill/ -- the soil test form's answers from
+    the farmer's voice.
+
+    Multipart: `audio` (a short recording, required) and `language` ("ur" or
+    "en", optional). Returns the transcript, the answers found (only valid
+    module2_field_options.json values, under the same field names as
+    POST /api/v1/module2/analyze/) and the required fields still missing. It
+    runs no soil test and saves nothing: the farmer checks the filled form and
+    sends it as usual.
+    """
+
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+    throttle_classes = [] if settings.TESTING else [ScopedRateThrottle]
+    throttle_scope = "voice"
+
+    def post(self, request):
+        audio = request.FILES.get("audio")
+        if audio is None or audio.size == 0:
+            return Response(
+                {"success": False, "message": "Please record your answers first."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if audio.size > settings.VOICE_MAX_AUDIO_BYTES:
+            return Response(
+                {"success": False, "message": "The recording is too long. Please keep it under one minute."},
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            )
+        content_type = (audio.content_type or "").split(";")[0].strip().lower()
+        if content_type and not content_type.startswith(("audio/", "video/webm", "video/mp4")):
+            return Response(
+                {"success": False, "message": "That file is not a voice recording."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        language = _VOICE_LANGUAGES.get(str(request.data.get("language", "")).strip().lower())
+
+        try:
+            data = fill_from_speech(audio, language)
+        except VoiceFillError as exc:
+            http_status, message = _VOICE_ERRORS.get(str(exc), _VOICE_UNAVAILABLE)
+            return Response({"success": False, "message": message}, status=http_status)
+
+        logger.info(
+            "Voice fill for user %s: %d answers found, %d missing.",
+            request.user.id,
+            len(data["answers"]),
+            len(data["missing"]),
+        )
+        return Response({"success": True, "message": "Answers read from your voice.", "data": data})
