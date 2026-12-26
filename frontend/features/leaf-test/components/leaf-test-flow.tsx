@@ -23,6 +23,7 @@ import type { Farm } from "@/features/farms/types";
 import { SUPPORTED_CROPS, type SupportedCrop } from "@/features/module1/types";
 import { MIN_HEIGHT, MIN_WIDTH, validateImage, type UploadError } from "@/features/predictions/components/upload-card";
 import { useAnalyzePrediction } from "@/features/predictions/hooks";
+import { normalizeImage } from "@/features/predictions/normalize-image";
 import type { Prediction } from "@/features/predictions/types";
 import { labelFor } from "@/lib/i18n/labels";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
@@ -30,11 +31,17 @@ import { useParseApiError } from "@/lib/i18n/use-api-error";
 import s from "../leaf-intel.module.css";
 import u from "../leaf-upload.module.css";
 
-const ACCEPT = "image/jpeg,image/jpg,image/png";
+// WebP is accepted here and sent as a JPEG (normalizeImage).
+const ACCEPT = "image/jpeg,image/jpg,image/png,image/webp";
 /** "unsure" is the farmer saying they don't know; null is no answer yet. Both let Module 1 find the crop. */
 type CropChoice = SupportedCrop | "unsure";
 const CROP_CHOICES: CropChoice[] = [...SUPPORTED_CROPS, "unsure"];
 const SW = 1.75;
+
+/** The backend's reason for refusing the photo (e.g. its format), when it gave one, else its message. */
+function analyzeErrorText(error: { message: string; fieldErrors: Record<string, string> }): string {
+  return error.fieldErrors.image ?? error.message;
+}
 
 /** The dashed leaf outline, shown where no photo was saved. */
 export function LeafGuide() {
@@ -235,10 +242,11 @@ export function LeafTestFlow({ farm, onComplete, aside }: LeafTestFlowProps) {
     };
   }, [image]);
 
-  async function handleFile(file: File | undefined) {
-    if (!file) return;
+  async function handleFile(picked: File | undefined) {
+    if (!picked) return;
     setError(null);
     analyze.reset();
+    const file = await normalizeImage(picked);
     const problem = await validateImage(file);
     if (problem) {
       setError(problem);
@@ -286,7 +294,7 @@ export function LeafTestFlow({ farm, onComplete, aside }: LeafTestFlowProps) {
       {analyze.isError && (
         <p className={s.error} role="alert">
           <AlertCircle strokeWidth={SW} aria-hidden="true" />
-          {parseApiError(analyze.error).message}
+          {analyzeErrorText(parseApiError(analyze.error))}
         </p>
       )}
     </>

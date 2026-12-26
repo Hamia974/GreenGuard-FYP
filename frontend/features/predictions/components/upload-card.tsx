@@ -7,6 +7,8 @@ import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { normalizeImage } from "../normalize-image";
+
 // Mirrors backend/predictions/validators.py exactly (ALLOWED_IMAGE_EXTENSIONS,
 // MAX_IMAGE_SIZE_BYTES, MIN_IMAGE_WIDTH/HEIGHT) so obviously-invalid uploads
 // are rejected client-side before hitting the network, per
@@ -69,8 +71,9 @@ export function UploadCard({ onImageReady }: UploadCardProps) {
   const [error, setError] = useState<UploadError | null>(null);
 
   const handleFile = useCallback(
-    async (file: File) => {
+    async (picked: File) => {
       setError(null);
+      const file = await normalizeImage(picked);
       const validationError = await validateImage(file);
       if (validationError) {
         setError(validationError);
@@ -109,7 +112,7 @@ export function UploadCard({ onImageReady }: UploadCardProps) {
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/jpg,image/png"
+        accept="image/jpeg,image/jpg,image/png,image/webp"
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
