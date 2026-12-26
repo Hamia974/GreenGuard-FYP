@@ -144,6 +144,14 @@
     background-color 150ms ease;
 }
 
+/* "Listen" sits under the answer, smaller than the main actions. */
+.listen.listen {
+  justify-self: start;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 0 16px;
+}
+
 .btnPrimary svg,
 .btnGlass svg {
   width: 18px;

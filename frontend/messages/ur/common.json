@@ -27,5 +27,9 @@
   "userStatuses": {
     "Active": "فعال",
     "Inactive": "غیر فعال"
+  },
+  "listen": {
+    "start": "سنیں",
+    "stop": "روکیں"
   }
 }

@@ -13,8 +13,10 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useMessages, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useMessages, useTranslations } from "next-intl";
 import { useState } from "react";
+
+import { ListenButton } from "@/components/listen-button";
 
 import { Badge } from "@/features/dashboard/components/intel";
 import { weatherRisks, type Status } from "@/features/dashboard/lib/home-status";
@@ -85,6 +87,7 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
   const tTests = useTranslations("dashboard.intel.tests");
   const messages = useMessages();
   const format = useFormatter();
+  const locale = useLocale();
   const [photoFailed, setPhotoFailed] = useState(false);
   // The soil and the weather report open from their own buttons; both start closed.
   const [open, setOpen] = useState({ soil: false, weather: false });
@@ -145,6 +148,28 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
   const nextLine =
     kind === "diseased" ? t("treatmentNote") : kind === "healthy" ? t("healthyNext") : disease ? t("uncertainHelp") : t("unavailableHelp");
 
+  // "Listen": the same answer as plain sentences, in the page's language.
+  const nameOf = (item: DiseasePredictionItem) => labelFor(messages.diseases, item.disease, item.displayName);
+  let spokenAnswer = t("sentence.unavailable");
+  if (main && !main.isHealthy) {
+    spokenAnswer = t.markup(crop ? "sentence.diseased" : "sentence.diseasedNoCrop", { crop: crop ?? "", name: () => nameOf(main) });
+  } else if (main) {
+    spokenAnswer = t.markup(crop ? "sentence.healthy" : "sentence.healthyNoCrop", { crop: crop ?? "", ok: (chunks) => chunks });
+  } else if (disease) {
+    spokenAnswer = t.markup("sentence.uncertain", { unsure: (chunks) => chunks });
+  }
+  const spoken = [
+    spokenAnswer,
+    sure !== null ? t("sureLine", { value: sure }) : null,
+    !main && disease && others.length > 0
+      ? `${t("mayBe")}: ${others.map(nameOf).join(locale === "ur" ? "، " : ", ")}${locale === "ur" ? "۔" : "."}`
+      : null,
+    nextLine,
+    ...warnings.map((code) => labelFor(messages.disease.warnings, code)),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div className={r.report} data-status={status}>
       {/* ---------- 1 · The result: photo, the answer, how sure ---------- */}
@@ -179,6 +204,7 @@ export function LeafResult({ prediction, farmName }: LeafResultProps) {
             {sentence}
           </h2>
           <p className={r.plain}>{disease ? t("onePhoto") : t("unavailableHelp")}</p>
+          <ListenButton text={spoken} className={`${r.btnGlass} ${r.listen}`} />
         </div>
 
         <div className={r.sureBox} aria-label={t("sureTitle")}>

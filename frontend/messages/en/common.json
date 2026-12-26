@@ -27,5 +27,9 @@
   "userStatuses": {
     "Active": "Active",
     "Inactive": "Inactive"
+  },
+  "listen": {
+    "start": "Listen",
+    "stop": "Stop"
   }
 }
