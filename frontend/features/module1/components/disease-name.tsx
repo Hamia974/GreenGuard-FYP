@@ -5,7 +5,7 @@ import { useMessages } from "next-intl";
 import { labelFor } from "@/lib/i18n/labels";
 
 /** "Yellow Rust" -> "yellow_rust": Module 1's display names map 1:1 onto its disease slugs. */
-function slugFromDisplayName(displayName: string): string {
+export function slugFromDisplayName(displayName: string): string {
   return displayName
     .trim()
     .toLowerCase()

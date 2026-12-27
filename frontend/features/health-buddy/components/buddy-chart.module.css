@@ -100,6 +100,13 @@
   font: 500 0.7647rem/1.4 var(--ui);
 }
 
+/* "Listen": reads the open tab aloud. */
+.listen.listen {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.7647rem;
+}
+
 /* The three weather risks: a coloured line each, named here. */
 .legend {
   display: flex;

@@ -5,8 +5,12 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { ListenButton } from "@/components/listen-button";
+import l from "@/features/leaf-test/leaf-intel.module.css";
+
 import type { BuddyFarmDetail, Level } from "../api";
 import s from "./buddy-chart.module.css";
+import { useChartSpeech } from "./use-chart-speech";
 
 export type ChartTab = "soil" | "weather" | "disease";
 const TABS: ChartTab[] = ["soil", "weather", "disease"];
@@ -95,6 +99,8 @@ export function BuddyChart({
   const format = useFormatter();
   const [tab, setTab] = useState<ChartTab>(initialTab);
   const { soil, weather, leaf, forecast } = farm.trends;
+  // The open tab explained aloud; a new tab stops the old explanation.
+  const spoken = useChartSpeech(farm, tab);
 
   useEffect(() => {
     if (focus) setTab(focus);
@@ -242,6 +248,7 @@ export function BuddyChart({
             ))}
           </ul>
         )}
+        <ListenButton key={tab} text={spoken} className={`${l.btnGlass} ${s.listen}`} />
       </div>
 
       {measured.length === 0 ? (

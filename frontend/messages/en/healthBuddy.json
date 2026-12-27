@@ -89,6 +89,47 @@
       "Low": "Low risk",
       "Moderate": "Moderate",
       "High": "High risk"
+    },
+    "speak": {
+      "intro": {
+        "soil": "This graph shows your soil health from each soil test, out of 100. Higher is better: 80 or more is good, 50 to 79 is moderate, and under 50 is poor.",
+        "weather": "This graph shows three weather risks at each morning check: fungal disease, heat stress and drought. Higher on the graph means lower risk.",
+        "disease": "This graph shows the result of each leaf test. Healthy is at the top, unclear in the middle, and disease found at the bottom."
+      },
+      "today": "today",
+      "onDay": "on {date}",
+      "separator": ", ",
+      "level": {
+        "Low": "low",
+        "Moderate": "moderate",
+        "High": "high"
+      },
+      "band": {
+        "good": "good",
+        "moderate": "moderate",
+        "poor": "poor"
+      },
+      "soil": {
+        "count": "{count, plural, one {There is # soil test so far.} other {There are # soil tests so far.}}",
+        "latest": "The latest test was {day}: it scored {score}, which is {band}.",
+        "up": "That is up from {previous} on the test before.",
+        "down": "That is down from {previous} on the test before.",
+        "same": "That is the same as the test before."
+      },
+      "weather": {
+        "latest": "The latest check was {day}: fungal disease risk is {fungal}, heat stress risk is {heat}, and drought risk is {drought}.",
+        "tomorrow": "Tomorrow's estimate: fungal disease {fungal}, heat stress {heat}, drought {drought}."
+      },
+      "disease": {
+        "count": "{count, plural, one {There is # leaf test so far.} other {There are # leaf tests so far.}}",
+        "latestFound": "The latest test was {day}, and it found {disease}.",
+        "latest": {
+          "healthy": "The latest test was {day}, and the leaf was healthy.",
+          "could_not_tell": "The latest test was {day}, and the photo was not clear enough to tell.",
+          "disease_found": "The latest test was {day}, and it found a disease."
+        },
+        "found": "{count, plural, one {A disease was found in # test: {names}.} other {A disease was found in # tests: {names}.}}"
+      }
     }
   },
   "tools": {
