@@ -16,7 +16,7 @@ from weather.services import WeatherServiceError, fetch_weather_for_coordinates
 from .field_options import crop_model_support
 from .models import Module2Analysis
 from .serializers import Module2RequestSerializer
-from .voice import VoiceFillError, fill_from_speech
+from .voice import REQUIRED_FIELDS, VoiceFillError, fill_from_speech
 
 logger = logging.getLogger("greenguard")
 
@@ -183,8 +183,6 @@ class Module2AnalyzeView(APIView):
         )
 
 
-# Whisper language codes for the app's two languages; anything else is auto-detected.
-_VOICE_LANGUAGES = {"ur": "ur", "en": "en"}
 _VOICE_ERRORS = {
     "no_speech": (
         status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -201,10 +199,12 @@ class Module2VoiceFillView(APIView):
     """POST /api/v1/module2/voice-fill/ -- the soil test form's answers from
     the farmer's voice.
 
-    Multipart: `audio` (a short recording, required) and `language` ("ur" or
-    "en", optional). Returns the transcript, the answers found (only valid
-    module2_field_options.json values, under the same field names as
-    POST /api/v1/module2/analyze/) and the required fields still missing. It
+    Multipart: `audio` (a short recording, required) and `fields` (optional,
+    comma-separated analyze field names: the question the farmer is answering;
+    default the whole form). The speech language is detected. Returns the
+    transcript, the answers found (only valid module2_field_options.json values,
+    under the same field names as POST /api/v1/module2/analyze/, for any layer
+    the farmer spoke about) and the asked fields still missing. It
     runs no soil test and saves nothing: the farmer checks the filled form and
     sends it as usual.
     """
@@ -232,10 +232,16 @@ class Module2VoiceFillView(APIView):
                 {"success": False, "message": "That file is not a voice recording."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        language = _VOICE_LANGUAGES.get(str(request.data.get("language", "")).strip().lower())
+        asked = [field.strip() for field in str(request.data.get("fields", "")).split(",") if field.strip()]
+        unknown = [field for field in asked if field not in REQUIRED_FIELDS]
+        if unknown:
+            return Response(
+                {"success": False, "message": f"Unknown fields: {', '.join(unknown)}."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
-            data = fill_from_speech(audio, language)
+            data = fill_from_speech(audio, asked or None)
         except VoiceFillError as exc:
             http_status, message = _VOICE_ERRORS.get(str(exc), _VOICE_UNAVAILABLE)
             return Response({"success": False, "message": message}, status=http_status)

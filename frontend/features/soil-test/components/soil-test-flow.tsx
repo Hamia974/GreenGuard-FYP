@@ -30,7 +30,7 @@ import {
   symptomImageSrc,
 } from "@/features/module2/field-options";
 import { type Module2FormValues, module2Schema } from "@/features/module2/schemas";
-import type { VoiceFillResult } from "@/features/module2/api";
+import type { VoiceField, VoiceFillResult } from "@/features/module2/api";
 import type { Module2Result } from "@/features/module2/types";
 import { labelFor } from "@/lib/i18n/labels";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
@@ -58,6 +58,45 @@ const STEP_FIELDS: Record<number, (keyof Module2FormValues)[]> = {
   6: [],
   7: ["phValue", "soilMoisturePct", "lightIntensityLux"],
 };
+
+/** What the farmer can say on each step (none on the weather step: the server fetches it). */
+const STEP_VOICE_FIELDS: Record<number, VoiceField[]> = {
+  1: ["crop", "growth_stage"],
+  2: ["soil_type"],
+  3: ["last_fertilizer_type", "days_since_fertilizer"],
+  4: ["irrigation_source", "irrigation_adequacy"],
+  5: ["symptoms"],
+  7: ["ph_value", "soil_moisture_pct", "light_intensity_lux"],
+};
+
+/** The speech service's field names in the form's own names. */
+const VOICE_TO_FORM: Record<VoiceField, keyof Module2FormValues> = {
+  crop: "crop",
+  growth_stage: "growthStage",
+  soil_type: "soilType",
+  last_fertilizer_type: "lastFertilizerType",
+  days_since_fertilizer: "daysSinceFertilizer",
+  irrigation_source: "irrigationSource",
+  irrigation_adequacy: "irrigationAdequacy",
+  symptoms: "symptoms",
+  ph_value: "phValue",
+  soil_moisture_pct: "soilMoisturePct",
+  light_intensity_lux: "lightIntensityLux",
+};
+
+/** Every answer the farmer can speak except the leaf signs, which are a set of ticks. */
+const VOICE_FORM_FIELDS = [
+  "crop",
+  "growthStage",
+  "soilType",
+  "lastFertilizerType",
+  "daysSinceFertilizer",
+  "irrigationSource",
+  "irrigationAdequacy",
+  "phValue",
+  "soilMoisturePct",
+  "lightIntensityLux",
+] as const;
 
 /** Meter readings are required: an empty box becomes undefined so the schema's "required" error fires. */
 function parseRequiredNumber(raw: string): number | undefined {
@@ -122,6 +161,7 @@ export function SoilTestFlow({ farm, onSubmit, onComplete }: SoilTestFlowProps) 
   const {
     register,
     watch,
+    getValues,
     setValue,
     trigger,
     handleSubmit,
@@ -155,40 +195,35 @@ export function SoilTestFlow({ farm, onSubmit, onComplete }: SoilTestFlowProps) 
 
   // Answers heard in the farmer's voice go into the form; nothing is sent until
   // the farmer checks each layer and taps the last button, as when tapping.
-  const applyVoiceAnswers = (answers: VoiceFillResult["answers"]): number => {
-    let count = 0;
-    const fields = [
-      "crop",
-      "growthStage",
-      "soilType",
-      "lastFertilizerType",
-      "daysSinceFertilizer",
-      "irrigationSource",
-      "irrigationAdequacy",
-      "phValue",
-      "soilMoisturePct",
-      "lightIntensityLux",
-    ] as const;
-    for (const field of fields) {
+  // Returns this step's fields that are still empty, so the farmer is told what to add.
+  const applyVoiceAnswers = (answers: VoiceFillResult["answers"]): VoiceField[] => {
+    for (const field of VOICE_FORM_FIELDS) {
       const value = answers[field];
       if (value === undefined || value === null) continue;
-      setValue(field, value as never, { shouldValidate: false });
-      count += 1;
+      setValue(field, value as never, { shouldValidate: true });
     }
     if (answers.symptoms?.length) {
       const next = defaultSymptoms();
       for (const key of answers.symptoms) if (key in next) next[key] = true;
-      setValue("symptoms", next, { shouldValidate: false });
-      count += 1;
+      setValue("symptoms", next, { shouldValidate: true });
     }
-    // Open the first layer that still needs an answer, so the farmer goes on from there.
-    const now = { ...values, ...answers } as Partial<Module2FormValues> & { symptoms?: unknown };
-    const symptomsNow = answers.symptoms?.length ? answers.symptoms : SYMPTOM_KEYS.filter((key) => symptoms[key]);
-    const needs = (index: number) =>
-      index === 5 ? symptomsNow.length === 0 : STEP_FIELDS[index].some((field) => now[field] === undefined || now[field] === "");
-    const first = [1, 2, 3, 4, 5, 7].find(needs);
-    setStep(first ?? STEP_COUNT);
-    return count;
+    const now = getValues();
+    return (STEP_VOICE_FIELDS[step] ?? []).filter((field) => {
+      const name = VOICE_TO_FORM[field];
+      if (name === "symptoms") return !SYMPTOM_KEYS.some((key) => now.symptoms?.[key]);
+      const value = now[name];
+      return value === undefined || value === "" || (typeof value === "number" && Number.isNaN(value));
+    });
+  };
+
+  // The question on screen, for the "Listen" button.
+  const stepQuestion: Record<number, string> = {
+    1: `${tWizard("questions.crop")} ${tWizard("questions.growthStage")}`,
+    2: tWizard("questions.soilType"),
+    3: `${tWizard("questions.lastFertilizerType")} ${tWizard("questions.daysSinceFertilizer")}`,
+    4: `${tWizard("questions.irrigationSource")} ${tWizard("questions.irrigationAdequacy")}`,
+    5: tWizard("questions.symptoms"),
+    7: `${t("meter.title")} ${t("meter.intro")}`,
   };
 
   const toggleSymptom = (key: string) => {
@@ -290,11 +325,14 @@ export function SoilTestFlow({ farm, onSubmit, onComplete }: SoilTestFlowProps) 
   // ---------- Questions ----------
   return (
     <form className={s.card} onSubmit={handleSubmit(submit)} noValidate>
-      <VoiceFill onAnswers={applyVoiceAnswers} />
       <LayerStrip step={step} summaries={summaries} />
 
       <div className={s.body}>
         <p className={s.stepLabel}>{t("layerOf", { step, name: t(`layers.${LAYER_KEYS[step - 1]}`) })}</p>
+
+        {STEP_VOICE_FIELDS[step] && (
+          <VoiceFill key={step} fields={STEP_VOICE_FIELDS[step]} question={stepQuestion[step]} onAnswers={applyVoiceAnswers} />
+        )}
 
         {formError && (
           <p className={l.error} role="alert">

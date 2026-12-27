@@ -68,15 +68,48 @@ class CleanAnswersTests(SimpleTestCase):
         with mock.patch("module2.voice.transcribe", return_value="text"), mock.patch(
             "module2.voice.extract", return_value={}
         ):
-            result = fill_from_speech(SimpleUploadedFile("a.webm", b"x"), "ur")
+            result = fill_from_speech(SimpleUploadedFile("a.webm", b"x"))
         self.assertEqual(result["answers"], {})
         self.assertEqual(result["missing"], list(REQUIRED_FIELDS))
+
+    def test_missing_lists_only_the_asked_fields_but_keeps_other_answers(self):
+        with mock.patch("module2.voice.transcribe", return_value="text"), mock.patch(
+            "module2.voice.extract", return_value={"crop": "wheat", "soil_type": "sandy"}
+        ) as extract:
+            result = fill_from_speech(SimpleUploadedFile("a.webm", b"x"), ["crop", "growth_stage"])
+        self.assertEqual(result["answers"], {"crop": "wheat", "soil_type": "sandy"})
+        self.assertEqual(result["missing"], ["growth_stage"])
+        self.assertEqual(extract.call_args.args[1], ["crop", "growth_stage"])
+
+
+class TranscribeTests(SimpleTestCase):
+    def transcribe_with(self, detected):
+        from .voice import transcribe
+
+        client = mock.Mock()
+        client.audio.transcriptions.create.side_effect = [
+            mock.Mock(text="first pass", language=detected),
+            mock.Mock(text="urdu pass"),
+        ]
+        with mock.patch("module2.voice._client", return_value=client):
+            text = transcribe(SimpleUploadedFile("a.webm", b"x"))
+        return text, client.audio.transcriptions.create.call_args_list
+
+    def test_english_is_kept(self):
+        text, calls = self.transcribe_with("English")
+        self.assertEqual(text, "first pass")
+        self.assertEqual(len(calls), 1)
+
+    def test_anything_else_is_redone_as_urdu(self):
+        text, calls = self.transcribe_with("Hindi")
+        self.assertEqual(text, "urdu pass")
+        self.assertEqual(calls[1].kwargs["language"], "ur")
 
 
 @override_settings(VOICE_MAX_AUDIO_BYTES=1000)
 class VoiceFillViewTests(SimpleTestCase):
-    def post(self, audio=None, language="ur", user=True):
-        data = {"language": language}
+    def post(self, audio=None, fields=None, user=True):
+        data = {} if fields is None else {"fields": fields}
         if audio is not None:
             data["audio"] = audio
         request = APIRequestFactory().post("/api/v1/module2/voice-fill/", data, format="multipart")
@@ -106,13 +139,16 @@ class VoiceFillViewTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data["success"])
         self.assertEqual(response.data["data"], found)
-        self.assertEqual(fill.call_args.args[1], "ur")
+        self.assertIsNone(fill.call_args.args[1])
 
-    def test_unknown_language_is_auto_detected(self):
+    def test_passes_the_asked_fields(self):
         found = {"transcript": "t", "answers": {}, "missing": []}
         with mock.patch("module2.views.fill_from_speech", return_value=found) as fill:
-            self.post(self.recording(), language="fr")
-        self.assertIsNone(fill.call_args.args[1])
+            self.post(self.recording(), fields="crop, growth_stage")
+        self.assertEqual(fill.call_args.args[1], ["crop", "growth_stage"])
+
+    def test_rejects_unknown_fields(self):
+        self.assertEqual(self.post(self.recording(), fields="crop,farm_id").status_code, 400)
 
     def test_no_speech_is_422(self):
         with mock.patch("module2.views.fill_from_speech", side_effect=VoiceFillError("no_speech")):

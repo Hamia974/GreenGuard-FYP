@@ -342,8 +342,10 @@
 
 .probe label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 6px;
+  min-width: 0;
 }
 
 .probe span {
@@ -352,6 +354,8 @@
 }
 
 .probe input {
+  width: 100%;
+  min-width: 0;
   height: 52px;
   padding: 0 16px;
   border-radius: var(--r-inner);
@@ -1179,6 +1183,12 @@
 
 .voice[data-phase="recording"] {
   border-color: color-mix(in srgb, var(--risk) 55%, transparent);
+}
+
+.voiceButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .voiceButton.voiceButton {

@@ -57,18 +57,33 @@
     "pdfName": "Green Guard soil test {date}"
   },
   "voice": {
-    "title": "Speak your answers",
-    "start": "Speak your answers",
+    "title": "Say your answer",
+    "start": "Say your answer",
     "stop": "Stop",
-    "again": "Speak again",
+    "again": "Say again",
     "working": "Listening…",
-    "intro": "Tap and tell us about your crop, soil, fertilizer, water and leaves, in Urdu, Punjabi or English. The form fills itself; you check it before sending.",
+    "intro": "Tap and say your answer to this question, in Urdu, Punjabi or English. We choose it below for you to check. Or just tap it.",
     "recording": "Recording {time} · tap Stop when you finish",
-    "sending": "Reading your answers…",
-    "filled": "{count, plural, one {Filled # answer.} other {Filled # answers.}} Please check each layer before you send.",
-    "noneFilled": "No answers were found. Try again, or fill the form by tapping.",
+    "sending": "Reading your answer…",
+    "gotIt": "Got it. Check the answer below.",
+    "missedSome": "We didn't catch: {fields}. Say it again, or tap it below.",
+    "noneCaught": "We couldn't find an answer to this question. Say it again, or tap it below.",
+    "listSeparator": ", ",
     "heard": "We heard:",
-    "micBlocked": "Allow the microphone to speak your answers, or fill the form by tapping.",
-    "nothingRecorded": "Nothing was recorded. Please try again."
+    "micBlocked": "Allow the microphone to speak your answer, or tap it below.",
+    "nothingRecorded": "Nothing was recorded. Please try again.",
+    "fields": {
+      "crop": "the crop",
+      "growth_stage": "how big the crop is",
+      "soil_type": "the soil type",
+      "last_fertilizer_type": "the fertilizer",
+      "days_since_fertilizer": "how long ago",
+      "irrigation_source": "where the water comes from",
+      "irrigation_adequacy": "if the water is enough",
+      "symptoms": "what the leaves look like",
+      "ph_value": "pH",
+      "soil_moisture_pct": "moisture",
+      "light_intensity_lux": "light"
+    }
   }
 }

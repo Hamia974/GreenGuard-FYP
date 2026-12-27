@@ -3491,16 +3491,16 @@ Validation rules:
 POST /api/v1/module2/voice-fill/
 ```
 
-Added 2026-12-27. Helps farmers who find typing hard: the farmer describes the field out loud (Urdu, Punjabi, English or a mix) and the soil test form fills itself. **It only fills the form.** The farmer checks every answer and sends the form with `POST /api/v1/module2/analyze/` as usual. Nothing is stored: not the recording, not the text.
+Added 2026-12-27. Helps farmers who find typing hard: on each step of the soil test the farmer answers that step's question out loud (Urdu, Punjabi, English or a mix) and the answer is selected in the form. **It only fills the form.** The farmer checks every answer and sends the form with `POST /api/v1/module2/analyze/` as usual. Nothing is stored: not the recording, not the text.
 
-How it works: Groq's Whisper model (`VOICE_TRANSCRIBE_MODEL`, default `whisper-large-v3`) turns the recording into text; a Groq-hosted language model (`VOICE_FILL_MODEL`, default the Health buddy's model) picks out only the answers the farmer clearly gave. The backend then keeps only values that exist in `module2_field_options.json` (and the numeric limits of the analyze request) and drops everything else, so the reply can never hold a value the form does not offer. Uses the same `GROQ_API_KEY` as the Health buddy. Throttle scope `voice` (`THROTTLE_RATE_VOICE`, default 10/min).
+How it works: Groq's Whisper model (`VOICE_TRANSCRIBE_MODEL`, default `whisper-large-v3`) turns the recording into text. It first detects the language; when the speech is not English it is written again as Urdu (with a short list of farming and number words as a hint), because Whisper often writes Urdu or Punjabi speech in Hindi script or translates it. English speech is kept as heard. Then a Groq-hosted language model (`VOICE_FILL_MODEL`, default the Health buddy's model) picks out only the answers the farmer clearly gave. The backend then keeps only values that exist in `module2_field_options.json` (and the numeric limits of the analyze request) and drops everything else, so the reply can never hold a value the form does not offer. Uses the same `GROQ_API_KEY` as the Health buddy. Throttle scope `voice` (`THROTTLE_RATE_VOICE`, default 10/min).
 
 **Request** — `multipart/form-data`
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `audio` | file | Yes | A short recording (`audio/*`, `video/webm` or `video/mp4` as browsers record it), at most `VOICE_MAX_AUDIO_BYTES` (default 5 MB, about one minute) |
-| `language` | string | No | `ur` or `en`: the language the farmer is likely to speak. Anything else is auto-detected |
+| `fields` | string | No | The question on screen, as comma-separated analyze field names (e.g. `crop,growth_stage`). The answer is read as most likely about these fields, and `missing` lists only these. Leave it out to ask about all required fields. An unknown name is a 400 |
 
 **Response 200**
 
@@ -3526,13 +3526,13 @@ How it works: Groq's Whisper model (`VOICE_TRANSCRIBE_MODEL`, default `whisper-l
 }
 ```
 
-`answers` uses the analyze request's field names and values; any key may be absent (the farmer did not say it). `symptoms` is a **list of the true keys** (not the analyze request's object of booleans). The form rule is kept: `days_since_fertilizer` is `not_applicable` exactly when `last_fertilizer_type` is `No_Fertilizer`. `missing` lists the analyze request's required fields that were not found.
+`answers` uses the analyze request's field names and values; any key may be absent (the farmer did not say it). `symptoms` is a **list of the true keys** (not the analyze request's object of booleans). The form rule is kept: `days_since_fertilizer` is `not_applicable` exactly when `last_fertilizer_type` is `No_Fertilizer`. `answers` may hold values for other steps too, when the farmer said them. `missing` lists the asked `fields` (or, without `fields`, all required fields) that were not found.
 
 **Errors**
 
 | Status | When |
 |---|---|
-| 400 | No recording, or the file is not audio |
+| 400 | No recording, the file is not audio, or `fields` names an unknown field |
 | 401 | Not signed in |
 | 413 | Recording larger than `VOICE_MAX_AUDIO_BYTES` |
 | 422 | No words could be heard in the recording |

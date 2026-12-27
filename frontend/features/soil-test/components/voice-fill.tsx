@@ -1,18 +1,19 @@
 "use client";
 
-import { Loader2, Mic, RotateCcw, Square } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { Check, Loader2, Mic, RotateCcw, Square } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { ListenButton } from "@/components/listen-button";
 import l from "@/features/leaf-test/leaf-intel.module.css";
-import { type VoiceFillResult, voiceFillSoilTest } from "@/features/module2/api";
+import { type VoiceField, type VoiceFillResult, voiceFillSoilTest } from "@/features/module2/api";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
 
 import s from "../soil-intel.module.css";
 
 const SW = 1.75;
-/** The backend takes about a minute of speech; recording stops by itself then. */
-const MAX_SECONDS = 60;
+/** One question's answer is short; recording stops by itself after this. */
+const MAX_SECONDS = 45;
 
 type Phase = "idle" | "recording" | "sending" | "done" | "error";
 
@@ -23,24 +24,31 @@ function recordingType(): string | undefined {
 }
 
 interface VoiceFillProps {
-  /** Puts the answers into the form; returns how many were filled. */
-  onAnswers: (answers: VoiceFillResult["answers"]) => number;
+  /** The fields of the question on screen: what the farmer is answering. */
+  fields: VoiceField[];
+  /** The question as it is shown, for the "Listen" button. */
+  question: string;
+  /**
+   * Puts the answers into the form (any layer the farmer spoke about) and
+   * returns which of this question's fields are still empty.
+   */
+  onAnswers: (answers: VoiceFillResult["answers"]) => VoiceField[];
 }
 
 /**
- * "Speak your answers": the farmer describes the field in Urdu, Punjabi or
- * English; the backend picks out the soil test answers and they fill the form.
- * The farmer still checks every layer and sends the form as usual. Hidden on
- * browsers that cannot record.
+ * "Say your answer" for one layer of the soil test: the farmer can hear the
+ * question, answers it out loud (Urdu, Punjabi or English), and the answer is
+ * selected in the form below for them to check. Says plainly what it did not
+ * catch, so the farmer can say it again or tap it. Hidden on browsers that
+ * cannot record.
  */
-export function VoiceFill({ onAnswers }: VoiceFillProps) {
+export function VoiceFill({ fields, question, onAnswers }: VoiceFillProps) {
   const t = useTranslations("soilTest.voice");
-  const locale = useLocale();
   const parseApiError = useParseApiError();
   const [supported, setSupported] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
-  const [heard, setHeard] = useState<{ transcript: string; count: number } | null>(null);
+  const [result, setResult] = useState<{ transcript: string; caught: number; missing: VoiceField[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -58,14 +66,13 @@ export function VoiceFill({ onAnswers }: VoiceFillProps) {
     };
   }, []);
 
-  if (!supported) return null;
-
   const send = async (audio: Blob) => {
     setPhase("sending");
     try {
-      const result = await voiceFillSoilTest(audio, locale);
-      const count = onAnswers(result.answers);
-      setHeard({ transcript: result.transcript, count });
+      const heard = await voiceFillSoilTest(audio, fields);
+      const missing = onAnswers(heard.answers);
+      const caught = fields.filter((field) => !heard.missing.includes(field)).length;
+      setResult({ transcript: heard.transcript, caught, missing });
       setPhase("done");
     } catch (failure) {
       setError(parseApiError(failure).message);
@@ -81,7 +88,7 @@ export function VoiceFill({ onAnswers }: VoiceFillProps) {
 
   const start = async () => {
     setError(null);
-    setHeard(null);
+    setResult(null);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -119,29 +126,32 @@ export function VoiceFill({ onAnswers }: VoiceFillProps) {
   };
 
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const listen = <ListenButton text={question} className={`${l.btnGlass} ${s.voiceButton}`} />;
+
+  // No recording here: the farmer can still hear the question.
+  if (!supported) return <div className={s.voice}>{listen}</div>;
 
   return (
     <section className={s.voice} aria-label={t("title")} data-phase={phase}>
-      {phase === "recording" ? (
-        <button type="button" className={`${l.btnPrimary} ${s.voiceButton}`} onClick={stop}>
-          <Square strokeWidth={SW} aria-hidden="true" />
-          {t("stop")}
-        </button>
-      ) : phase === "sending" ? (
-        <button type="button" className={`${l.btnGlass} ${s.voiceButton}`} disabled>
-          <Loader2 strokeWidth={SW} aria-hidden="true" className={s.voiceSpin} />
-          {t("working")}
-        </button>
-      ) : (
-        <button type="button" className={`${l.btnGlass} ${s.voiceButton}`} onClick={start}>
-          {phase === "idle" ? (
-            <Mic strokeWidth={SW} aria-hidden="true" />
-          ) : (
-            <RotateCcw strokeWidth={SW} aria-hidden="true" />
-          )}
-          {phase === "idle" ? t("start") : t("again")}
-        </button>
-      )}
+      <div className={s.voiceButtons}>
+        {listen}
+        {phase === "recording" ? (
+          <button type="button" className={`${l.btnPrimary} ${s.voiceButton}`} onClick={stop}>
+            <Square strokeWidth={SW} aria-hidden="true" />
+            {t("stop")}
+          </button>
+        ) : phase === "sending" ? (
+          <button type="button" className={`${l.btnGlass} ${s.voiceButton}`} disabled>
+            <Loader2 strokeWidth={SW} aria-hidden="true" className={s.voiceSpin} />
+            {t("working")}
+          </button>
+        ) : (
+          <button type="button" className={`${l.btnPrimary} ${s.voiceButton}`} onClick={start}>
+            {phase === "idle" ? <Mic strokeWidth={SW} aria-hidden="true" /> : <RotateCcw strokeWidth={SW} aria-hidden="true" />}
+            {phase === "idle" ? t("start") : t("again")}
+          </button>
+        )}
+      </div>
 
       <div className={s.voiceText} aria-live="polite">
         {phase === "idle" && <p>{t("intro")}</p>}
@@ -152,14 +162,25 @@ export function VoiceFill({ onAnswers }: VoiceFillProps) {
           </p>
         )}
         {phase === "sending" && <p>{t("sending")}</p>}
-        {phase === "done" && heard && (
+        {phase === "done" && result && (
           <>
-            <p>
-              <b>{heard.count > 0 ? t("filled", { count: heard.count }) : t("noneFilled")}</b>
-            </p>
+            {result.missing.length === 0 ? (
+              <p className={s.voiceGood}>
+                <Check strokeWidth={2.5} aria-hidden="true" />
+                <b>{t("gotIt")}</b>
+              </p>
+            ) : (
+              <p>
+                <b>
+                  {result.caught === 0
+                    ? t("noneCaught")
+                    : t("missedSome", { fields: result.missing.map((field) => t(`fields.${field}`)).join(t("listSeparator")) })}
+                </b>
+              </p>
+            )}
             <p className={s.voiceHeard}>
               {/* The farmer may speak a different language from the page's, so the text keeps its own direction. */}
-              {t("heard")} <bdi>“{heard.transcript}”</bdi>
+              {t("heard")} <bdi>“{result.transcript}”</bdi>
             </p>
           </>
         )}

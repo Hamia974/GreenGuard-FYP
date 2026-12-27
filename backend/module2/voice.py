@@ -1,8 +1,12 @@
 """Fill the soil test form from what the farmer says.
 
-The farmer speaks (Urdu, Punjabi, English or a mix). Groq's Whisper model turns
-the recording into text; a Groq-hosted language model then picks out only the
-answers the farmer clearly gave, as values of the soil test form. Every value
+The farmer answers one layer's question out loud (Urdu, Punjabi, English or a
+mix). Groq's Whisper model turns the recording into text: it first detects the
+language, keeps English as it is, and transcribes anything else as Urdu (with
+farming words as a hint), which is far more accurate for Urdu and Punjabi speech
+than letting it guess. A Groq-hosted language model then picks out only the
+answers the farmer clearly gave, as values of the soil test form. Answers to
+other layers are kept too, in case the farmer says more than was asked. Every value
 is checked against module2_field_options.json here, so nothing outside the
 form's own options can come back. The farmer then checks the filled form and
 sends it as usual: this never sends a soil test by itself, and never saves the
@@ -130,8 +134,36 @@ Return one JSON object with only these keys, and only for answers the farmer cle
 Rules:
 - Leave a key out when the farmer did not say it. Never guess, never fill a default.
 - Use only the exact values listed. Convert times into the day ranges given.
-- Numbers only when the farmer said them. Do not invent readings.
+- Numbers only when the farmer said them. Do not invent readings. Urdu number words:
+  saadhe/ساڑھے X = X.5, sawa/سوا X = X.25, pone/پونے X = X - 0.25, dedh/ڈیڑھ = 1.5,
+  dhai/ڈھائی = 2.5, aashariya/اعشاریہ = decimal point, hazaar/ہزار = 1000.
+  Speech-to-text often writes ساڑھے as سالے, ساڑے or سارے when it comes just before a number:
+  read those as ساڑھے (so "سالے سات" = 7.5).
 - Return JSON only, no other text."""
+
+
+# The question each field answers, so the model knows what the farmer was asked.
+FIELD_QUESTIONS = {
+    "crop": "Which crop is it?",
+    "growth_stage": "What stage is the crop at?",
+    "soil_type": "What kind of soil is it?",
+    "last_fertilizer_type": "Which fertilizer was used last?",
+    "days_since_fertilizer": "How long ago was it used?",
+    "irrigation_source": "Where does the water come from?",
+    "irrigation_adequacy": "Does the crop get enough water?",
+    "symptoms": "What do the leaves look like?",
+    "ph_value": "What is the soil meter's pH reading?",
+    "soil_moisture_pct": "What is the soil meter's moisture reading?",
+    "light_intensity_lux": "What is the light reading in lux?",
+}
+# Whisper's language names for speech kept as it is; anything else is redone as Urdu.
+KEEP_AS_DETECTED = {"english", "en"}
+# Farming words in Urdu script, so Whisper spells them the way farmers say them.
+URDU_HINT = (
+    "گندم، کپاس، مکئی، چاول، دھان، گنا، کماد، ٹماٹر، آلو، چنا۔ "
+    "میرا، ریتلی، چکنی، کلر۔ یوریا، ڈی اے پی، پوٹاش، گوبر کی کھاد۔ "
+    "ٹیوب ویل، نہری پانی، بارانی۔ پی ایچ ساڑھے چھ، پونے سات، سوا سات، ڈیڑھ، اعشاریہ، نمی فیصد، روشنی ہزار لکس۔"
+)
 
 
 class VoiceFillError(Exception):
@@ -157,17 +189,30 @@ def _client() -> groq.Groq:
     return groq.Groq(timeout=settings.VOICE_FILL_TIMEOUT_SECONDS, max_retries=1)
 
 
-def transcribe(audio_file, language: str | None) -> str:
-    """The recording as text (Whisper). Raises VoiceFillError when nothing usable came back."""
+def transcribe(audio_file) -> str:
+    """The recording as text (Whisper). Raises VoiceFillError when nothing usable came back.
+
+    Pass 1 detects the language. English is kept. Anything else (Urdu, and Punjabi
+    or Urdu that Whisper often calls Hindi) is transcribed again as Urdu, in Urdu
+    script, with farming words as a hint.
+    """
     audio_file.seek(0)
+    audio = (audio_file.name or "speech.webm", audio_file.read())
     try:
-        result = _client().audio.transcriptions.create(
-            file=(audio_file.name or "speech.webm", audio_file.read()),
-            model=settings.VOICE_TRANSCRIBE_MODEL,
-            language=language or None,
-            temperature=0,
-            response_format="json",
+        client = _client()
+        first = client.audio.transcriptions.create(
+            file=audio, model=settings.VOICE_TRANSCRIBE_MODEL, temperature=0, response_format="verbose_json"
         )
+        result = first
+        if str(getattr(first, "language", "") or "").strip().lower() not in KEEP_AS_DETECTED:
+            result = client.audio.transcriptions.create(
+                file=audio,
+                model=settings.VOICE_TRANSCRIBE_MODEL,
+                language="ur",
+                prompt=URDU_HINT,
+                temperature=0,
+                response_format="json",
+            )
     except groq.GroqError as exc:
         logger.warning("Voice fill: transcription failed (%s).", exc.__class__.__name__)
         raise VoiceFillError("transcription") from exc
@@ -177,9 +222,16 @@ def transcribe(audio_file, language: str | None) -> str:
     return text
 
 
-def extract(transcript: str) -> dict:
-    """The model's raw answers for the transcript (not yet checked)."""
+def extract(transcript: str, asked: list[str] | None = None) -> dict:
+    """The model's raw answers for the transcript (not yet checked).
+
+    `asked` are the fields of the question the farmer was answering; the model is
+    told the question, and still keeps anything else the farmer clearly said.
+    """
     prompt = SYSTEM_PROMPT.format(fields=_hint_lines(), symptoms=_symptom_line())
+    if asked:
+        questions = " ".join(FIELD_QUESTIONS[field] for field in asked if field in FIELD_QUESTIONS)
+        prompt += f"\n\nThe farmer was asked: {questions} The answer is most likely about that."
     try:
         reply = _client().chat.completions.create(
             model=settings.VOICE_FILL_MODEL,
@@ -237,12 +289,17 @@ def clean_answers(raw: dict) -> dict:
     return answers
 
 
-def fill_from_speech(audio_file, language: str | None) -> dict:
-    """Transcript, the answers found, and which required answers are still missing."""
-    transcript = transcribe(audio_file, language)
-    answers = clean_answers(extract(transcript))
+def fill_from_speech(audio_file, asked: list[str] | None = None) -> dict:
+    """Transcript, the answers found, and which asked fields are still missing.
+
+    `asked` defaults to the whole form. "missing" lists only asked fields; answers to
+    other layers the farmer happened to give are returned too.
+    """
+    asked = list(asked or REQUIRED_FIELDS)
+    transcript = transcribe(audio_file)
+    answers = clean_answers(extract(transcript, asked))
     return {
         "transcript": transcript,
         "answers": answers,
-        "missing": [field for field in REQUIRED_FIELDS if field not in answers],
+        "missing": [field for field in asked if field not in answers],
     }

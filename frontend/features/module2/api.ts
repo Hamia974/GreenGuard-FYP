@@ -197,6 +197,20 @@ export async function submitModule2Analysis(
 // Speech-to-text and the language model on Groq, plus a sleeping backend.
 const VOICE_FILL_TIMEOUT_MS = 90_000;
 
+/** The analyze request's field names, as the voice endpoint takes and returns them. */
+export type VoiceField =
+  | "crop"
+  | "growth_stage"
+  | "soil_type"
+  | "last_fertilizer_type"
+  | "days_since_fertilizer"
+  | "irrigation_source"
+  | "irrigation_adequacy"
+  | "symptoms"
+  | "ph_value"
+  | "soil_moisture_pct"
+  | "light_intensity_lux";
+
 interface RawVoiceFill {
   transcript: string;
   answers: {
@@ -212,25 +226,29 @@ interface RawVoiceFill {
     soil_moisture_pct?: number;
     light_intensity_lux?: number;
   };
-  missing: string[];
+  missing: VoiceField[];
 }
 
 /** The soil test answers heard in the farmer's voice, in the form's own field names. */
 export interface VoiceFillResult {
   transcript: string;
   answers: Partial<Omit<Module2FormValues, "symptoms">> & { symptoms?: string[] };
+  /** The asked fields that were not heard. */
+  missing: VoiceField[];
 }
 
 /**
- * Sends a recording of the farmer describing the field; returns the answers
- * found (only values the form offers). It runs no soil test: the farmer checks
- * the filled form and sends it as usual.
+ * Sends a recording of the farmer answering one layer's question (`fields`);
+ * returns the answers found (only values the form offers, for any layer the
+ * farmer spoke about) and the asked fields not heard. The speech language is
+ * detected by the backend. It runs no soil test: the farmer checks the filled
+ * form and sends it as usual.
  */
-export async function voiceFillSoilTest(audio: Blob, language: string): Promise<VoiceFillResult> {
+export async function voiceFillSoilTest(audio: Blob, fields: VoiceField[]): Promise<VoiceFillResult> {
   const extension = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";
   const formData = new FormData();
   formData.append("audio", audio, `answers.${extension}`);
-  formData.append("language", language);
+  formData.append("fields", fields.join(","));
   const { data } = await apiClient.post<ApiEnvelope<RawVoiceFill>>("/module2/voice-fill/", formData, {
     headers: { "Content-Type": "multipart/form-data" },
     timeout: VOICE_FILL_TIMEOUT_MS,
@@ -252,5 +270,6 @@ export async function voiceFillSoilTest(audio: Blob, language: string): Promise<
       soilMoisturePct: a.soil_moisture_pct,
       lightIntensityLux: a.light_intensity_lux,
     },
+    missing: raw.missing ?? [],
   };
 }
