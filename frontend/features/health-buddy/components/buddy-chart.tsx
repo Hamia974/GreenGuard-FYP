@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useMessages, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ListenButton } from "@/components/listen-button";
 import l from "@/features/leaf-test/leaf-intel.module.css";
+import { slugFromDisplayName } from "@/features/module1/components/disease-name";
+import { labelFor } from "@/lib/i18n/labels";
 
 import type { BuddyFarmDetail, Level } from "../api";
 import s from "./buddy-chart.module.css";
@@ -97,6 +99,7 @@ export function BuddyChart({
 }) {
   const t = useTranslations("healthBuddy.chart");
   const format = useFormatter();
+  const messages = useMessages();
   const [tab, setTab] = useState<ChartTab>(initialTab);
   const { soil, weather, leaf, forecast } = farm.trends;
   // The open tab explained aloud; a new tab stops the old explanation.
@@ -130,7 +133,10 @@ export function BuddyChart({
         key: p.at,
         day: localDay(p.at),
         v: outcome.v,
-        text: p.disease ?? t(`outcome.${outcome.key}`),
+        // The disease in the page's language (the module sends its English name).
+        text: p.disease
+          ? labelFor(messages.diseases, slugFromDisplayName(p.disease), p.disease)
+          : t(`outcome.${outcome.key}`),
         color: outcome.color,
       };
     });

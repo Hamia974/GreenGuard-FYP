@@ -146,6 +146,13 @@
   min-height: 140px;
 }
 
+/* The graph runs oldest to newest left to right in both languages. Its SVG text keeps
+   that direction too: on an Urdu page "end" would otherwise mean the left edge, and the
+   axis labels would spill into the plot. Urdu words inside still read right to left. */
+.chart :global(svg) {
+  direction: ltr;
+}
+
 .dot {
   fill: var(--buddy-done);
   stroke: #121a10;
