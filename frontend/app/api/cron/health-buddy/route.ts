@@ -18,13 +18,27 @@ function backendApi(): string | null {
   return base && /^https?:\/\//.test(base) ? base : null;
 }
 
-async function startCheck(url: string, secret: string): Promise<Response> {
+// Keep trying until shortly before maxDuration: a waking Render service can
+// hold the request for ~35 s, or answer 502/503 at once until it is up.
+const GIVE_UP_AFTER_MS = 55_000;
+const PAUSE_MS = 5_000;
+
+async function startCheck(url: string, secret: string, timeoutMs: number): Promise<Response> {
   return fetch(url, {
     method: "POST",
     headers: { "X-Cron-Secret": secret },
     cache: "no-store",
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
+}
+
+function reasonOf(error: unknown): string {
+  if (error instanceof Error) {
+    const cause = (error as Error & { cause?: unknown }).cause;
+    const detail = cause instanceof Error ? `: ${cause.message}` : "";
+    return `${error.name}: ${error.message}${detail}`;
+  }
+  return String(error);
 }
 
 export async function GET(request: Request) {
@@ -36,21 +50,33 @@ export async function GET(request: Request) {
   if (!api) return NextResponse.json({ ok: false, error: "Backend URL is not set." }, { status: 500 });
   const url = `${api}/health-buddy/scheduled-run/`;
 
-  // Two tries: the first may only wake the backend up.
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
+  const started = Date.now();
+  const failures: string[] = [];
+  for (let attempt = 1; ; attempt += 1) {
+    const left = GIVE_UP_AFTER_MS - (Date.now() - started);
+    if (left < 1_000) break;
     try {
-      const response = await startCheck(url, secret);
+      const response = await startCheck(url, secret, left);
       const body = await response.json().catch(() => null);
       // 202 = started, 409 = a run is already going: both mean the check is happening.
       if (response.status === 202 || response.status === 409) {
-        return NextResponse.json({ ok: true, status: response.status, body });
+        return NextResponse.json({ ok: true, status: response.status, attempts: attempt, body });
       }
       if (response.status < 500) {
+        console.error(`[cron/health-buddy] backend answered ${response.status}`, body);
         return NextResponse.json({ ok: false, status: response.status, body }, { status: 502 });
       }
-    } catch {
-      // Timed out or could not connect: the backend was probably asleep. Try again.
+      failures.push(`try ${attempt}: HTTP ${response.status}`);
+    } catch (error) {
+      failures.push(`try ${attempt}: ${reasonOf(error)}`);
     }
+    console.error(`[cron/health-buddy] ${failures.at(-1)} after ${Date.now() - started} ms`);
+    // The backend may be waking up: wait, then try again.
+    if (GIVE_UP_AFTER_MS - (Date.now() - started) <= PAUSE_MS) break;
+    await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }
-  return NextResponse.json({ ok: false, error: "The backend did not answer." }, { status: 504 });
+  return NextResponse.json(
+    { ok: false, error: "The backend did not answer.", failures },
+    { status: 504 },
+  );
 }
