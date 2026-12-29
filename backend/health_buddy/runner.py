@@ -41,11 +41,21 @@ def run_all(
     if recorder is None:
         recorder = RunRecorder(dry_run=dry_run, model=model, trigger=trigger, farm_id=farm_id)
     error = None
+    checked = alerts = failed = 0
     try:
         users = list(farmers_to_check(email=email, farm_id=farm_id))
         recorder.event("run_start", farmers_total=len(users))
+        # One line at the start and one at the end, so the hosting log shows every run
+        # even where the run's own file does not survive a restart (Render's free plan).
+        logger.info(
+            "Health buddy run %s started (trigger=%s, dry_run=%s, farmers=%d).",
+            recorder.run_id, trigger, dry_run, len(users),
+        )
         for user in users:
             outcome = run_for_user(user, dry_run=dry_run, only_farm_id=farm_id, model=model, recorder=recorder)
+            checked += 1
+            alerts += len(outcome.alerts)
+            failed += bool(outcome.error)
             if on_farmer_done:
                 on_farmer_done(outcome)
             # Stop the whole run when the key or the service is the problem, not this farmer.
@@ -57,6 +67,10 @@ def run_all(
         error = f"The run stopped: {exc.__class__.__name__}."
     finally:
         recorder.finish(error=error)
+        logger.info(
+            "Health buddy run %s finished (trigger=%s): %d farmers checked, %d alerts, %d farmer errors%s.",
+            recorder.run_id, trigger, checked, alerts, failed, f"; stopped: {error}" if error else "",
+        )
         close_old_connections()
     return recorder
 
