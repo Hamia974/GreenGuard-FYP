@@ -59,7 +59,19 @@ export function BuddyAlerts() {
     }
   };
 
-  if (state === "loading" || state === "unsupported" || !key) return null;
+  if (state === "loading") return null;
+  // Say why there is no switch (an iPhone browser tab, an in-app browser), rather than hide it.
+  if (state === "unsupported") {
+    return (
+      <div className={s.alerts} data-state={state}>
+        <p>
+          <BellOff aria-hidden="true" />
+          {t("unsupported")}
+        </p>
+      </div>
+    );
+  }
+  if (!key) return null;
 
   return (
     <div className={s.alerts} data-state={state}>
