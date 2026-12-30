@@ -6,7 +6,6 @@ comes from a real event in a run; nothing is simulated.
 """
 
 import json
-import os
 import re
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -19,6 +18,7 @@ from notifications.models import Notification
 from predictions.models import Prediction
 
 from . import runlog
+from .agent import groq_keys
 from .data import _leaf_outcome
 from .tools import ALERT_PREFIX, NEXT_STEPS
 
@@ -53,7 +53,7 @@ def agent_status() -> dict:
     running = runlog.running_run()
     if running:
         return {"state": "processing", "reason": None}
-    if not os.environ.get("GROQ_API_KEY"):
+    if not groq_keys():
         return {"state": "unavailable", "reason": "not_configured"}
     last = next(iter(runlog.list_runs(limit=1)), None)
     if last and last.get("error") and ("API key" in last["error"] or "reach Groq" in last["error"]):
@@ -68,16 +68,20 @@ def _covers(run: dict, user_id: str, farm_id: str) -> bool:
     # The farmer's own check counts from its first moment, before any step is written.
     if run.get("for_user") == user_id:
         return True
-    return any(event.get("farmer_id") == user_id for event in run.get("events", []))
+    mine = [event for event in run.get("events", []) if event.get("farmer_id") == user_id]
+    # Runs that check one farm at a time say which farm; then only a farm that was really
+    # checked counts (not one added later, or one the run never reached).
+    if any(event.get("for_farm") for event in mine):
+        return any(event.get("for_farm") == farm_id for event in mine)
+    return bool(mine)
 
 
-def _runs_for_farm(user_id: str, farm_id: str, limit: int = 60) -> list[dict]:
-    runs = []
-    for path in runlog._recent_files(limit):
-        run = runlog._load(path)
-        if run and _covers(run, user_id, farm_id):
-            runs.append(run)
-    return runs
+def _recent_runs(limit: int = 60) -> list[dict]:
+    return [run for run in (runlog._load(path) for path in runlog._recent_files(limit)) if run]
+
+
+def _runs_for_farm(user_id: str, farm_id: str, limit: int = 60, recent: list[dict] | None = None) -> list[dict]:
+    return [run for run in (recent if recent is not None else _recent_runs(limit)) if _covers(run, user_id, farm_id)]
 
 
 def _farm_events(run: dict, user_id: str, farm_id: str) -> list[dict]:
@@ -372,18 +376,58 @@ def _evidence(run: dict | None, user_id: str, farm_id: str) -> dict:
     return found
 
 
+def _last_check_at(runs: list[dict], user_id: str, farm_id: str) -> str | None:
+    last_ok = next((r for r in runs if timeline(r, user_id, farm_id)["status"] == "completed"), None)
+    return last_ok["finished_at"] if last_ok else None
+
+
+def _current_alert(alerts: list, last_check_at: str | None):
+    """The newest alert, if it came within a day of the last check: the farm still needs a look."""
+    since = (_parse(last_check_at) if last_check_at else timezone.now()) - timedelta(hours=24)
+    return alerts[0] if alerts and alerts[0].created_at >= since else None
+
+
+def _health(current, last_check_at: str | None) -> str:
+    if current:
+        return "needs_look"
+    return "clear" if last_check_at else "not_checked"
+
+
+def farm_statuses(user, farms: list[Farm]) -> list[dict]:
+    """Every farm at a glance, for the farmer's overview: its state after its last check."""
+    user_id = str(user.id)
+    recent = _recent_runs()
+    statuses = []
+    for farm in farms:
+        farm_id = str(farm.id)
+        last_check_at = _last_check_at(_runs_for_farm(user_id, farm_id, recent=recent), user_id, farm_id)
+        latest = list(
+            Notification.objects.filter(user=user, title__startswith=f"{ALERT_PREFIX} · {farm.farm_name}:")
+            .order_by("-created_at")[:1]
+        )
+        current = _current_alert(latest, last_check_at)
+        statuses.append(
+            {
+                "farm_id": farm_id,
+                "farm_name": farm.farm_name,
+                "health": _health(current, last_check_at),
+                "last_check_at": last_check_at,
+                "alert_title": current.title.split(":", 1)[-1].strip() if current else None,
+            }
+        )
+    return statuses
+
+
 def farm_detail(user, farm: Farm) -> dict:
     user_id, farm_id = str(user.id), str(farm.id)
     runs = _runs_for_farm(user_id, farm_id)
-    last_ok = next((r for r in runs if timeline(r, user_id, farm_id)["status"] == "completed"), None)
-    last_check_at = last_ok["finished_at"] if last_ok else None
+    last_check_at = _last_check_at(runs, user_id, farm_id)
 
     alerts = list(
         Notification.objects.filter(user=user, title__startswith=f"{ALERT_PREFIX} · {farm.farm_name}:")
         .order_by("-created_at")[:5]
     )
-    since = (_parse(last_check_at) if last_check_at else timezone.now()) - timedelta(hours=24)
-    current = alerts[0] if alerts and alerts[0].created_at >= since else None
+    current = _current_alert(alerts, last_check_at)
 
     recent_alerts = list(
         Notification.objects.filter(
@@ -421,12 +465,7 @@ def farm_detail(user, farm: Farm) -> dict:
     if leaf_info is None or leaf_info["age_days"] > LEAF_FRESH_DAYS:
         suggest.append("leaf")
 
-    if current:
-        health = "needs_look"
-    elif last_check_at:
-        health = "clear"
-    else:
-        health = "not_checked"
+    health = _health(current, last_check_at)
 
     observation = None
     if current:
@@ -481,7 +520,8 @@ def overview_for(user, farm_id: str | None) -> dict:
     return {
         "agent": agent_status(),
         "next_check_at": next_daily_check(),
-        "farms": [{"farm_id": str(f.id), "farm_name": f.farm_name} for f in farms],
+        # Each farm's state after its last check, so all of them can be seen at once.
+        "farms": farm_statuses(user, farms),
         "farm": farm_detail(user, selected) if selected else None,
     }
 

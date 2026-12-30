@@ -9,9 +9,10 @@ Health Buddy is an AI agent that checks each farmer's farms every morning and se
 > *Dry soil and high drought risk.* Your soil test from 19 days ago shows moisture at 30%, below the 50–75% your chickpea needs, and drought risk is high today and tomorrow. Dry soil can stress the crop. Look closely at the crop and do a new soil test.
 
 ## How it works
-1. The command loads each active farmer who has farms.
+1. The command loads each active farmer who has farms. **Each farm is checked in its own conversation with the model**, so a farmer with many farms has every farm checked in full (the 12-step limit applies per farm, not per farmer).
 2. A language model (Groq API, `openai/gpt-oss-120b`) receives the agent's instructions and a set of tools. **The model decides which tools to call and in what order.**
 3. Tools read GreenGuard's own data; results go back to the model; the loop repeats (up to 12 steps).
+   The key is `GROQ_API_KEY`. If Groq refuses it (expired, revoked or out of quota), the agent switches to `GROQ_API_KEY_BACKUP` when that is set and keeps using it for the rest of the run. A backup key from the same Groq account shares that account's rate limits, so it covers a bad key, not a full quota.
 4. The model either calls `send_alert` (one notification per farm) or finishes without alerting, then writes a one-line summary per farm.
 
 | Tool | What it returns / does |
@@ -51,11 +52,12 @@ A farmer turns alerts on per device in **Profile → Alerts on this phone** or o
 
 ## The farmer's page (Health buddy)
 One screen for the farm chosen in the header, without scrolling:
+- **All your farms** (when the farmer has more than one): a bar split by state and one button per farm with **Needs a look / All clear / Not checked yet**. Only farms that need a look get an alert; this is where the farmer sees that the rest are fine. Tapping a farm opens it. A farm counts as checked only if a run really checked it.
 - **The agent** is shown first: a heart in the centre with its six tools around it (your farms, weather, soil test, leaf tests, past alerts, send alert). While a check runs, each tool lights up as it is called, and its answer appears beside it in one line.
 - **Once the check finishes,** that space changes to one card: on the left, **Needs a look / All clear** with what it noticed and one button for the next step; on the right, a graph of what it has seen. The graph has three tabs: soil score per soil test, weather risks per day with tomorrow's forecast dashed, and the leaf test result per test. Higher on the graph is always better. **Watch the agent / See what it found** switches between the two views. Clicking a tool opens its graph.
 - **Under both views:** "Checks your farm every day at 7:00 AM and alerts you if something needs a look", when it last checked and when it checks next, **Check now** (a real check of that farm, at most every 10 minutes, otherwise it says how long to wait), and the alerts switch for this device.
 
-API: `GET /api/v1/health-buddy/?farm_id=` (includes `trends` with past weather readings and tomorrow's forecast from the run logs), `POST /api/v1/health-buddy/check/`.
+API: `GET /api/v1/health-buddy/?farm_id=` (`farms` lists every farm with `health`, `last_check_at` and `alert_title`; includes `trends` with past weather readings and tomorrow's forecast from the run logs), `POST /api/v1/health-buddy/check/`.
 
 ## Running it
 ```

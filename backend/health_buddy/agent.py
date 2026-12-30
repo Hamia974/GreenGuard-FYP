@@ -7,6 +7,7 @@ written out here (Groq's chat completions API with function calling).
 """
 
 import logging
+import os
 import time
 from dataclasses import dataclass, field
 
@@ -57,7 +58,56 @@ next_step: soil_test
 When you are done, reply with one line per farm: the farm name, whether you sent an alert, and the reason in a few words."""
 
 
-def _complete(client, **params):
+def groq_keys() -> list[str]:
+    """The Groq keys to try, in order: GROQ_API_KEY, then GROQ_API_KEY_BACKUP if set."""
+    keys = []
+    for name in ("GROQ_API_KEY", "GROQ_API_KEY_BACKUP"):
+        key = (os.environ.get(name) or "").strip()
+        if key and key not in keys:
+            keys.append(key)
+    return keys
+
+
+# Which key last worked, so later farms in the same run start from it.
+_working_key = 0
+
+
+class GroqClients:
+    """The main key, and the backup when the main one is refused (expired, revoked or out of quota)."""
+
+    def __init__(self, keys: list[str]):
+        if not keys:
+            raise groq.GroqError("No Groq API key is set.")
+        self.keys = keys
+        self.index = _working_key if _working_key < len(keys) else 0
+        self.client = groq.Groq(api_key=keys[self.index])
+
+    def switch(self) -> bool:
+        """Move to the other key; False when there is none left to try."""
+        global _working_key
+        others = [i for i in range(len(self.keys)) if i != self.index]
+        if not others:
+            return False
+        self.index = others[0]
+        _working_key = self.index
+        self.client = groq.Groq(api_key=self.keys[self.index])
+        logger.warning("Health buddy: a Groq key was refused; switching to the %s key.", "backup" if self.index else "main")
+        return True
+
+
+def _complete(clients: GroqClients, **params):
+    """One chat completion. If the key is refused or its quota is used up, try the other key once."""
+    tried = 1
+    while True:
+        try:
+            return _complete_once(clients.client, **params)
+        except (groq.AuthenticationError, groq.PermissionDeniedError, groq.RateLimitError):
+            if tried >= len(clients.keys) or not clients.switch():
+                raise
+            tried += 1
+
+
+def _complete_once(client, **params):
     """One chat completion, waiting out Groq's free-tier rate limit a few times."""
     for attempt in range(RATE_LIMIT_RETRIES + 1):
         try:
@@ -121,7 +171,8 @@ def run_for_user(
     ]
 
     try:
-        client = groq.Groq()  # reads GROQ_API_KEY from the environment (backend/.env)
+        # GROQ_API_KEY from the environment, with GROQ_API_KEY_BACKUP as the fallback.
+        client = GroqClients(groq_keys())
         for step in range(1, MAX_STEPS + 1):
             result.steps = step
             response = _complete(
@@ -186,7 +237,7 @@ def run_for_user(
         else:
             result.summary = "Stopped after the step limit."
     except groq.AuthenticationError:
-        result.error = "The Groq API key is missing or wrong (GROQ_API_KEY in backend/.env)."
+        result.error = "The Groq API key is missing or wrong (GROQ_API_KEY / GROQ_API_KEY_BACKUP)."
     except groq.RateLimitError:
         result.error = "Groq's free-tier rate limit was reached; try again later."
     except groq.BadRequestError as exc:
@@ -199,7 +250,7 @@ def run_for_user(
         result.error = f"Groq error {exc.status_code}."
     except groq.GroqError:
         # Raised before any request when GROQ_API_KEY is not set.
-        result.error = "No Groq API key: add GROQ_API_KEY=... to backend/.env."
+        result.error = "No Groq API key: set GROQ_API_KEY (and optionally GROQ_API_KEY_BACKUP)."
 
     result.alerts = tools.sent
     if result.error:

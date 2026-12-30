@@ -1,6 +1,6 @@
 from unittest import mock
 
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -128,3 +128,101 @@ class PerFarmRunLogTests(SimpleTestCase):
 
         kinds = [(event["kind"], event.get("for_farm")) for event in _farm_events(self.RUN, "u1", "f1")]
         self.assertEqual(kinds, [("run_start", None), ("farmer_start", "f1"), ("farmer_done", "f1")])
+
+
+class BackupKeyTests(SimpleTestCase):
+    """When the main Groq key is refused, the agent carries on with GROQ_API_KEY_BACKUP."""
+
+    def setUp(self):
+        from health_buddy import agent
+
+        self.agent = agent
+        agent._working_key = 0
+        self.addCleanup(setattr, agent, "_working_key", 0)
+
+    def refused(self, kind):
+        import httpx
+
+        response = httpx.Response(401 if kind is self.agent.groq.AuthenticationError else 429, request=httpx.Request("POST", "https://x"))
+        return kind("refused", response=response, body=None)
+
+    def test_keys_come_from_both_settings_in_order(self):
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": "main", "GROQ_API_KEY_BACKUP": "spare"}):
+            self.assertEqual(self.agent.groq_keys(), ["main", "spare"])
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": "main", "GROQ_API_KEY_BACKUP": ""}):
+            self.assertEqual(self.agent.groq_keys(), ["main"])
+
+    def test_refused_main_key_switches_to_backup_and_stays_there(self):
+        made = []
+
+        def fake_client(api_key):
+            client = mock.Mock(name=api_key)
+            if api_key == "main":
+                client.chat.completions.create.side_effect = self.refused(self.agent.groq.AuthenticationError)
+            else:
+                client.chat.completions.create.return_value = "answer"
+            made.append(api_key)
+            return client
+
+        with mock.patch.object(self.agent.groq, "Groq", side_effect=fake_client):
+            clients = self.agent.GroqClients(["main", "spare"])
+            self.assertEqual(self.agent._complete(clients, model="m"), "answer")
+            # The next farm in the run starts from the key that worked.
+            self.assertEqual(self.agent.GroqClients(["main", "spare"]).index, 1)
+        self.assertEqual(made, ["main", "spare", "spare"])
+
+    def test_without_a_backup_the_error_is_raised(self):
+        client = mock.Mock()
+        client.chat.completions.create.side_effect = self.refused(self.agent.groq.AuthenticationError)
+        with mock.patch.object(self.agent.groq, "Groq", return_value=client):
+            with self.assertRaises(self.agent.groq.AuthenticationError):
+                self.agent._complete(self.agent.GroqClients(["main"]), model="m")
+
+
+class FarmStatusesTests(TestCase):
+    """The farmer's all-farms view: each farm's state after its own last check."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        from farms.models import Farm
+
+        self.user = get_user_model().objects.create_user(
+            email="glance@example.com", password="Glance@12345", first_name="Glance", last_name="Farmer"
+        )
+        make = lambda name: Farm.objects.create(user=self.user, farm_name=name, address="Kasur", latitude=31.1, longitude=74.4)
+        self.fine, self.sick, self.new = make("Fine farm"), make("Sick farm"), make("New farm")
+
+    def test_each_farm_has_its_own_state(self):
+        from notifications.models import Notification
+
+        from health_buddy import farmer
+        from health_buddy.tools import ALERT_PREFIX
+
+        user_id = str(self.user.id)
+        run = {
+            "run_id": "r1", "status": "done", "dry_run": False, "trigger": "schedule", "farm_id": None,
+            "finished_at": "2026-12-30T02:05:00+00:00", "started_at": "2026-12-30T02:00:00+00:00",
+            "events": [
+                {"at": "2026-12-30T02:00:00+00:00", "kind": "run_start"},
+                *[
+                    event
+                    for farm in (self.fine, self.sick)
+                    for event in (
+                        {"at": "2026-12-30T02:01:00+00:00", "kind": "farmer_start", "farmer_id": user_id, "for_farm": str(farm.id)},
+                        {"at": "2026-12-30T02:02:00+00:00", "kind": "farmer_done", "farmer_id": user_id, "for_farm": str(farm.id)},
+                    )
+                ],
+            ],
+        }
+        Notification.objects.create(
+            user=self.user, title=f"{ALERT_PREFIX} · Sick farm: High fungal risk", message="m",
+            notification_type=Notification.NotificationType.WEATHER,
+        )
+        with mock.patch.object(farmer, "_recent_runs", return_value=[run]):
+            statuses = {s["farm_name"]: s for s in farmer.farm_statuses(self.user, [self.fine, self.sick, self.new])}
+        self.assertEqual(statuses["Fine farm"]["health"], "clear")
+        self.assertEqual(statuses["Sick farm"]["health"], "needs_look")
+        self.assertEqual(statuses["Sick farm"]["alert_title"], "High fungal risk")
+        self.assertEqual(statuses["New farm"]["health"], "not_checked")
+        self.assertIsNone(statuses["New farm"]["last_check_at"])

@@ -12,6 +12,7 @@ import { type NextStep, type ToolName, useBuddyFarm, useCheckFarm } from "@/feat
 import { AgentStage } from "@/features/health-buddy/components/agent-stage";
 import { BuddyAlerts } from "@/features/health-buddy/components/buddy-alerts";
 import { BuddyChart, type ChartTab } from "@/features/health-buddy/components/buddy-chart";
+import { FarmsGlance } from "@/features/health-buddy/components/farms-glance";
 import s from "@/features/health-buddy/health-buddy.module.css";
 import { useLiveCalls } from "@/features/health-buddy/use-live-calls";
 import l from "@/features/leaf-test/leaf-intel.module.css";
@@ -49,7 +50,7 @@ export default function HealthBuddyPage() {
 
   // The farm chosen in the header's farm switcher (the same farm as the rest of the app).
   const farms = useFarms();
-  const { activeFarmId } = useActiveFarm();
+  const { activeFarmId, setActiveFarmId } = useActiveFarm();
   const farmList = farms.data ?? [];
   const farmId = farmList.find((farm) => farm.farmId === activeFarmId)?.farmId ?? farmList[0]?.farmId ?? null;
 
@@ -138,8 +139,17 @@ export default function HealthBuddyPage() {
 
       {farm && data && (
         <>
+          {/* Every farm at once: only the ones that need a look get an alert, here the farmer sees the rest are fine. */}
+          {data.farms.length > 1 && (
+            <FarmsGlance farms={data.farms} selectedId={farm.farm_id} onSelect={setActiveFarmId} />
+          )}
+
           {/* One screen: the agent; once a check finishes, one card with what it said and what it has seen. */}
-          <section className={s.hero} aria-label={t("title")}>
+          <section
+            className={s.hero}
+            aria-label={t("title")}
+            data-with-glance={data.farms.length > 1 ? "" : undefined}
+          >
             <div key={shown} className={s.screen}>
               {shown === "agent" ? (
                 <div className={s.stageWrap}>

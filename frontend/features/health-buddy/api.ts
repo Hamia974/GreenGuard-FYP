@@ -142,10 +142,20 @@ export function useBuddySummary(enabled: boolean) {
   });
 }
 
+export interface BuddyFarmStatus {
+  farm_id: string;
+  farm_name: string;
+  health: "needs_look" | "clear" | "not_checked";
+  last_check_at: string | null;
+  /** The alert's title when the farm needs a look, else null. */
+  alert_title: string | null;
+}
+
 export interface BuddyOverview {
   agent: { state: "operational" | "processing" | "unavailable"; reason: string | null };
   next_check_at: string;
-  farms: { farm_id: string; farm_name: string }[];
+  /** Every farm with its state after its last check, for the all-farms view. */
+  farms: BuddyFarmStatus[];
   farm: BuddyFarmDetail | null;
 }
 

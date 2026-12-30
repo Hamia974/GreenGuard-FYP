@@ -7,6 +7,14 @@
     "clear": "All clear",
     "not_checked": "Not checked yet"
   },
+  "glance": {
+    "title": "Your {count} farms",
+    "count": {
+      "needs_look": "{count, plural, one {# needs a look} other {# need a look}}",
+      "clear": "{count} all clear",
+      "not_checked": "{count} not checked yet"
+    }
+  },
   "clearText": "Nothing in the weather, soil or leaf tests needs your attention.",
   "notCheckedText": "This farm hasn't been checked yet. Press Check now, or it will be checked tomorrow morning.",
   "checked": "Checked {when}",
