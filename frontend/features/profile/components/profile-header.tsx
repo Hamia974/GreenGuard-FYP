@@ -21,7 +21,7 @@ export function ProfileHeader({ profile }: { profile: UserProfile }) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-start">
-        <div className="flex size-16 sm:size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xl font-semibold sm:text-2xl text-primary">
+        <div className="flex size-16 sm:size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xl font-semibold sm:text-2xl text-primary gg-initials">
           {profile.profileImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

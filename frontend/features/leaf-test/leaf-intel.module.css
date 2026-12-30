@@ -325,7 +325,8 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 30px rgba(168, 214, 114, 0.25));
+  /* A soft glow, kept faint so the shield's white band stays crisp on the dark ground. */
+  filter: drop-shadow(0 0 24px rgba(168, 214, 114, 0.16));
 }
 
 .shieldScan {

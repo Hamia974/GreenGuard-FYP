@@ -1374,3 +1374,10 @@ html[data-appearance="light"] .auth-submit:not(:disabled):hover {
     font-size: max(16px, 1em);
   }
 }
+
+/* The farmer's initials where there is no photo (Profile): the light-green
+   button fill is too pale for words on cream, so they wear the accent green. */
+html[data-appearance="light"] .gg-initials {
+  background: var(--lt-icon-bg);
+  color: var(--lt-accent);
+}

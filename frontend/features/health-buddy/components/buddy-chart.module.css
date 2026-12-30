@@ -163,7 +163,9 @@
   fill: var(--ink-2);
   font: 600 0.7647rem/1 var(--ui);
   paint-order: stroke;
-  stroke: #121a10;
+  /* A halo in the card's own colour keeps the words clear of the line; light mode
+     sets --buddy-ground to its cream card, so the halo never shows as a dark blur. */
+  stroke: var(--buddy-ground, #121a10);
   stroke-width: 4px;
   stroke-linejoin: round;
 }

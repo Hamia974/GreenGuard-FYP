@@ -105,7 +105,7 @@ export function EditProfileForm({ profile, onSubmit }: EditProfileFormProps) {
       )}
 
       <div className="flex items-center gap-4">
-        <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-lg font-semibold text-primary">
+        <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-lg font-semibold text-primary gg-initials">
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={previewUrl} alt={t("photoPreviewAlt")} className="size-full object-cover" />

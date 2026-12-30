@@ -180,17 +180,41 @@ export function BuddyChart({
   const rowOf = (key: string) => rows.find((row) => row.key === key);
   const justRead = fresh === tab;
 
+  // Labels that would run into each other on a narrow graph (a phone): keep the newest,
+  // then, going left, each one that still has room. The others stay in the tooltip.
+  type Point = { x?: number | null; payload?: Row };
+  const roomy = new WeakMap<readonly Point[], Set<number>>();
+  const fitting = (points: readonly Point[]) => {
+    let kept = roomy.get(points);
+    if (kept) return kept;
+    kept = new Set<number>();
+    let leftEdge = Infinity;
+    for (let i = points.length - 1; i >= 0; i--) {
+      const { x, payload: row } = points[i];
+      if (x == null || !row || row.v === undefined || !row.text || !labelled(row)) continue;
+      // About one character of the 13 px label (15 px for the newest), plus a gap.
+      const half = (row.text.length * (row === latest ? 8.4 : 7.2)) / 2 + 4;
+      if (x + half <= leftEdge) {
+        kept.add(i);
+        leftEdge = x - half;
+      }
+    }
+    roomy.set(points, kept);
+    return kept;
+  };
+
   // Soil and leaf points: their band's colour, the newest labelled (and pulsing when just read).
-  const Dot = (props: { cx?: number; cy?: number; payload?: Row; index?: number }) => {
-    const { cx = 0, cy = 0, payload, index } = props;
+  const Dot = (props: { cx?: number; cy?: number; payload?: Row; index?: number; points?: readonly Point[] }) => {
+    const { cx = 0, cy = 0, payload, index, points } = props;
     if (!payload || payload.v === undefined) return <g key={index} />;
     const newest = payload === latest;
     const color = payload.color ?? "var(--ink)";
+    const hasRoom = !points || index === undefined || fitting(points).has(index);
     return (
       <g key={`${index}-${payload.key}`}>
         {newest && justRead && <circle cx={cx} cy={cy} r={8} className={s.pulse} style={{ stroke: color }} />}
         <circle cx={cx} cy={cy} r={newest ? 6 : 5} className={s.dot} style={{ fill: color }} strokeWidth={2} />
-        {labelled(payload) && payload.text && (
+        {labelled(payload) && hasRoom && payload.text && (
           <text x={cx} y={cy - 14} textAnchor="middle" className={newest ? s.valueNow : s.value}>
             {payload.text}
           </text>
