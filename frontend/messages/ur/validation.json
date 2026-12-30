@@ -2,6 +2,7 @@
   "emailInvalid": "درست ای میل ایڈریس درج کریں۔",
   "passwordRequired": "پاس ورڈ درج کرنا ضروری ہے۔",
   "passwordMinLength": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔",
+  "passwordNoSpaces": "پاس ورڈ میں خالی جگہ (اسپیس) نہیں ہونی چاہیے۔",
   "confirmPasswordRequired": "براہ کرم اپنا پاس ورڈ دوبارہ درج کریں۔",
   "confirmNewPasswordRequired": "براہ کرم اپنا نیا پاس ورڈ دوبارہ درج کریں۔",
   "currentPasswordRequired": "موجودہ پاس ورڈ درج کرنا ضروری ہے۔",

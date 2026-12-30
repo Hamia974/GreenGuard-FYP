@@ -17,7 +17,7 @@ export type EditProfileFormValues = z.infer<typeof editProfileSchema>;
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, v("currentPasswordRequired")),
-    newPassword: z.string().min(8, v("passwordMinLength")),
+    newPassword: z.string().min(8, v("passwordMinLength")).regex(/^\S*$/, v("passwordNoSpaces")),
     confirmPassword: z.string().min(1, v("confirmNewPasswordRequired")),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

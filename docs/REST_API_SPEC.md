@@ -539,7 +539,7 @@ Validation Rules
 
 • Valid Email Format
 
-• Password Minimum 8 Characters, and must pass Django's password validators (not too similar to the user's details, not a common password, not entirely numeric)
+• Password Minimum 8 Characters, and must pass Django's password validators (not too similar to the user's details, not a common password, not entirely numeric), and must not contain spaces anywhere (added 2026-12-30; leading and trailing spaces are refused, not trimmed; applies to register, reset and change password, not to sign-in)
 
 • Passwords Must Match
 

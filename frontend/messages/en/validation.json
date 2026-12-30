@@ -2,6 +2,7 @@
   "emailInvalid": "Enter a valid email address.",
   "passwordRequired": "Password is required.",
   "passwordMinLength": "Password must be at least 8 characters.",
+  "passwordNoSpaces": "Password must not contain spaces.",
   "confirmPasswordRequired": "Please confirm your password.",
   "confirmNewPasswordRequired": "Please confirm your new password.",
   "currentPasswordRequired": "Current password is required.",

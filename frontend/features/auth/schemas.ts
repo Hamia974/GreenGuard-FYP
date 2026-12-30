@@ -22,7 +22,9 @@ export const registerSchema = z
     email: z.email(v("emailInvalid")),
     password: z
       .string()
-      .min(8, v("passwordMinLength")),
+      .min(8, v("passwordMinLength"))
+      // No spaces anywhere: the backend refuses them too.
+      .regex(/^\S*$/, v("passwordNoSpaces")),
     confirmPassword: z.string().min(1, v("confirmPasswordRequired")),
     acceptTerms: z
       .boolean()
@@ -43,7 +45,7 @@ export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    newPassword: z.string().min(8, v("passwordMinLength")),
+    newPassword: z.string().min(8, v("passwordMinLength")).regex(/^\S*$/, v("passwordNoSpaces")),
     confirmPassword: z.string().min(1, v("confirmPasswordRequired")),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

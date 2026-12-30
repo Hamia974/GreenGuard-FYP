@@ -89,6 +89,16 @@ class RegistrationTests(SessionTestCase):
         self.assertEqual(response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY)
         self.assertIn("email", response.data["errors"])
 
+    def test_password_with_spaces_rejected(self):
+        # Anywhere in it: leading and trailing spaces are refused too, never trimmed away.
+        for password in ("Strong Pass123!", " StrongPass123!", "StrongPass123! ", "Strong\tPass123!"):
+            response = self.client.post(
+                self.url, self._payload(password=password, confirm_password=password), format="json"
+            )
+            self.assertEqual(response.status_code, status.HTTP_422_UNPROCESSABLE_ENTITY, password)
+            self.assertIn("password", response.data["errors"])
+        self.assertFalse(User.objects.filter(email="ali@example.com").exists())
+
     def test_invalid_registrations_rejected(self):
         cases = [
             self._payload(email="not-an-email"),

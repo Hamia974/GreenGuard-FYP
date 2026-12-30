@@ -14,8 +14,9 @@ class RegisterSerializer(serializers.Serializer):
 
     full_name = serializers.CharField(max_length=201)
     email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, min_length=8)
-    confirm_password = serializers.CharField(write_only=True, min_length=8)
+    # trim_whitespace=False: a space at either end is refused, not silently dropped.
+    password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+    confirm_password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
 
     def validate_email(self, value):
         email = value.strip().lower()
@@ -79,8 +80,8 @@ class ResetPasswordSerializer(serializers.Serializer):
     """Validates POST /api/v1/auth/reset-password/ per REST_API_SPEC.md."""
 
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True, min_length=8)
-    confirm_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+    confirm_password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
 
     def validate_new_password(self, value):
         validate_password(value)
@@ -98,8 +99,8 @@ class ChangePasswordSerializer(serializers.Serializer):
     """Validates POST /api/v1/auth/change-password/ per REST_API_SPEC.md."""
 
     current_password = serializers.CharField(write_only=True)
-    new_password = serializers.CharField(write_only=True, min_length=8)
-    confirm_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+    confirm_password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
 
     def validate_current_password(self, value):
         user = self.context["request"].user
