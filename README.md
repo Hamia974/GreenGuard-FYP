@@ -114,12 +114,25 @@ cd frontend && npm run check:i18n && npm run typecheck && npm run lint
 
 `docker-compose.yml` runs PostgreSQL, the backend, the frontend and Modules 2 and 3 (`cp .env.example .env`, then `docker compose up --build -d` and `docker compose exec backend python manage.py migrate`). It validates but has not been run end to end. `docker compose down -v` deletes the database and uploads.
 
-## Not done yet
+## Deployment
 
-- Deployed: the frontend on Vercel, the backend and the AI services on Render's free plan (they sleep when idle, so the first request after a quiet spell is slow), photos and Health buddy run records in Supabase Storage. Still missing: a shared cache for rate limits (each server process keeps its own).
+| Part | Where |
+|---|---|
+| Frontend | Vercel; also runs the daily 7:00 AM Health buddy cron and forwards `/api/v1` to the backend |
+| Backend (Django) | Render, Docker, Singapore |
+| AI services (Modules 1, 2, 3) | Render |
+| Database and files | Supabase Postgres; leaf photos and Health buddy run records in Supabase Storage |
+| Read aloud | Azure Speech (optional) |
+
+Render's free plan sleeps a service after about 15 minutes idle, so the first request after a quiet spell is slow. For a demo on one laptop, everything can run locally against the same database.
+
+## Known limits
+
+- Rate limits are counted per server process, not in a shared cache.
+- Verification and password-reset emails need the `EMAIL_*` settings for a real mail service (Brevo notes in `backend/.env.example`); without them the emails only go to the backend log.
 - Logout does not revoke an access token that was already issued; it expires within 10 minutes.
 - Open-Meteo's free tier is for non-commercial use only.
-- Backend and database issues found during frontend work are listed in [updations.md](updations.md).
+- Backend and database notes from the frontend work are in [updations.md](updations.md).
 
 ## Credits
 
