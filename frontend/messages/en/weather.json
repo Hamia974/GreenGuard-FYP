@@ -50,6 +50,10 @@
       "allLowText": "Fungal disease, heat stress and drought are all low.",
       "risk": "{risk} risk is {level} today"
     },
+    "spoken": {
+      "today": "Today at {farm} it is {temp} degrees, with {humidity} percent humidity.",
+      "tomorrow": "Tomorrow is expected to be about {temp} degrees, with {humidity} percent humidity and {rain} millimetres of rain."
+    },
     "levelWords": {
       "Low": "low",
       "Moderate": "moderate",

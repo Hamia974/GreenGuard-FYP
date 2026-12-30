@@ -3548,7 +3548,7 @@ GET  /api/v1/speech/
 POST /api/v1/speech/
 ```
 
-Added 2026-12-30. "Listen" uses the device's own voice when it has one for the page's language. Chrome on a computer has no Urdu voice, so there the frontend asks the backend, which reads the text with Azure Speech (voice `SPEECH_VOICE_UR`, default `ur-PK-UzmaNeural`; English `SPEECH_VOICE_EN`, default `en-US-JennyNeural`). The key (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) stays on the server. The text is not stored; the same text is cached in memory for a day. Requires sign-in.
+Added 2026-12-30. When the backend has Azure Speech for the page's language, "Listen" (leaf result, weather, Health Buddy, voice fill) asks the backend for the audio, so every device hears the same chosen voice. Otherwise, or if that request fails, it uses the device's own voice when it has one. The backend reads the text with Azure Speech (voice `SPEECH_VOICE_UR`, default `ur-PK-UzmaNeural`; English `SPEECH_VOICE_EN`, default `en-US-JennyNeural`). The key (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) stays on the server. The text is not stored; the same text is cached in memory for a day. Requires sign-in.
 
 **GET** — whether reading aloud is set up:
 

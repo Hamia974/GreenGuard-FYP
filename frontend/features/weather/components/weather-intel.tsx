@@ -15,8 +15,9 @@ import {
   Wind,
 } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
+import { ListenButton } from "@/components/listen-button";
 import { weatherRisks, type RiskKey, type Status } from "@/features/dashboard/lib/home-status";
 import { useCountUp } from "@/features/dashboard/lib/use-count-up";
 import type { Farm } from "@/features/farms/types";
@@ -65,6 +66,7 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
   const worst = risks[0];
   const temperature = useCountUp(Math.round(report.weather.temperature));
   const action = worst && worst.status !== "healthy" ? RISK_ACTION[worst.key] : undefined;
+  const spoken = useSpokenWeather(farm, report);
 
   return (
     <div className={s.view}>
@@ -134,6 +136,7 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
               </p>
             )}
           </div>
+          <ListenButton text={spoken} className={`${s.checkButton} ${s.verdictListen}`} />
           {action && (
             <Link href={action.href} className={s.verdictAction}>
               {t(`actions.${action.key}`)}
@@ -198,6 +201,45 @@ export function WeatherView({ farm, report, isChecking }: WeatherViewProps) {
       </section>
     </div>
   );
+}
+
+/** What "Listen" reads: today, the verdict and tomorrow, in the page's language. */
+function useSpokenWeather(farm: Farm, report: WeatherReport): string {
+  const t = useTranslations("weather.page");
+  const aiText = useAiText();
+  const locale = useLocale();
+  const worst = weatherRisks(report)[0];
+  const allLow = !worst || worst.status === "healthy";
+  const stop = locale === "ur" ? "۔" : ".";
+  const sentence = (text: string) => (/[.!?۔؟]$/u.test(text.trim()) ? text.trim() : `${text.trim()}${stop}`);
+
+  const parts = [
+    t("spoken.today", {
+      farm: farm.farmName,
+      temp: Math.round(report.weather.temperature),
+      humidity: Math.round(report.weather.humidity),
+    }),
+    allLow
+      ? t("verdict.allLow")
+      : t("verdict.risk", { risk: t(`riskNames.${worst.key}`), level: t(`levelWords.${worst.level}`) }),
+  ];
+  if (allLow) parts.push(t("verdict.allLowText"));
+  else {
+    // The reason only when it was put into the page's language ("en" marks one left in English),
+    // so Urdu is never read with English words.
+    const reason = aiText(worst.reason);
+    if (!reason.lang || reason.lang === locale) parts.push(reason.text);
+  }
+  if (report.forecast) {
+    parts.push(
+      t("spoken.tomorrow", {
+        temp: Math.round(report.forecast.temperature),
+        humidity: Math.round(report.forecast.humidity),
+        rain: report.forecast.rainfallMm,
+      }),
+    );
+  }
+  return parts.map(sentence).join(" ");
 }
 
 /** When the weather was checked, and a button to check it again. Sits in the page header. */

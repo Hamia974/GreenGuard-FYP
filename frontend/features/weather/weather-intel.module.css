@@ -221,6 +221,11 @@
   transition: box-shadow 160ms;
 }
 
+.verdictListen.verdictListen {
+  flex: none;
+  min-height: 42px;
+}
+
 .verdictAction svg {
   width: 16px;
   height: 16px;

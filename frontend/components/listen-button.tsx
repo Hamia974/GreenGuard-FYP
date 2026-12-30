@@ -35,12 +35,11 @@ interface SpeechStatus {
   languages: string[];
 }
 
-/** Whether the backend can read aloud (Azure Speech), asked once per visit and only when needed. */
-function useServerSpeech(wanted: boolean) {
+/** Whether the backend can read aloud (Azure Speech), asked once per visit. */
+function useServerSpeech() {
   return useQuery({
     queryKey: ["speech-status"],
     queryFn: async () => (await apiClient.get<{ data: SpeechStatus }>("/speech/")).data.data,
-    enabled: wanted,
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false,
@@ -68,10 +67,10 @@ interface ListenButtonProps {
 
 /**
  * "Listen": reads the text aloud in the page's language (Urdu or English).
- * The device's own voice is used when it has one for that language. When it
- * has none (Chrome has no Urdu voice), the backend reads it with Azure Speech
- * if that is set up. Hidden when neither can, so it never reads Urdu with an
- * English voice.
+ * When the backend has Azure Speech for that language it reads it, so every
+ * device hears the same chosen voice. Otherwise, or if that fails, the
+ * device's own voice is used. Hidden when neither can, so it never reads Urdu
+ * with an English voice.
  */
 export function ListenButton({ text, className }: ListenButtonProps) {
   const t = useTranslations("common.listen");
@@ -105,8 +104,8 @@ export function ListenButton({ text, className }: ListenButtonProps) {
     [],
   );
 
-  const server = useServerSpeech(!voice);
-  const useServer = !voice && Boolean(server.data?.available && server.data.languages.includes(locale));
+  const server = useServerSpeech();
+  const useServer = Boolean(server.data?.available && server.data.languages.includes(locale));
 
   if ((!voice && !useServer) || !text.trim()) return null;
 
@@ -153,6 +152,11 @@ export function ListenButton({ text, className }: ListenButtonProps) {
       await audio.play();
     } catch {
       if (press !== pressRef.current) return;
+      // The device's own voice, if it has one, rather than nothing.
+      if (voice) {
+        speakOnDevice(voice);
+        return;
+      }
       setSpeaking(false);
       setFailed(true);
     } finally {
@@ -161,8 +165,8 @@ export function ListenButton({ text, className }: ListenButtonProps) {
   };
 
   const start = () => {
-    if (voice) speakOnDevice(voice);
-    else void speakFromServer();
+    if (useServer) void speakFromServer();
+    else if (voice) speakOnDevice(voice);
   };
 
   const Icon = loading ? Loader2 : speaking ? Square : Volume2;
