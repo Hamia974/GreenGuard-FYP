@@ -8,10 +8,10 @@ import s from "../health-buddy.module.css";
 const ORDER: BuddyFarmStatus["health"][] = ["needs_look", "clear", "not_checked"];
 
 /**
- * All of the farmer's farms at once, after the morning check: one bar split by
- * state, then each farm with its own state. Only farms that need a look get an
- * alert; this is where the farmer sees that the rest are fine. Tapping a farm
- * opens it below.
+ * All of the farmer's farms at once, as a compact KPI strip: how many farms,
+ * how many need a look, are clear, or are not checked yet, a thin bar of the
+ * split, and one small pill per farm (problems first) that opens it. Only
+ * farms that need a look get an alert; here the farmer sees the rest are fine.
  */
 export function FarmsGlance({
   farms,
@@ -22,23 +22,35 @@ export function FarmsGlance({
   selectedId: string;
   onSelect: (farmId: string) => void;
 }) {
-  const t = useTranslations("healthBuddy");
+  const t = useTranslations("healthBuddy.glance");
+  const health = useTranslations("healthBuddy.health");
   const counts = { needs_look: 0, clear: 0, not_checked: 0 };
   for (const farm of farms) counts[farm.health] += 1;
-  const parts = ORDER.filter((health) => counts[health] > 0).map((health) => t(`glance.count.${health}`, { count: counts[health] }));
-  const summary = parts.join(" · ");
+  const present = ORDER.filter((state) => counts[state] > 0);
+  const summary = [t("farms", { count: farms.length }), ...present.map((state) => `${counts[state]} ${health(state)}`)].join(" · ");
   const sorted = [...farms].sort((a, b) => ORDER.indexOf(a.health) - ORDER.indexOf(b.health));
 
   return (
-    <section className={s.glance} aria-label={t("glance.title", { count: farms.length })}>
-      <div className={s.glanceHead}>
-        <h2 className={s.glanceTitle}>{t("glance.title", { count: farms.length })}</h2>
-        <p className={s.glanceSummary}>{summary}</p>
-      </div>
+    <section className={s.glance} aria-label={summary}>
+      <dl className={s.glanceKpis}>
+        <div>
+          <dt>{t("farmsLabel")}</dt>
+          <dd>{farms.length}</dd>
+        </div>
+        {ORDER.map((state) => (
+          <div key={state} data-health={state}>
+            <dt>
+              <i className={s.glanceDot} aria-hidden="true" />
+              {health(state)}
+            </dt>
+            <dd>{counts[state]}</dd>
+          </div>
+        ))}
+      </dl>
 
-      <div className={s.glanceBar} role="img" aria-label={summary}>
-        {ORDER.filter((health) => counts[health] > 0).map((health) => (
-          <i key={health} data-health={health} style={{ flexGrow: counts[health] }} />
+      <div className={s.glanceBar} aria-hidden="true">
+        {present.map((state) => (
+          <i key={state} data-health={state} style={{ flexGrow: counts[state] }} />
         ))}
       </div>
 
@@ -50,13 +62,12 @@ export function FarmsGlance({
               className={s.glanceFarm}
               data-health={farm.health}
               aria-pressed={farm.farm_id === selectedId}
+              title={farm.alert_title ?? health(farm.health)}
               onClick={() => onSelect(farm.farm_id)}
             >
-              <span className={s.glanceDot} aria-hidden="true" />
-              <span className={s.glanceText}>
-                <b dir="auto">{farm.farm_name}</b>
-                <small dir="auto">{farm.alert_title ?? t(`health.${farm.health}`)}</small>
-              </span>
+              <i className={s.glanceDot} aria-hidden="true" />
+              <span dir="auto">{farm.farm_name}</span>
+              <span className={s.srOnly}>{`, ${farm.alert_title ?? health(farm.health)}`}</span>
             </button>
           </li>
         ))}

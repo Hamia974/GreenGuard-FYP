@@ -386,94 +386,113 @@
   }
 }
 
-/* ---------- all farms at a glance ---------- */
+/* ---------- all farms at a glance (a compact KPI strip) ---------- */
 .glance {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   max-width: 1100px;
   justify-self: center;
   margin-inline: auto;
-  padding: 16px 18px;
+  padding: 12px 14px;
   border: 1px solid var(--edge);
-  border-radius: 20px;
+  border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
 }
 
-.glanceHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
+.glanceKpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
 }
 
-.glanceTitle {
+.glanceKpis div {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.glanceKpis dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font: 500 0.7059rem/1.3 var(--ui);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.glanceKpis dd {
   margin: 0;
   color: var(--ink);
-  font: 600 0.9412rem/1.3 var(--ui);
-}
-
-.glanceSummary {
-  margin: 0;
-  color: var(--ink-2);
-  font: 500 0.8235rem/1.4 var(--ui);
+  font: 700 1.1765rem/1.15 var(--display);
+  font-variant-numeric: tabular-nums;
 }
 
 .glanceBar {
   display: flex;
   gap: 2px;
-  height: 10px;
+  height: 4px;
 }
 
 .glanceBar i {
   flex-basis: 0;
-  min-width: 10px;
-  border-radius: 4px;
-}
-
-.glanceBar i[data-health="needs_look"],
-.glanceFarm[data-health="needs_look"] {
-  --tone: var(--watch);
-}
-
-.glanceBar i[data-health="clear"],
-.glanceFarm[data-health="clear"] {
-  --tone: var(--healthy);
-}
-
-.glanceBar i[data-health="not_checked"],
-.glanceFarm[data-health="not_checked"] {
-  --tone: var(--ink-3);
-}
-
-.glanceBar i {
+  min-width: 6px;
+  border-radius: 2px;
   background: var(--tone);
 }
 
+.glance [data-health="needs_look"] {
+  --tone: var(--watch);
+}
+
+.glance [data-health="clear"] {
+  --tone: var(--healthy);
+}
+
+.glance [data-health="not_checked"] {
+  --tone: var(--ink-3);
+}
+
+/* One row of small pills; many farms scroll sideways instead of growing the strip. */
 .glanceFarms {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 8px;
+  display: flex;
+  gap: 6px;
   margin: 0;
-  padding: 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
   list-style: none;
+  scrollbar-width: thin;
+}
+
+.glanceFarms li {
+  flex: none;
 }
 
 .glanceFarm {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 12px;
+  gap: 7px;
+  max-width: 200px;
+  min-height: 32px;
+  padding: 4px 12px;
   border: 1px solid var(--edge);
-  border-radius: 14px;
+  border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  text-align: start;
+  font: 600 0.7647rem/1.2 var(--ui);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.glanceFarm span[dir] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .glanceFarm:hover {
@@ -482,7 +501,7 @@
 
 .glanceFarm[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--tone) 70%, transparent);
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
 }
 
 .glanceFarm:focus-visible {
@@ -492,47 +511,30 @@
 
 .glanceDot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--tone);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 20%, transparent);
 }
 
-.glanceText {
-  display: grid;
-  min-width: 0;
-}
-
-.glanceText b,
-.glanceText small {
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-.glanceText b {
-  font: 600 0.8235rem/1.3 var(--ui);
-}
-
-.glanceText small {
-  color: var(--ink-2);
-  font: 500 0.7353rem/1.3 var(--ui);
-}
-
-/* With the farms above it, the agent's screen gives up their height. */
+/* With the strip above it, the agent's screen gives up its height. */
 .hero[data-with-glance] {
-  height: clamp(500px, calc(100dvh - 300px), 820px);
+  height: clamp(500px, calc(100dvh - 270px), 840px);
 }
 
 @media (max-width: 560px) {
-  .glanceFarms {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .glanceKpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-:global(html[data-appearance="light"] [data-intel-page]) .glance {
-  background: var(--lt-card);
 }
 
 /* ---------- Light mode (globals.css) ---------- */
@@ -554,4 +556,12 @@
 :global(html[data-appearance="light"] [data-intel-page]) .error {
   border-color: var(--error-border);
   background: var(--error-bg);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .glance {
+  background: var(--lt-card);
+}
+
+:global(html[data-appearance="light"] [data-intel-page]) .glanceKpis div {
+  background: var(--lt-sand);
 }
