@@ -14,7 +14,7 @@ Each AI module has one job and returns its own JSON. The backend stores the outp
 | **2 Soil & Nutrient Health** | Risk for 6 nutrients from a questionnaire, pH/moisture/light check, 0–100 soil score | Hosted, or `ai/Stress_Module` (port 8002) |
 | **3 Weather Risk** | Fungal, heat and drought risk from farm coordinates (Open-Meteo + rules) | `ai/Weather_Module/Weather_Module` (port 8001) |
 | **4 Integrated Report** | Shows the three results side by side. Not an AI model. | Backend + frontend |
-| **Health buddy** | Daily agent (Groq) that reads each farm's latest results and sends alerts | Backend, see [docs/HEALTH_BUDDY.md](docs/HEALTH_BUDDY.md) |
+| **Health buddy** | Daily agent (Groq) that checks each farm separately from its latest results and alerts only when something needs a look | Backend, see [docs/HEALTH_BUDDY.md](docs/HEALTH_BUDDY.md) |
 
 Contracts: [ai/API_CONTRACT.md](ai/API_CONTRACT.md) (Module 1), [ai/BACKEND_HANDOFF.md](ai/BACKEND_HANDOFF.md) (Modules 2 and 3), [docs/REST_API_SPEC.md](docs/REST_API_SPEC.md).
 
@@ -22,7 +22,8 @@ Contracts: [ai/API_CONTRACT.md](ai/API_CONTRACT.md) (Module 1), [ai/BACKEND_HAND
 
 ```
 Browser (Next.js) ──cookies──▶ Django REST API ──▶ Modules 1, 2, 3
-                                     │          ──▶ Groq (Health buddy)
+                                     │          ──▶ Groq (Health buddy, voice fill)
+                                     │          ──▶ Azure Speech (Listen in Urdu)
                                      ▼
                                PostgreSQL (Supabase)
 ```
@@ -31,6 +32,7 @@ Browser (Next.js) ──cookies──▶ Django REST API ──▶ Modules 1, 2,
 - **Leaf test:** the backend calls Module 1, attaches the farm's latest soil result, calls Module 3, and saves one report.
 - Login uses JWTs in HttpOnly cookies with CSRF protection ([docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)).
 - Roles: **Farmer** and **Admin**.
+- **Listen** reads results aloud (leaf result, weather, Health buddy, voice fill). The backend gets the audio from Azure Speech when it is set up; otherwise the device's own voice is used ([REST_API_SPEC.md, Read Aloud](docs/REST_API_SPEC.md)).
 
 **Pages:** Home, Health buddy, Leaf test, Soil test, Weather, Farms, History, Notifications, Profile, and Admin (overview, users, leaf tests, Health buddy runs).
 
@@ -39,7 +41,7 @@ Browser (Next.js) ──cookies──▶ Django REST API ──▶ Modules 1, 2,
 | Layer | Technologies |
 |---|---|
 | Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS 4, Base UI, TanStack Query, React Hook Form, Zod, Axios, next-intl, Recharts, Three.js, Lucide |
-| Backend | Django 6, Django REST Framework, Simple JWT, django-filter, Pillow, Gunicorn, Groq SDK, pywebpush |
+| Backend | Django 6, Django REST Framework, Simple JWT, django-filter, Pillow, Gunicorn, Groq SDK, Azure Speech (REST), django-storages + boto3, pywebpush |
 | Database | PostgreSQL 17 on Supabase (shared); PostgreSQL 16 locally and in CI |
 | AI services | FastAPI (scikit-learn/XGBoost for Module 2; rules plus an LSTM forecast for Module 3) |
 
@@ -90,7 +92,9 @@ npm run dev                 # http://localhost:3000
 ```
 Use `localhost`, not `127.0.0.1`, for both apps; mixing them breaks the login cookies.
 
-**Health buddy.** Set `GROQ_API_KEY` (and the `VAPID_*` keys for phone alerts) in `backend/.env`. The daily 7:00 AM run uses Windows Task Scheduler with `backend/scripts/run_health_buddy_daily.bat`. See [docs/HEALTH_BUDDY.md](docs/HEALTH_BUDDY.md).
+**Health buddy.** Set `GROQ_API_KEY` (and the `VAPID_*` keys for phone alerts) in `backend/.env`; `GROQ_API_KEY_BACKUP`, from a second account, is the fallback key. In production the daily 7:00 AM (Pakistan time) run is a Vercel cron job (`frontend/vercel.json`, 02:00 UTC); on a Windows machine `backend/scripts/run_health_buddy_daily.bat` with Task Scheduler does the same. See [docs/HEALTH_BUDDY.md](docs/HEALTH_BUDDY.md).
+
+**Listen (optional).** Set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` (for example `eastasia`) in `backend/.env`. `SPEECH_VOICE_UR` picks the Urdu voice (default `ur-PK-UzmaNeural`; `ur-PK-AsadNeural` is the male voice). Without them, Listen uses the device's own voice.
 
 ## Settings
 
@@ -104,7 +108,7 @@ Every variable is listed and explained in `backend/.env.example`, `frontend/.env
 cd backend && python manage.py check && python manage.py test --noinput   # local database only
 cd frontend && npm run check:i18n && npm run typecheck && npm run lint
 ```
-`npm run build` uses the same `.next` folder as `npm run dev`, so stop the dev server first. CI (`.github/workflows/ci.yml`) runs these on every push with its own throwaway database. The frontend has no automated tests yet.
+`npm run build` uses the same `.next` folder as `npm run dev`, so stop the dev server first. CI (`.github/workflows/ci.yml`) runs these on every push with its own throwaway database. When a push to `main` changes `backend/` and the checks pass, it starts a Render deploy through the `RENDER_DEPLOY_HOOK_URL` repository secret. The frontend has no automated tests yet.
 
 ## Docker
 
@@ -112,7 +116,7 @@ cd frontend && npm run check:i18n && npm run typecheck && npm run lint
 
 ## Not done yet
 
-- Not deployed. Production still needs static/media hosting, a shared cache for rate limits, SMTP email, hosting for Modules 2 and 3, and a server cron job for the Health buddy.
+- Deployed: the frontend on Vercel, the backend and the AI services on Render's free plan (they sleep when idle, so the first request after a quiet spell is slow), photos and Health buddy run records in Supabase Storage. Still missing: a shared cache for rate limits (each server process keeps its own).
 - Logout does not revoke an access token that was already issued; it expires within 10 minutes.
 - Open-Meteo's free tier is for non-commercial use only.
 - Backend and database issues found during frontend work are listed in [updations.md](updations.md).

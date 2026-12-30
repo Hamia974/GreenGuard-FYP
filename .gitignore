@@ -80,3 +80,6 @@ coverage/
 *.tmp
 *.swp
 *.bak
+
+# Claude Code instructions: kept on each machine, not on GitHub
+CLAUDE.md
