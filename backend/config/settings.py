@@ -328,6 +328,8 @@ REST_FRAMEWORK = {
         "geocode": os.getenv("THROTTLE_RATE_GEOCODE", "20/min"),
         # Soil test voice answers (each call uses Groq) -- see module2/views.py.
         "voice": os.getenv("THROTTLE_RATE_VOICE", "10/min"),
+        # "Listen" read aloud by Azure Speech -- see ai_services/views.py.
+        "speech": os.getenv("THROTTLE_RATE_SPEECH", "20/min"),
     },
 }
 
@@ -557,6 +559,17 @@ VOICE_TRANSCRIBE_MODEL = os.environ.get("VOICE_TRANSCRIBE_MODEL", "whisper-large
 VOICE_FILL_MODEL = os.environ.get("VOICE_FILL_MODEL", HEALTH_BUDDY_MODEL)
 VOICE_FILL_TIMEOUT_SECONDS = int(os.environ.get("VOICE_FILL_TIMEOUT_SECONDS", "40"))
 VOICE_MAX_AUDIO_BYTES = int(os.environ.get("VOICE_MAX_AUDIO_BYTES", str(5 * 1024 * 1024)))
+
+# "Listen" for devices with no voice of their own for the page's language
+# (Chrome has no Urdu voice): Azure Speech reads the text aloud
+# (ai_services/speech.py, POST /api/v1/speech/). The key is read from the
+# environment only. Unset: Listen keeps using the device's own voice alone.
+AZURE_SPEECH_KEY = os.environ.get("AZURE_SPEECH_KEY", "").strip()
+AZURE_SPEECH_REGION = os.environ.get("AZURE_SPEECH_REGION", "").strip().lower()
+SPEECH_VOICE_UR = os.environ.get("SPEECH_VOICE_UR", "ur-PK-UzmaNeural")
+SPEECH_VOICE_EN = os.environ.get("SPEECH_VOICE_EN", "en-US-JennyNeural")
+SPEECH_MAX_CHARS = int(os.environ.get("SPEECH_MAX_CHARS", "3000"))
+SPEECH_TIMEOUT_SECONDS = int(os.environ.get("SPEECH_TIMEOUT_SECONDS", "20"))
 
 # Shared secret for the daily 7:00 AM check started from outside (the Vercel
 # cron calls POST /api/v1/health-buddy/scheduled-run/ with it in the

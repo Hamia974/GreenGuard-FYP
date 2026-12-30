@@ -30,6 +30,7 @@
   },
   "listen": {
     "start": "Listen",
-    "stop": "Stop"
+    "stop": "Stop",
+    "retry": "Try again"
   }
 }

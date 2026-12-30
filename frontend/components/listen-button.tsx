@@ -1,8 +1,11 @@
 "use client";
 
-import { Square, Volume2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Square, Volume2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { apiClient } from "@/lib/api-client";
 
 const SW = 1.75;
 
@@ -27,6 +30,36 @@ function sentences(text: string): string[] {
     .filter(Boolean);
 }
 
+interface SpeechStatus {
+  available: boolean;
+  languages: string[];
+}
+
+/** Whether the backend can read aloud (Azure Speech), asked once per visit and only when needed. */
+function useServerSpeech(wanted: boolean) {
+  return useQuery({
+    queryKey: ["speech-status"],
+    queryFn: async () => (await apiClient.get<{ data: SpeechStatus }>("/speech/")).data.data,
+    enabled: wanted,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  });
+}
+
+// Audio already fetched this visit, by language and text, so a second Listen plays at once.
+const fetchedAudio = new Map<string, string>();
+
+async function serverAudio(text: string, lang: string): Promise<string> {
+  const key = `${lang}\n${text}`;
+  const known = fetchedAudio.get(key);
+  if (known) return known;
+  const { data } = await apiClient.post<Blob>("/speech/", { text, lang }, { responseType: "blob", timeout: 45_000 });
+  const url = URL.createObjectURL(data);
+  fetchedAudio.set(key, url);
+  return url;
+}
+
 interface ListenButtonProps {
   /** What to read aloud, in the page's language. */
   text: string;
@@ -34,15 +67,22 @@ interface ListenButtonProps {
 }
 
 /**
- * "Listen": reads the text aloud with the device's own voice, in the page's
- * language (Urdu or English). Nothing is sent anywhere. Hidden when the device
- * has no voice for that language, so it never reads Urdu with an English voice.
+ * "Listen": reads the text aloud in the page's language (Urdu or English).
+ * The device's own voice is used when it has one for that language. When it
+ * has none (Chrome has no Urdu voice), the backend reads it with Azure Speech
+ * if that is set up. Hidden when neither can, so it never reads Urdu with an
+ * English voice.
  */
 export function ListenButton({ text, className }: ListenButtonProps) {
   const t = useTranslations("common.listen");
   const locale = useLocale();
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Each press gets a number, so audio that arrives after Stop is not played.
+  const pressRef = useRef(0);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -57,21 +97,35 @@ export function ListenButton({ text, className }: ListenButtonProps) {
     };
   }, [locale]);
 
-  if (!voice || !text.trim()) return null;
+  useEffect(
+    () => () => {
+      pressRef.current += 1;
+      audioRef.current?.pause();
+    },
+    [],
+  );
+
+  const server = useServerSpeech(!voice);
+  const useServer = !voice && Boolean(server.data?.available && server.data.languages.includes(locale));
+
+  if ((!voice && !useServer) || !text.trim()) return null;
 
   const stop = () => {
-    window.speechSynthesis.cancel();
+    pressRef.current += 1;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioRef.current?.pause();
     setSpeaking(false);
+    setLoading(false);
   };
 
-  const start = () => {
+  const speakOnDevice = (deviceVoice: SpeechSynthesisVoice) => {
     const synth = window.speechSynthesis;
     synth.cancel();
     const parts = sentences(text);
     parts.forEach((part, index) => {
       const utterance = new SpeechSynthesisUtterance(part);
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      utterance.voice = deviceVoice;
+      utterance.lang = deviceVoice.lang;
       utterance.rate = 0.95;
       if (index === parts.length - 1) utterance.onend = () => setSpeaking(false);
       utterance.onerror = () => setSpeaking(false);
@@ -80,16 +134,49 @@ export function ListenButton({ text, className }: ListenButtonProps) {
     setSpeaking(true);
   };
 
+  const speakFromServer = async () => {
+    const press = ++pressRef.current;
+    setFailed(false);
+    setSpeaking(true);
+    setLoading(true);
+    try {
+      const url = await serverAudio(text, locale);
+      if (press !== pressRef.current) return;
+      audioRef.current?.pause();
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => setSpeaking(false);
+      audio.onerror = () => {
+        setSpeaking(false);
+        setFailed(true);
+      };
+      await audio.play();
+    } catch {
+      if (press !== pressRef.current) return;
+      setSpeaking(false);
+      setFailed(true);
+    } finally {
+      if (press === pressRef.current) setLoading(false);
+    }
+  };
+
+  const start = () => {
+    if (voice) speakOnDevice(voice);
+    else void speakFromServer();
+  };
+
+  const Icon = loading ? Loader2 : speaking ? Square : Volume2;
   return (
     <button
       type="button"
       className={className}
       onClick={speaking ? stop : start}
       aria-pressed={speaking}
+      aria-busy={loading}
       data-print="hide"
     >
-      {speaking ? <Square strokeWidth={SW} aria-hidden="true" /> : <Volume2 strokeWidth={SW} aria-hidden="true" />}
-      {speaking ? t("stop") : t("start")}
+      <Icon strokeWidth={SW} className={loading ? "animate-spin" : undefined} aria-hidden="true" />
+      {speaking ? t("stop") : failed ? t("retry") : t("start")}
     </button>
   );
 }

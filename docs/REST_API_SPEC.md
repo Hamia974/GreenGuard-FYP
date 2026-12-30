@@ -3539,6 +3539,33 @@ How it works: Groq's Whisper model (`VOICE_TRANSCRIBE_MODEL`, default `whisper-l
 | 429 | Too many voice requests (throttle scope `voice`) |
 | 503 | The speech or language service is unavailable — the farmer can still fill the form by tapping |
 
+---
+
+## Read Aloud ("Listen")
+
+```http
+GET  /api/v1/speech/
+POST /api/v1/speech/
+```
+
+Added 2026-12-30. "Listen" uses the device's own voice when it has one for the page's language. Chrome on a computer has no Urdu voice, so there the frontend asks the backend, which reads the text with Azure Speech (voice `SPEECH_VOICE_UR`, default `ur-PK-UzmaNeural`; English `SPEECH_VOICE_EN`, default `en-US-JennyNeural`). The key (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) stays on the server. The text is not stored; the same text is cached in memory for a day. Requires sign-in.
+
+**GET** — whether reading aloud is set up:
+
+```json
+{ "success": true, "message": "Speech status loaded.", "data": { "available": true, "languages": ["ur", "en"] } }
+```
+
+**POST** — JSON `{"text": "...", "lang": "ur"}` (`lang`: `ur` or `en`; text at most `SPEECH_MAX_CHARS`, default 3000). Returns `audio/mpeg` (MP3) on success.
+
+| Status | When |
+|---|---|
+| 400 | No text, unknown language, or text too long |
+| 401 | Not signed in |
+| 429 | Too many requests (throttle scope `speech`, default 20/min) |
+| 502 | Azure Speech did not return audio |
+| 503 | Azure Speech is not set up (no key or region) |
+
 # 8B. Module 1 — Disease Detection APIs
 
 ## Overview
@@ -5142,6 +5169,14 @@ POST /api/v1/health-buddy/check/
 GET /api/v1/health-buddy/runs/{run_id}/
 
 POST /api/v1/health-buddy/scheduled-run/
+
+---
+
+## Read Aloud
+
+GET /api/v1/speech/
+
+POST /api/v1/speech/
 
 ---
 

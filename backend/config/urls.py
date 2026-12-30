@@ -37,6 +37,7 @@ urlpatterns = [
     path('api/v1/', include('notifications.urls')),
     path('api/v1/', include('adminpanel.urls')),
     path('api/v1/', include('health_buddy.urls')),
+    path('api/v1/', include('ai_services.urls')),
 ]
 
 if settings.DEBUG:
