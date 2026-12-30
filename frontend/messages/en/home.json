@@ -83,10 +83,10 @@
     },
     "next": {
       "title": "Know what to do",
-      "text": "the next test, or who to ask",
+      "text": "the next test or check",
       "in": "Your leaf, soil and weather results",
       "out": {
-        "officer": "Ask your agriculture officer before you spray",
+        "officer": "Look at the nearby plants for the same spots",
         "soil": "Do a new soil test next week",
         "leaf": "Check another leaf in three days"
       }
@@ -129,7 +129,7 @@
       },
       "spray": {
         "q": "Will it tell me what to spray?",
-        "a": "No. Ask your agriculture officer before you spray."
+        "a": "It tells you which disease it is and how sure it is, so you can ask for the right spray by name. The brand and dose depend on your field, so that choice stays with you."
       },
       "sure": {
         "q": "How sure is the answer?",
