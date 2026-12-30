@@ -78,6 +78,28 @@
     "noDiseases": "No disease found yet.",
     "noTests": "No leaf tests yet."
   },
+  "model": {
+    "testTitle": "Disease model: test results",
+    "testText": "Module 1 scored on {photos} web photos it never saw in training, with the crop given.",
+    "top1": "First answer right",
+    "top3": "Right disease in the top 3",
+    "f1": "Macro F1 (top 3)",
+    "f1Note": "First answer only: {top1}",
+    "unsure": "Marked unsure",
+    "byCrop": "By crop",
+    "legendTop1": "First answer right",
+    "legendTop3": "In the top 3",
+    "legendChance": "Top 3 by chance",
+    "cropValues": "{top1}% · {top3}%",
+    "watchTitle": "Disease model: live watch",
+    "watchText": "Leaf tests each week. If unsure answers keep rising or confidence keeps falling for several weeks, farmers' photos are drifting from what the model learned, and it is time to retrain.",
+    "lineUnsure": "Unsure answers",
+    "lineConfidence": "Average confidence",
+    "lineTesting": "Unsure in testing ({value}%)",
+    "recent": "Last 4 weeks: {tests, plural, one {# test} other {# tests}}, {unsure}% unsure, {confidence}% average confidence.",
+    "recentNone": "No leaf tests in the last 4 weeks.",
+    "testCount": "{count, plural, one {# test} other {# tests}}"
+  },
   "usersPage": {
     "searchPlaceholder": "Search by name or email...",
     "status": "Status",
@@ -174,6 +196,7 @@
     "events": {
       "runStart": "Run started: {count, plural, one {# farmer} other {# farmers}} to check",
       "farmerStart": "Checking {farmer} · {count, plural, one {# farm} other {# farms}}",
+      "farmerStartFarm": "Checking {farmer} · {farm}",
       "think": "Thinking",
       "alertSaved": "Alert sent",
       "alertDry": "Alert decided (dry run)",

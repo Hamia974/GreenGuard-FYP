@@ -69,7 +69,11 @@ function EventRow({ event }: { event: BuddyEvent }) {
       return (
         <li className={a.event} data-kind="farmer">
           <span className={a.eventIcon}><UserRound strokeWidth={SW} aria-hidden="true" /></span>
-          <div><b>{t("events.farmerStart", { farmer: event.farmer ?? "", count: event.farms ?? 0 })}</b><small>{time}</small></div>
+          <div><b>
+                {event.farm
+                  ? t("events.farmerStartFarm", { farmer: event.farmer ?? "", farm: event.farm })
+                  : t("events.farmerStart", { farmer: event.farmer ?? "", count: event.farms ?? 0 })}
+              </b><small>{time}</small></div>
         </li>
       );
     case "think":

@@ -457,6 +457,120 @@
   white-space: nowrap;
 }
 
+/* Disease model (Module 1): test results and live watch */
+.modelStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.modelStats div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+
+.modelStats dt {
+  color: var(--ink-3);
+  font-size: 0.7353rem;
+  font-weight: 600;
+}
+
+.modelStats dd {
+  margin: 0;
+  font-size: 1.4118rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.modelStats small {
+  color: var(--ink-2);
+  font-size: 0.7059rem;
+}
+
+.subTitle {
+  margin: 0;
+  font-size: 0.8235rem;
+  font-weight: 700;
+}
+
+.cropBars {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cropBars li {
+  display: grid;
+  grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.bullet {
+  position: relative;
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(238, 242, 230, 0.07);
+}
+
+.bulletTop3,
+.bulletTop1 {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 4px;
+}
+
+.bulletTop3,
+.top3Swatch {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.bulletTop1 {
+  inset-block: 3px;
+  background: var(--accent);
+}
+
+.bulletChance {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink-2);
+}
+
+.legend i.chanceSwatch {
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink-2);
+}
+
+.legend i.dashSwatch {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed var(--watch);
+  border-radius: 0;
+}
+
+.watchChart {
+  height: 340px;
+}
+
+.watchSummary {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.8235rem;
+  font-weight: 600;
+}
+
 @media (max-width: 1100px) {
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -483,6 +597,15 @@
 
   .ranks li {
     grid-template-columns: minmax(0, 96px) minmax(0, 1fr) auto;
+  }
+
+  .cropBars li {
+    grid-template-columns: minmax(0, 76px) minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .watchChart {
+    height: 260px;
   }
 }
 
@@ -946,7 +1069,8 @@
   box-shadow: var(--lt-shadow-small);
 }
 
-:global(html[data-appearance="light"] [data-intel-page]) .rankTrack {
+:global(html[data-appearance="light"] [data-intel-page]) .rankTrack,
+:global(html[data-appearance="light"] [data-intel-page]) .bullet {
   background: var(--lt-track);
 }
 

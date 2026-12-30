@@ -98,3 +98,63 @@ export function lastTwoWeeks(rows: AdminPredictionListItem[], now = new Date()):
   }
   return { thisWeek, lastWeek };
 }
+
+export interface WatchWeek {
+  start: Date;
+  tests: number;
+  /** Share of the week's tests Module 1 was unsure about (0-100); null in a week with no tests. */
+  unsureShare: number | null;
+  /** Mean of Module 1's own confidence over the week's answered tests (0-100); null when none was answered. */
+  avgConfidence: number | null;
+}
+
+function share(part: number, whole: number): number | null {
+  return whole ? Math.round((part / whole) * 1000) / 10 : null;
+}
+
+function meanPercent(values: number[]): number | null {
+  if (values.length === 0) return null;
+  return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 1000) / 10;
+}
+
+/**
+ * Module 1's behaviour per week for the last `weeks` weeks: how often it was
+ * unsure and how confident its answers were. A drift signal only, counted
+ * from the saved results; nothing is re-scored.
+ */
+export function modelWatch(rows: AdminPredictionListItem[], weeks = 12, now = new Date()): WatchWeek[] {
+  const thisWeek = weekStart(now);
+  const buckets = Array.from({ length: weeks }, (_, index) => {
+    const start = new Date(thisWeek);
+    start.setDate(start.getDate() - (weeks - 1 - index) * 7);
+    return { start, tests: 0, unsure: 0, confidences: [] as number[] };
+  });
+  for (const row of rows) {
+    const time = weekStart(new Date(row.createdAt)).getTime();
+    const bucket = buckets.find((item) => item.start.getTime() === time);
+    if (!bucket) continue;
+    bucket.tests += 1;
+    if (!row.diagnosis) bucket.unsure += 1;
+    else if (typeof row.confidence === "number") bucket.confidences.push(row.confidence);
+  }
+  return buckets.map(({ start, tests, unsure, confidences }) => ({
+    start,
+    tests,
+    unsureShare: share(unsure, tests),
+    avgConfidence: meanPercent(confidences),
+  }));
+}
+
+/** The same two numbers over the last `days` days, for the panel's summary line. */
+export function recentWatch(rows: AdminPredictionListItem[], days = 28, now = new Date()) {
+  const since = now.getTime() - days * 24 * 60 * 60 * 1000;
+  const recent = rows.filter((row) => {
+    const time = new Date(row.createdAt).getTime();
+    return time >= since && time <= now.getTime();
+  });
+  const unsure = recent.filter((row) => !row.diagnosis).length;
+  const confidences = recent
+    .filter((row) => row.diagnosis && typeof row.confidence === "number")
+    .map((row) => row.confidence as number);
+  return { tests: recent.length, unsureShare: share(unsure, recent.length), avgConfidence: meanPercent(confidences) };
+}

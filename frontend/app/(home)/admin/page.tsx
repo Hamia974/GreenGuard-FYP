@@ -15,6 +15,7 @@ import {
   TrendChart,
   type ServiceRow,
 } from "@/features/admin/components/insights";
+import { ModelTestPanel, ModelWatchPanel } from "@/features/admin/components/model-watch";
 import {
   useAdminDashboard,
   useAiMonitoring,
@@ -23,14 +24,24 @@ import {
   useCheckServicesAgain,
   useSystemHealth,
 } from "@/features/admin/hooks";
-import { lastTwoWeeks, outcomeSplit, topDiseases, topFarmers, weeklyTrend } from "@/features/admin/lib/insights";
+import {
+  lastTwoWeeks,
+  modelWatch,
+  outcomeSplit,
+  recentWatch,
+  topDiseases,
+  topFarmers,
+  weeklyTrend,
+} from "@/features/admin/lib/insights";
 import { useParseApiError } from "@/lib/i18n/use-api-error";
 
 /**
  * The admin overview as a small BI board: headline numbers, leaf tests over
  * the last 12 weeks, the results split, the top diseases and most active
- * farmers, and a live check of each service. Every number is counted from
- * the admin API's own data; nothing is estimated.
+ * farmers, a live check of each service, and the disease model's test
+ * results beside a weekly drift watch. Every live number is counted from the
+ * admin API's own data; the test results are the measured ones from the AI
+ * testing report. Nothing is estimated.
  */
 export default function AdminOverviewPage() {
   const t = useTranslations("admin.overview");
@@ -48,6 +59,8 @@ export default function AdminOverviewPage() {
   const diseases = useMemo(() => topDiseases(rows), [rows]);
   const farmers = useMemo(() => topFarmers(rows), [rows]);
   const recent = useMemo(() => lastTwoWeeks(rows), [rows]);
+  const watch = useMemo(() => modelWatch(rows), [rows]);
+  const watchRecent = useMemo(() => recentWatch(rows), [rows]);
 
   const accounts = users.data ?? [];
   const admins = accounts.filter((user) => user.role === "Admin").length;
@@ -137,6 +150,12 @@ export default function AdminOverviewPage() {
         <Panel title={t("topFarmersTitle")}>
           {predictions.isLoading ? placeholder(150) : <RankBars items={farmers} empty={t("noTests")} color="var(--accent)" />}
         </Panel>
+      </div>
+
+      {/* ---------- Disease model (Module 1): tested, then watched ---------- */}
+      <div className={a.rowHalves}>
+        <ModelTestPanel />
+        {predictions.isLoading ? placeholder(360) : <ModelWatchPanel weeks={watch} recent={watchRecent} />}
       </div>
     </div>
   );
