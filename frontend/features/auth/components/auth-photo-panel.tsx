@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-const PHOTOS = ["/images/crops/wheat.jpg", "/images/crops/eggplant.jpg", "/images/crops/rice.jpg"];
+const PHOTOS = ["/images/crops/wheat.jpg", "/images/crops/eggplant.jpg"];
 const SPECK_COUNT = 34;
 const VERTICAL_TEAR_VIEW_BOX = "0 0 30 1000";
 const HORIZONTAL_TEAR_VIEW_BOX = "0 0 1000 30";

@@ -587,26 +587,23 @@
 .auth-photos img {
   object-fit: cover;
   opacity: 0;
-  animation: auth-photo-fade 19.5s infinite, auth-photo-drift 19.5s infinite ease-in-out;
+  animation: auth-photo-fade 13s infinite, auth-photo-drift 13s infinite ease-in-out;
 }
 
 .auth-photos img:nth-child(2) {
   animation-delay: 6.5s;
 }
 
-.auth-photos img:nth-child(3) {
-  animation-delay: 13s;
-}
-
+/* Two photos, each on screen for half the cycle, crossfading at the handover. */
 @keyframes auth-photo-fade {
   0%, 100% { opacity: 0; }
-  7%, 33% { opacity: 1; }
-  40% { opacity: 0; }
+  10%, 50% { opacity: 1; }
+  60% { opacity: 0; }
 }
 
 @keyframes auth-photo-drift {
   from { transform: scale(1.06); }
-  45% { transform: scale(1.16) translateY(-2%); }
+  60% { transform: scale(1.16) translateY(-2%); }
   to { transform: scale(1.16) translateY(-2%); }
 }
 
