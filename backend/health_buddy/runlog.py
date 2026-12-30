@@ -2,7 +2,8 @@
 
 One JSON file per run in logs/health_buddy/ (git-ignored), rewritten after
 every step so the admin screen can follow a run while it is happening. Files,
-not a table, so the shared database needs no migration.
+not a table, so the shared database needs no migration. A copy of each run is
+kept in Supabase Storage (runstore.py), so the records survive a restart.
 """
 
 import json
@@ -15,6 +16,8 @@ from pathlib import Path
 
 from django.conf import settings
 from django.utils import timezone
+
+from . import runstore
 
 RUNS_DIR = Path(settings.LOGS_DIR) / "health_buddy"
 # A "running" run that has not written anything for this long is treated as dead.
@@ -70,12 +73,19 @@ class RunRecorder:
         elif kind == "alert":
             self.run["alerts"] += 1
         self._save()
+        # Kept in Supabase Storage after each farm and each alert, so a restart loses little.
+        if kind in ("farmer_done", "alert"):
+            self._keep()
 
     def finish(self, *, error: str | None = None) -> None:
         self.run["status"] = "error" if error else "done"
         self.run["error"] = error
         self.run["finished_at"] = _now()
         self._save()
+        self._keep()
+
+    def _keep(self) -> None:
+        runstore.save(self.run_id, json.dumps(self.run, default=str))
 
     def _save(self) -> None:
         self.run["updated_at"] = _now()
@@ -114,6 +124,7 @@ def _load(path: Path) -> dict | None:
 
 
 def list_runs(limit: int = 30) -> list[dict]:
+    runstore.restore(RUNS_DIR)
     if not RUNS_DIR.exists():
         return []
     files = sorted(RUNS_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
@@ -126,11 +137,13 @@ def list_runs(limit: int = 30) -> list[dict]:
 def read_run(run_id: str) -> dict | None:
     if not run_id.isalnum():
         return None
+    runstore.restore(RUNS_DIR)
     path = RUNS_DIR / f"{run_id}.json"
     return _load(path) if path.exists() else None
 
 
 def _recent_files(limit: int) -> list[Path]:
+    runstore.restore(RUNS_DIR)
     if not RUNS_DIR.exists():
         return []
     return sorted(RUNS_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]

@@ -226,3 +226,89 @@ class FarmStatusesTests(TestCase):
         self.assertEqual(statuses["Sick farm"]["alert_title"], "High fungal risk")
         self.assertEqual(statuses["New farm"]["health"], "not_checked")
         self.assertIsNone(statuses["New farm"]["last_check_at"])
+
+
+class RunStoreTests(SimpleTestCase):
+    """Run records are copied to Supabase Storage and come back after the disk is wiped."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+
+        from health_buddy import runstore
+
+        self.runstore = runstore
+        self.dir = Path(tempfile.mkdtemp())
+        runstore._restored = False
+        self.addCleanup(setattr, runstore, "_restored", False)
+
+    def fake_object(self, key, body, when):
+        from datetime import datetime, timezone
+
+        obj = mock.Mock(key=key, last_modified=datetime(2026, 12, 30, when, tzinfo=timezone.utc))
+        obj.get.return_value = {"Body": mock.Mock(read=mock.Mock(return_value=body))}
+        return obj
+
+    def test_save_writes_one_object_per_run(self):
+        bucket = mock.Mock()
+        with mock.patch.object(self.runstore, "_bucket", return_value=bucket):
+            self.runstore.save("abc123", '{"run_id": "abc123"}')
+        bucket.put_object.assert_called_once_with(
+            Key="health_buddy_runs/abc123.json", Body=b'{"run_id": "abc123"}', ContentType="application/json"
+        )
+
+    def test_save_never_raises(self):
+        bucket = mock.Mock()
+        bucket.put_object.side_effect = RuntimeError("storage down")
+        with mock.patch.object(self.runstore, "_bucket", return_value=bucket):
+            self.runstore.save("abc123", "{}")  # no exception
+
+    def test_restore_brings_runs_back_once_newest_first(self):
+        bucket = mock.Mock()
+        bucket.objects.filter.return_value = [
+            self.fake_object("health_buddy_runs/old1.json", b'{"run_id": "old1"}', 1),
+            self.fake_object("health_buddy_runs/new2.json", b'{"run_id": "new2"}', 7),
+            self.fake_object("health_buddy_runs/../evil.json", b"{}", 8),
+        ]
+        with mock.patch.object(self.runstore, "_bucket", return_value=bucket):
+            self.runstore.restore(self.dir)
+            self.runstore.restore(self.dir)  # the second call does nothing
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir()), ["new2.json", "old1.json"])
+        self.assertGreater((self.dir / "new2.json").stat().st_mtime, (self.dir / "old1.json").stat().st_mtime)
+        bucket.objects.filter.assert_called_once()
+
+    def test_nothing_happens_without_supabase_storage(self):
+        with mock.patch.object(self.runstore, "_bucket", return_value=None):
+            self.runstore.restore(self.dir)
+            self.runstore.save("abc123", "{}")
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+
+class KeepAwakeTests(SimpleTestCase):
+    """During a run on Render, the server visits its own /health/ so it does not fall asleep."""
+
+    def test_pings_own_health_while_running_then_stops(self):
+        import threading
+
+        from health_buddy import keepawake
+
+        pinged = threading.Event()
+        with (
+            mock.patch.dict("os.environ", {"RENDER_EXTERNAL_URL": "https://api.example.com/"}),
+            mock.patch.object(keepawake, "PING_EVERY_SECONDS", 0.01),
+            mock.patch.object(keepawake.requests, "get", side_effect=lambda *a, **k: pinged.set()) as get,
+        ):
+            with keepawake.keep_awake():
+                self.assertTrue(pinged.wait(2))
+            calls = get.call_count
+            threading.Event().wait(0.1)
+            self.assertEqual(get.call_count, calls)  # stopped once the run ended
+        self.assertEqual(get.call_args.args[0], "https://api.example.com/health/")
+
+    def test_does_nothing_off_render(self):
+        from health_buddy import keepawake
+
+        with mock.patch.dict("os.environ", {"RENDER_EXTERNAL_URL": ""}), mock.patch.object(keepawake.requests, "get") as get:
+            with keepawake.keep_awake():
+                pass
+        get.assert_not_called()
