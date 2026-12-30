@@ -50,7 +50,7 @@ export default function HealthBuddyPage() {
 
   // The farm chosen in the header's farm switcher (the same farm as the rest of the app).
   const farms = useFarms();
-  const { activeFarmId, setActiveFarmId } = useActiveFarm();
+  const { activeFarmId } = useActiveFarm();
   const farmList = farms.data ?? [];
   const farmId = farmList.find((farm) => farm.farmId === activeFarmId)?.farmId ?? farmList[0]?.farmId ?? null;
 
@@ -143,7 +143,7 @@ export default function HealthBuddyPage() {
         <>
           {/* Every farm at once: only the ones that need a look get an alert, here the farmer sees the rest are fine. */}
           {glance && (
-            <FarmsGlance farms={data.farms} selectedId={farm.farm_id} onSelect={setActiveFarmId} />
+            <FarmsGlance farms={data.farms} />
           )}
 
           {/* One screen: the agent; once a check finishes, one card with what it said and what it has seen. */}

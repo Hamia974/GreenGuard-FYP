@@ -409,6 +409,7 @@
 
 .glanceKpis div {
   display: grid;
+  align-content: start;
   gap: 2px;
   padding: 6px 10px;
   border-radius: 12px;
@@ -458,55 +459,15 @@
   --tone: var(--ink-3);
 }
 
-/* One row of small pills; many farms scroll sideways instead of growing the strip. */
-.glanceFarms {
-  display: flex;
-  gap: 6px;
-  margin: 0;
-  padding: 0 0 2px;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: thin;
-}
-
-.glanceFarms li {
-  flex: none;
-}
-
-.glanceFarm {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 200px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: 600 0.7647rem/1.2 var(--ui);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.glanceFarm span[dir] {
+/* Which farms are in each state: up to two lines, the full list on hover. */
+.glanceKpis .glanceNames {
+  display: -webkit-box;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.glanceFarm:hover {
-  border-color: var(--edge-strong);
-}
-
-.glanceFarm[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--tone) 70%, transparent);
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
-}
-
-.glanceFarm:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  color: var(--ink-2);
+  font: 500 0.7059rem/1.35 var(--ui);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .glanceDot {
@@ -515,15 +476,6 @@
   height: 8px;
   border-radius: 50%;
   background: var(--tone);
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 /* With the strip above it, the agent's screen gives up its height. */
