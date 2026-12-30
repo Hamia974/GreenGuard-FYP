@@ -107,3 +107,34 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Render cannot hear about pushes to this repo by itself (the repo belongs to
+  # another GitHub account), so once the backend checks pass on main, start a
+  # Render deploy through the service's Deploy Hook. Only when backend/ changed.
+  # Needs the repository secret RENDER_DEPLOY_HOOK_URL; without it, it skips.
+  deploy-backend:
+    name: Deploy backend to Render
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Start a Render deploy when the backend changed
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL is not set; skipping the Render deploy."
+            exit 0
+          fi
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" "$GITHUB_SHA" -- backend/; then
+            echo "No backend changes in this push; nothing to deploy."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Render deploy started for $GITHUB_SHA."
