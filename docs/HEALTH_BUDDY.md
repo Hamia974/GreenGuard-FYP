@@ -12,7 +12,7 @@ Health Buddy is an AI agent that checks each farmer's farms every morning and se
 1. The command loads each active farmer who has farms. **Each farm is checked in its own conversation with the model**, so a farmer with many farms has every farm checked in full (the 12-step limit applies per farm, not per farmer).
 2. A language model (Groq API, `openai/gpt-oss-120b`) receives the agent's instructions and a set of tools. **The model decides which tools to call and in what order.**
 3. Tools read GreenGuard's own data; results go back to the model; the loop repeats (up to 12 steps).
-   The key is `GROQ_API_KEY`. If Groq refuses it (expired, revoked or out of quota), the agent switches to `GROQ_API_KEY_BACKUP` when that is set and keeps using it for the rest of the run. A backup key from the same Groq account shares that account's rate limits, so it covers a bad key, not a full quota.
+   Keys (`backend/ai_services/groq_keys.py`): the agent's main key is `GROQ_API_KEY`; the soil test's voice input uses `GROQ_API_KEY_BACKUP` first. Each uses the other key as its backup when Groq refuses its own (expired, revoked or out of quota); the agent then keeps the working key for the rest of the run. With keys from two Groq accounts, heavy voice use cannot use up the agent's quota. Two keys from the same account share one quota, so they only cover a bad key. With one key set, both features use it.
 4. The model either calls `send_alert` (one notification per farm) or finishes without alerting, then writes a one-line summary per farm.
 
 | Tool | What it returns / does |

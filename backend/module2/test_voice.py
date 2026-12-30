@@ -160,3 +160,48 @@ class VoiceFillViewTests(SimpleTestCase):
             response = self.post(self.recording())
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("transcription", response.data["message"])
+
+
+class VoiceKeyFallbackTests(SimpleTestCase):
+    """The voice starts with GROQ_API_KEY_BACKUP and falls back to GROQ_API_KEY when it is refused."""
+
+    KEYS = {"GROQ_API_KEY": "agent-key", "GROQ_API_KEY_BACKUP": "voice-key"}
+
+    @staticmethod
+    def refused():
+        import groq
+        import httpx
+
+        return groq.AuthenticationError(
+            "refused", response=httpx.Response(401, request=httpx.Request("POST", "https://x")), body=None
+        )
+
+    def test_voice_uses_its_own_key_first(self):
+        from .voice import _with_key_fallback
+
+        with mock.patch.dict("os.environ", self.KEYS), mock.patch("module2.voice._client") as client:
+            client.return_value.ping.return_value = "ok"
+            self.assertEqual(_with_key_fallback(lambda c: c.ping()), "ok")
+        self.assertEqual([call.args[0] for call in client.call_args_list], ["voice-key"])
+
+    def test_refused_key_falls_back_to_the_other(self):
+        from .voice import _with_key_fallback
+
+        def make(key):
+            fake = mock.Mock()
+            if key == "voice-key":
+                fake.ping.side_effect = self.refused()
+            else:
+                fake.ping.return_value = "ok"
+            return fake
+
+        with mock.patch.dict("os.environ", self.KEYS), mock.patch("module2.voice._client", side_effect=make) as client:
+            self.assertEqual(_with_key_fallback(lambda c: c.ping()), "ok")
+        self.assertEqual([call.args[0] for call in client.call_args_list], ["voice-key", "agent-key"])
+
+    def test_with_one_key_both_features_share_it(self):
+        from ai_services.groq_keys import groq_keys
+
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": "only", "GROQ_API_KEY_BACKUP": ""}):
+            self.assertEqual(groq_keys(), ["only"])
+            self.assertEqual(groq_keys(backup_first=True), ["only"])

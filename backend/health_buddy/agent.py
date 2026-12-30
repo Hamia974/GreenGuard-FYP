@@ -7,13 +7,14 @@ written out here (Groq's chat completions API with function calling).
 """
 
 import logging
-import os
 import time
 from dataclasses import dataclass, field
 
 import groq
 from django.conf import settings
 from django.db import close_old_connections
+
+from ai_services.groq_keys import KEY_REFUSED, groq_keys
 
 from .summaries import summarize_tool_result, weather_snapshot
 from .tools import TOOL_SPECS, HealthBuddyTools
@@ -58,16 +59,6 @@ next_step: soil_test
 When you are done, reply with one line per farm: the farm name, whether you sent an alert, and the reason in a few words."""
 
 
-def groq_keys() -> list[str]:
-    """The Groq keys to try, in order: GROQ_API_KEY, then GROQ_API_KEY_BACKUP if set."""
-    keys = []
-    for name in ("GROQ_API_KEY", "GROQ_API_KEY_BACKUP"):
-        key = (os.environ.get(name) or "").strip()
-        if key and key not in keys:
-            keys.append(key)
-    return keys
-
-
 # Which key last worked, so later farms in the same run start from it.
 _working_key = 0
 
@@ -101,7 +92,7 @@ def _complete(clients: GroqClients, **params):
     while True:
         try:
             return _complete_once(clients.client, **params)
-        except (groq.AuthenticationError, groq.PermissionDeniedError, groq.RateLimitError):
+        except KEY_REFUSED:
             if tried >= len(clients.keys) or not clients.switch():
                 raise
             tried += 1

@@ -12,13 +12,14 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
+from ai_services.groq_keys import groq_keys
+
 from farms.models import Farm
 from module2.models import Module2Analysis
 from notifications.models import Notification
 from predictions.models import Prediction
 
 from . import runlog
-from .agent import groq_keys
 from .data import _leaf_outcome
 from .tools import ALERT_PREFIX, NEXT_STEPS
 

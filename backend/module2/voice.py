@@ -19,6 +19,8 @@ import logging
 import groq
 from django.conf import settings
 
+from ai_services.groq_keys import KEY_REFUSED, groq_keys
+
 from .field_options import categorical_choices, symptom_keys
 
 logger = logging.getLogger("greenguard")
@@ -184,9 +186,25 @@ def _symptom_line() -> str:
     return "; ".join(f"{key} ({SYMPTOM_HINTS[key]})" if key in SYMPTOM_HINTS else key for key in symptom_keys())
 
 
-def _client() -> groq.Groq:
-    # Reads GROQ_API_KEY from the environment, like the Health buddy.
-    return groq.Groq(timeout=settings.VOICE_FILL_TIMEOUT_SECONDS, max_retries=1)
+def _client(api_key: str | None = None) -> groq.Groq:
+    return groq.Groq(api_key=api_key, timeout=settings.VOICE_FILL_TIMEOUT_SECONDS, max_retries=1)
+
+
+def _with_key_fallback(call):
+    """Run `call(client)` with the voice's main key (GROQ_API_KEY_BACKUP), and with
+    GROQ_API_KEY if that key is refused (expired, revoked or out of quota). See
+    ai_services/groq_keys.py for why the two features start from different keys."""
+    keys = groq_keys(backup_first=True)
+    if not keys:
+        return call(_client())  # raises Groq's "no API key" error, handled by the caller
+    for index, key in enumerate(keys):
+        try:
+            return call(_client(key))
+        except KEY_REFUSED:
+            if index == len(keys) - 1:
+                raise
+            logger.warning("Voice fill: a Groq key was refused; trying the other key.")
+    raise RuntimeError("unreachable")
 
 
 def transcribe(audio_file) -> str:
@@ -198,21 +216,24 @@ def transcribe(audio_file) -> str:
     """
     audio_file.seek(0)
     audio = (audio_file.name or "speech.webm", audio_file.read())
-    try:
-        client = _client()
+
+    def run(client):
         first = client.audio.transcriptions.create(
             file=audio, model=settings.VOICE_TRANSCRIBE_MODEL, temperature=0, response_format="verbose_json"
         )
-        result = first
-        if str(getattr(first, "language", "") or "").strip().lower() not in KEEP_AS_DETECTED:
-            result = client.audio.transcriptions.create(
-                file=audio,
-                model=settings.VOICE_TRANSCRIBE_MODEL,
-                language="ur",
-                prompt=URDU_HINT,
-                temperature=0,
-                response_format="json",
-            )
+        if str(getattr(first, "language", "") or "").strip().lower() in KEEP_AS_DETECTED:
+            return first
+        return client.audio.transcriptions.create(
+            file=audio,
+            model=settings.VOICE_TRANSCRIBE_MODEL,
+            language="ur",
+            prompt=URDU_HINT,
+            temperature=0,
+            response_format="json",
+        )
+
+    try:
+        result = _with_key_fallback(run)
     except groq.GroqError as exc:
         logger.warning("Voice fill: transcription failed (%s).", exc.__class__.__name__)
         raise VoiceFillError("transcription") from exc
@@ -233,11 +254,13 @@ def extract(transcript: str, asked: list[str] | None = None) -> dict:
         questions = " ".join(FIELD_QUESTIONS[field] for field in asked if field in FIELD_QUESTIONS)
         prompt += f"\n\nThe farmer was asked: {questions} The answer is most likely about that."
     try:
-        reply = _client().chat.completions.create(
-            model=settings.VOICE_FILL_MODEL,
-            messages=[{"role": "system", "content": prompt}, {"role": "user", "content": transcript}],
-            temperature=0,
-            response_format={"type": "json_object"},
+        reply = _with_key_fallback(
+            lambda client: client.chat.completions.create(
+                model=settings.VOICE_FILL_MODEL,
+                messages=[{"role": "system", "content": prompt}, {"role": "user", "content": transcript}],
+                temperature=0,
+                response_format={"type": "json_object"},
+            )
         )
         content = reply.choices[0].message.content or "{}"
         raw = json.loads(content)
