@@ -83,6 +83,8 @@ export default function HealthBuddyPage() {
   }, [busy]);
   useEffect(() => setView("agent"), [farmId]);
   const shown = busy ? "agent" : view;
+  // Older backends list farms without their state; the all-farms view waits for one that sends it.
+  const glance = (data?.farms.length ?? 0) > 1 && (data?.farms ?? []).every((item) => Boolean(item.health));
 
   const start = async () => {
     setCheckError(null);
@@ -140,7 +142,7 @@ export default function HealthBuddyPage() {
       {farm && data && (
         <>
           {/* Every farm at once: only the ones that need a look get an alert, here the farmer sees the rest are fine. */}
-          {data.farms.length > 1 && (
+          {glance && (
             <FarmsGlance farms={data.farms} selectedId={farm.farm_id} onSelect={setActiveFarmId} />
           )}
 
@@ -148,7 +150,7 @@ export default function HealthBuddyPage() {
           <section
             className={s.hero}
             aria-label={t("title")}
-            data-with-glance={data.farms.length > 1 ? "" : undefined}
+            data-with-glance={glance ? "" : undefined}
           >
             <div key={shown} className={s.screen}>
               {shown === "agent" ? (
