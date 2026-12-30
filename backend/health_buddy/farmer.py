@@ -87,6 +87,9 @@ def _farm_events(run: dict, user_id: str, farm_id: str) -> list[dict]:
     for event in run.get("events", []):
         if event.get("farmer_id") != user_id and event["kind"] != "run_start":
             continue
+        # Each farm has its own check in a full run: leave out the checks of the farmer's other farms.
+        if event.get("for_farm") not in (None, farm_id):
+            continue
         kind = event["kind"]
         if kind in ("tool_call", "tool_result"):
             key = (event.get("step"), event.get("tool"))
@@ -138,8 +141,9 @@ def timeline(run: dict, user_id: str, farm_id: str) -> dict:
         elif kind == "farmer_done":
             if not failed_error:
                 done["evaluate"] = done.get("evaluate_started") or {"at": event["at"], "detail": None}
-                # The model's closing summary covers every farm in a full run, so it is only shown for one-farm runs.
-                mark("assessment", event, event.get("summary") if single_farm else None)
+                # A summary that covers several farms is only shown when it was about this farm alone.
+                one_farm = single_farm or event.get("for_farm") == farm_id
+                mark("assessment", event, event.get("summary") if one_farm else None)
 
     run_finished = run["status"] != "running"
     if sent_alert:

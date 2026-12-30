@@ -52,6 +52,7 @@ class RunRecorder:
             "error": None,
             "events": [],
         }
+        self._farmers_seen: set[str | None] = set()
         self._save()
 
     @property
@@ -60,7 +61,9 @@ class RunRecorder:
 
     def event(self, kind: str, **data) -> None:
         self.run["events"].append({"at": _now(), "kind": kind, **data})
-        if kind == "farmer_start":
+        if kind == "farmer_start" and data.get("farmer_id") not in self._farmers_seen:
+            # Counted once per farmer, though each farm has its own check.
+            self._farmers_seen.add(data.get("farmer_id"))
             self.run["farmers"] += 1
         elif kind == "tool_call":
             self.run["tool_calls"] += 1
@@ -146,7 +149,12 @@ def last_check_for(user_id: str, farm_id: str | None = None, limit: int = 100) -
         for event in run.get("events", []):
             if event.get("farmer_id") != user_id:
                 continue
-            if event["kind"] == "farmer_error":
+            # A check of another of this farmer's farms says nothing about this one.
+            if farm_id and event.get("for_farm") not in (None, farm_id):
+                continue
+            if event["kind"] == "farmer_start":
+                failed = False
+            elif event["kind"] == "farmer_error":
                 failed = True
             elif event["kind"] == "farmer_done" and not failed:
                 return {"at": event["at"], "trigger": run.get("trigger")}

@@ -103,12 +103,17 @@ def run_for_user(
 
     def record(kind: str, **data):
         if recorder is not None:
-            recorder.event(kind, farmer=farmer, farmer_id=str(user.id), **data)
+            # A one-farm check says which farm, so each farm's timeline shows only its own steps.
+            scope = {"for_farm": str(only_farm_id)} if only_farm_id else {}
+            recorder.event(kind, farmer=farmer, farmer_id=str(user.id), **scope, **data)
 
     if not tools.farms:
         result.summary = "No farms."
         return result
-    record("farmer_start", farms=len(tools.farms))
+    if only_farm_id and len(tools.farms) == 1:
+        record("farmer_start", farms=1, farm=next(iter(tools.farms.values())).farm_name)
+    else:
+        record("farmer_start", farms=len(tools.farms))
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},

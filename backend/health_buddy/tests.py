@@ -50,3 +50,81 @@ class ScheduledRunEndpointTests(SimpleTestCase):
     def test_get_is_not_allowed(self):
         response = self.client.get(self.url, HTTP_X_CRON_SECRET="test-cron-secret")
         self.assertEqual(response.status_code, 405)
+
+
+class PerFarmRunTests(SimpleTestCase):
+    """The daily run checks each farm in its own conversation, so many farms never run out of steps."""
+
+    def test_each_farm_gets_its_own_check(self):
+        from health_buddy import runner
+        from health_buddy.agent import BuddyResult
+
+        farmer_a, farmer_b = mock.Mock(email="a@x"), mock.Mock(email="b@x")
+        farms = {farmer_a: ["f1", "f2", "f3", "f4"], farmer_b: ["f5"]}
+        recorder = mock.Mock(run_id="r1")
+        with (
+            mock.patch.object(runner, "farmers_to_check", return_value=[farmer_a, farmer_b]),
+            mock.patch.object(runner, "farm_ids_to_check", side_effect=lambda user, farm_id=None: farms[user]),
+            mock.patch.object(runner, "run_for_user", side_effect=lambda user, **kw: BuddyResult(user_email=user.email)) as run,
+            mock.patch.object(runner, "close_old_connections"),
+        ):
+            runner.run_all(dry_run=True, trigger="schedule", recorder=recorder, model="m")
+        self.assertEqual([call.kwargs["only_farm_id"] for call in run.call_args_list], ["f1", "f2", "f3", "f4", "f5"])
+        recorder.event.assert_any_call("run_start", farmers_total=2, farms_total=5)
+        recorder.finish.assert_called_once_with(error=None)
+
+    def test_a_key_problem_stops_the_whole_run(self):
+        from health_buddy import runner
+        from health_buddy.agent import BuddyResult
+
+        farmer = mock.Mock(email="a@x")
+        failed = BuddyResult(user_email="a@x", error="The Groq API key is missing or wrong.")
+        recorder = mock.Mock(run_id="r1")
+        with (
+            mock.patch.object(runner, "farmers_to_check", return_value=[farmer, mock.Mock(email="b@x")]),
+            mock.patch.object(runner, "farm_ids_to_check", return_value=["f1", "f2"]),
+            mock.patch.object(runner, "run_for_user", return_value=failed) as run,
+            mock.patch.object(runner, "close_old_connections"),
+        ):
+            runner.run_all(dry_run=True, trigger="schedule", recorder=recorder, model="m")
+        self.assertEqual(run.call_count, 1)
+        recorder.finish.assert_called_once_with(error=failed.error)
+
+
+class PerFarmRunLogTests(SimpleTestCase):
+    """A farm's last check and timeline come only from that farm's own conversation."""
+
+    RUN = {
+        "run_id": "r1",
+        "status": "done",
+        "dry_run": False,
+        "trigger": "schedule",
+        "farm_id": None,
+        "events": [
+            {"at": "t0", "kind": "run_start"},
+            {"at": "t1", "kind": "farmer_start", "farmer_id": "u1", "for_farm": "f1"},
+            {"at": "t2", "kind": "farmer_done", "farmer_id": "u1", "for_farm": "f1", "summary": "Farm one fine."},
+            {"at": "t3", "kind": "farmer_start", "farmer_id": "u1", "for_farm": "f2"},
+            {"at": "t4", "kind": "farmer_error", "farmer_id": "u1", "for_farm": "f2", "error": "Groq error 500."},
+            {"at": "t5", "kind": "farmer_done", "farmer_id": "u1", "for_farm": "f2", "summary": ""},
+        ],
+    }
+
+    def last_check(self, farm_id):
+        from health_buddy import runlog
+
+        with (
+            mock.patch.object(runlog, "_recent_files", return_value=["r1.json"]),
+            mock.patch.object(runlog, "_load", return_value=self.RUN),
+        ):
+            return runlog.last_check_for("u1", farm_id)
+
+    def test_last_check_is_per_farm(self):
+        self.assertEqual(self.last_check("f1"), {"at": "t2", "trigger": "schedule"})
+        self.assertIsNone(self.last_check("f2"))
+
+    def test_timeline_leaves_out_other_farms(self):
+        from health_buddy.farmer import _farm_events
+
+        kinds = [(event["kind"], event.get("for_farm")) for event in _farm_events(self.RUN, "u1", "f1")]
+        self.assertEqual(kinds, [("run_start", None), ("farmer_start", "f1"), ("farmer_done", "f1")])
