@@ -83,3 +83,6 @@ coverage/
 
 # Claude Code instructions: kept on each machine, not on GitHub
 CLAUDE.md
+
+# Training-data exports (farmers' photos and answers): never commit
+backend/exports/

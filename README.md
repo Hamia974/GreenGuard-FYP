@@ -96,6 +96,17 @@ Use `localhost`, not `127.0.0.1`, for both apps; mixing them breaks the login co
 
 **Listen (optional).** Set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` (for example `eastasia`) in `backend/.env`. `SPEECH_VOICE_UR` picks the Urdu voice (default `ur-PK-UzmaNeural`; `ur-PK-AsadNeural` is the male voice). Without them, Listen uses the device's own voice.
 
+## Training data export
+
+Every leaf test (photo, top 3, confidence, model version) and soil test (all answers and the result) is stored. To collect them for relabelling and retraining:
+
+```bash
+cd backend
+python manage.py export_training_data --since 2026-12-01      # also: --until, --only leaf|soil, --no-images, --limit N, --out DIR
+```
+
+It writes `backend/exports/training-data-<date>/`: `leaf/leaf_tests.csv` with the photos in `leaf/images/` (unsure and low-confidence tests first, an empty `confirmed_class` column for the expert), `soil/soil_tests.csv` (empty `lab_*` columns for lab results), `summary.json` and a README. It only reads: nothing in the database or storage changes. The folder holds farmers' data, so `backend/exports/` is in `.gitignore`.
+
 ## Settings
 
 Every variable is listed and explained in `backend/.env.example`, `frontend/.env.local.example` and the root `.env.example` (Docker only). Never commit real values. With `DEBUG=False` the backend refuses to start if `SECRET_KEY` or `DATABASE_PASSWORD` is missing.
